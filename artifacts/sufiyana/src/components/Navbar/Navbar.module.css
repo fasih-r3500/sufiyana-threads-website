@@ -1,0 +1,290 @@
+/* ── Header ── */
+body {
+  font-family: var(--font-poppins), sans-serif;
+}
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background-color: #fff;
+  border-bottom: 1px solid #f1f1f1;
+  transition: box-shadow 0.3s ease;
+  font-family: var(--font-poppins), sans-serif;
+}
+
+.scrolled {
+  border-bottom: none;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ── Nav container ── */
+.nav {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-right: 40px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+}
+
+/* ── Desktop links ── */
+.desktopLinks {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  flex: 1;
+}
+
+.navLink {
+  position: relative;
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: #000000;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.navLink:hover {
+  color: #997c3c;
+}
+
+.underline {
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background-color: #997c3c;
+  transition: width 0.3s ease;
+}
+
+.navLink:hover .underline {
+  width: 100%;
+}
+
+/* ── Logo ── */
+.logoWrap {
+  flex: 1;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.logoLink {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.logoIcon {
+  width: 32px;
+  height: 32px;
+  background-color: #09090b;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logoIcon span {
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.brandName {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #09090b;
+}
+
+/* ── Right icons ── */
+.rightIcons {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.iconBtn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  border-radius: 50%;
+  border: none;
+  background: none;
+  color: #997c3c;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+  text-decoration: none;
+}
+
+.iconBtn:hover {
+  background-color: #f4f4f5;
+  color: #997c3c;
+}
+
+.badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  background-color: #997c3c;
+  border-radius: 50%;
+}
+
+/* ── Show/hide helpers ── */
+.desktopOnly {
+  display: flex;
+}
+
+.mobileOnly {
+  display: none;
+}
+
+/* ── Backdrop ── */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.backdropVisible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ── Drawer ── */
+.drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 280px;
+  z-index: 50;
+  background-color: #fff;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform 0.3s ease-in-out;
+}
+
+.drawerOpen {
+  transform: translateX(0);
+}
+
+.drawerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.25rem;
+  height: 64px;
+  border-bottom: 1px solid #f1f1f1;
+}
+
+.drawerNav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 0.75rem;
+  flex: 1;
+}
+
+.drawerLink {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #3f3f46;
+  text-decoration: none;
+  opacity: 0;
+  transform: translateX(-16px);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.drawerLinkVisible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.drawerLink:hover {
+  background-color: #f4f4f5;
+  color: #997c3c;
+}
+
+.divider {
+  margin: 0.75rem 0;
+  border-top: 1px solid #f1f1f1;
+}
+
+.drawerFooter {
+  padding: 1.25rem;
+  border-top: 1px solid #f1f1f1;
+  font-size: 0.75rem;
+  color: #a1a1aa;
+}
+
+/* ── Spacer ── */
+.spacer {
+  height: 64px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .desktopLinks {
+    display: none;
+  }
+
+  .desktopOnly {
+    display: none;
+  }
+
+  .mobileOnly {
+    display: flex;
+  }
+
+  .logoWrap {
+    flex: 1;
+    justify-content: flex-start;
+  }
+
+  .drawer {
+    display: flex;
+  }
+}
+
+@media (min-width: 769px) {
+  .drawer {
+    display: none;
+  }
+
+  .logoWrap {
+    flex: none;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}

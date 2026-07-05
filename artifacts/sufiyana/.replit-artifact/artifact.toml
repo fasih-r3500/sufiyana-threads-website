@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Sufiyana Threads"
+version = "1.0.0"
+id = "artifacts/sufiyana"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20077
+
+[services.development]
+run = "pnpm --filter @workspace/sufiyana run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/sufiyana", "run", "build" ]
+publicDir = "artifacts/sufiyana/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20077"
+BASE_PATH = "/"
