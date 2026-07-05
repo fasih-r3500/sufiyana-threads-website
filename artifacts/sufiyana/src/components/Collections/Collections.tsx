@@ -15,12 +15,6 @@ const collections = [
     image: '/collection-banner-AT.png',
   },
   {
-    id: 3,
-    title: '',
-    href: '/JN',
-    image: '/collection-banner-JN.png',
-  },
-  {
     id: 4,
     title: '',
     href: '/SC26',
