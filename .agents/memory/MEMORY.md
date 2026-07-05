@@ -1,0 +1,1 @@
+- [Next.js App Router migration](nextjs-app-router-migration.md) — fullstack_copy_frontend.sh only auto-detects Vite-style `client/src`/`src` layouts; Next.js `app/` router trees need manual conversion.
