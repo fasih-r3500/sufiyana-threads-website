@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useLocation } from 'wouter';
 import ReactMarkdown from 'react-markdown';
 import styles from './ProductDetail.module.css';
+import Seo, { SITE_URL } from '@/components/Seo/Seo';
 import { supabase } from '@/lib/supabase/client';
 
 interface FormattedProduct {
@@ -76,15 +77,58 @@ export default function ProductDetail() {
   }, [params.id]);
 
   if (error) {
-    return <div>Product not found</div>;
+    return (
+      <div>
+        <Seo
+          title="Product Not Found"
+          description="This product could not be found."
+          path={`/${params.collection_id}/${params.id}`}
+          noindex
+        />
+        Product not found
+      </div>
+    );
   }
 
   if (!product) {
     return null;
   }
 
+  const productPath = `/${product.collection_id}/${product.sku}`;
+
   return (
     <div className={styles.page}>
+      <Seo
+        title={`${product.name} — ${product.category}`}
+        description={product.description?.slice(0, 160) || `${product.name} from Sufiyana Threads.`}
+        path={productPath}
+        image={product.images[0]}
+        type="product"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: product.name,
+          sku: product.sku,
+          image: product.images,
+          description: product.description,
+          category: product.category,
+          aggregateRating:
+            product.reviewCount > 0
+              ? {
+                  '@type': 'AggregateRating',
+                  ratingValue: product.rating,
+                  reviewCount: product.reviewCount,
+                }
+              : undefined,
+          offers: {
+            '@type': 'Offer',
+            url: `${SITE_URL}${productPath}`,
+            priceCurrency: 'PKR',
+            price: product.price,
+            availability: 'https://schema.org/InStock',
+          },
+        }}
+      />
       <div
         className={styles.collection}
         onClick={() => navigate(`/${product.collection_id}`)}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'wouter';
 import styles from './CollectionDetail.module.css';
 import Card from '@/components/Card/Card';
+import Seo, { SITE_URL } from '@/components/Seo/Seo';
 import { supabase } from '@/lib/supabase/client';
 import { getImageUrl } from '@/lib/supabase/getImageURL';
 
@@ -101,13 +102,37 @@ export default function CollectionDetail() {
   };
 
   if (notFound) {
-    return <div className={styles.page}>Collection not found</div>;
+    return (
+      <div className={styles.page}>
+        <Seo
+          title="Collection Not Found"
+          description="This collection could not be found."
+          path={`/${collectionId}`}
+          noindex
+        />
+        Collection not found
+      </div>
+    );
   }
+
+  const collectionName = products[0]?.collection_name || 'Collection';
 
   return (
     <div className={styles.page}>
+      <Seo
+        title={collectionName}
+        description={`Shop the ${collectionName} collection at Sufiyana Threads — handcrafted Pakistani suits and clothing.`}
+        path={`/${collectionId}`}
+        image={products[0]?.image}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: collectionName,
+          url: `${SITE_URL}/${collectionId}`,
+        }}
+      />
       <div className={styles.section}>
-        <h2 className={styles.heading}>{products[0]?.collection_name || 'Collection'}</h2>
+        <h2 className={styles.heading}>{collectionName}</h2>
 
         <div className={styles.controlsWrap}>
           <div className={styles.controlsSpacer}></div>
