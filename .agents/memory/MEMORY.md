@@ -1,1 +1,2 @@
 - [Next.js App Router migration](nextjs-app-router-migration.md) — fullstack_copy_frontend.sh only auto-detects Vite-style `client/src`/`src` layouts; Next.js `app/` router trees need manual conversion.
+- [next/image fill migration](nextjs-image-fill-migration.md) — replacing `<Image fill>` with plain `<img>` drops implicit absolute-fill sizing; must add position/width/height manually or images collapse.
