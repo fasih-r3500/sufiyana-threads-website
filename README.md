@@ -95,29 +95,54 @@ no code with the importer and found 0 disagreements across 116 products and 236 
 
 Measured with Lighthouse 13.8 against this branch's production build: mobile form factor,
 `--throttling-method=simulate`, CPU x4, **Slow 4G** = 150 ms RTT / 1,638 kbps and **3G** =
-300 ms RTT / 400 kbps, three runs per cell, medians below. Video bytes are non-zero, which is
-the proof the films actually play.
+300 ms RTT / 400 kbps, three runs per cell for the audit, medians below. Video bytes are
+non-zero, which is the proof the films actually play.
 
 | page | profile | LCP before → after | total bytes | image bytes | video bytes | requests |
 | --- | --- | --- | --- | --- | --- | --- |
 | home | Slow 4G | 3.67 s → **3.61 s** | 5.58 MB → **1.85 MB** | 1.29 → 0.95 MB | 3.92 → **0.46 MB** | 86 → 90 |
 | home | 3G | 18.78 s → **13.61 s** | 4.56 MB → **1.85 MB** | 1.29 → 0.95 MB | 2.91 → **0.46 MB** | 86 → 89 |
-| collection | Slow 4G | 2.93 s → **3.37 s** | 0.60 MB → **0.64 MB** | 0.31 → 0.29 MB | — | 66 → 65 |
-| collection | 3G | 11.93 s → **14.00 s** | 0.60 MB → **0.64 MB** | 0.31 → 0.29 MB | — | 66 → 65 |
+| collection ¹ | Slow 4G | 2.41 s → **2.35 s** | 0.45 MB → **0.43 MB** | 0.12 → 0.12 MB | — | 53 → 52 |
+| collection ¹ | 3G | 9.06 s → **8.94 s** | 0.45 MB → **0.43 MB** | 0.12 → 0.12 MB | — | 53 → 52 |
 | product | Slow 4G | 3.48 s → **2.81 s** | 4.27 MB → **0.61 MB** | 0.36 → 0.10 MB | 3.56 → **0.08 MB** | 52 → 62 |
 | product | 3G | 12.94 s → **10.60 s** | 3.69 MB → **0.61 MB** | 0.36 → 0.10 MB | 2.98 → **0.08 MB** | 52 → 62 |
 
-"Before" is the audit's measurement of PR 2 on the same machine, method and profiles. Video
-bytes are non-zero, which is the proof the films play. The home 3G figure is the median of two
-runs (one Lighthouse run failed to write a report); every other cell is a median of three.
+Except for the collection rows (see ¹), "before" is the audit's measurement of PR 2 on the same
+machine, method and profiles. The home 3G figure is the median of two runs (one Lighthouse run
+failed to write a report); every other audit cell is a median of three.
 
-One cell is worse than before, and here is why, plainly:
+¹ The collection rows are this correction's own measurement, not the audit's: "before" is
+merged main (`5e8c5b6`) and "after" is this branch, both built from the same tree and measured
+with Lighthouse 13.8 on the offline sample catalog (the measurement machine has no store
+credentials), nine Slow 4G runs and ten 3G runs per side, interleaved. The audit's live-store
+collection cell was 2.93 → 3.37 s (Slow 4G) and 11.93 → 14.00 s (3G) at 0.60 → 0.64 MB. Its 2 s
+3G gap did not reproduce in this harness — ten runs of the unchanged main build span
+8.47–10.46 s — so the 3G row above claims only what this harness can show.
 
-- **collection LCP (2.93 → 3.37 s, 11.93 → 14.00 s).** Page weight is unchanged (0.64 MB) and
-  its observed timings improved a lot — HTML TTFB 496 ms → 50 ms and the LCP image's load
-  delay 1,507 ms → 13 ms — but Lighthouse's simulated LCP is dominated by its estimated
-  element-render delay (~600 ms both sides, main-thread work), and identical 3G runs vary by
-  up to 2.5 s. Cutting the collection page's client JS is the next lever there.
+One cell came out worse in the perf round. What it was, with the numbers:
+
+- **It is page weight, not a code path.** The collection page is prerendered HTML (TTFB 14–41 ms),
+  reads the catalog once per render, still preloads its first card with `fetchpriority="high"` and
+  `loading="eager"` — Lighthouse's LCP-discovery check passes on priority hint, discoverability
+  and not-lazy — and its grid links still do not prefetch RSC payloads. Nothing gained a round
+  trip and nothing lost its priority.
+- **Bytes are that page's LCP.** On 3G, 0.45 MB at 400 kbps is 9.0 s and the measured LCP was
+  9.06 s: the card image finishes long before that, the page's total transfer does not. Measured
+  on one harness, the perf round took the collection page from 0.42 MB to 0.45 MB.
+- **The font bytes were one file fetched twice.** Manrope is a variable font, and all five
+  `manrope-*-normal-*.woff2` in `public/fonts` were byte-identical because Google served the same
+  file for every weight. Self-hosting gave each weight's `@font-face` its own copy, so a collection
+  page that renders the heading at 500 and the sale banner at 700 downloaded that 24 KB file twice:
+  90 KB of fonts. Keeping the same weights the port declares (Manrope 400–800, Cormorant Garamond
+  400/600/700) but pointing every face of a family at one shared file, and deleting the duplicates,
+  lets the browser fetch it once: 66 KB of fonts, 0.43 MB of page and one request fewer.
+- **The result, plainly.** Collection: 2.41 → 2.35 s (Slow 4G), 9.06 → 8.94 s (3G). The weight
+  regression is gone and the 3G LCP cell is not recovered: this harness reproduces the weight
+  growth exactly and the 3G LCP spread not at all (see ¹), so the duplicate font bytes are a
+  real, deterministic saving and nothing more is claimed for 3G.
+- **Home did not regress** on the same harness: 1.37 → 1.35 MB, 3.11 → 3.14 s on Slow 4G (flat
+  inside that same noise band) and 14.59 → 12.62 s on 3G, over fourteen and six interleaved runs
+  per side.
 
 ### How to re-measure
 
@@ -138,7 +163,9 @@ npx lighthouse http://127.0.0.1:3939/ \
 
 Repeat with `--throttling.rttMs=300 --throttling.throughputKbps=400` for 3G. Give the machine
 nothing else to do while it runs: two identical 3G runs here differed by 2.5 s when a build
-was running alongside.
+was running alongside. Without store credentials the same build renders the offline sample
+catalog from `data/fixtures/catalog.json`; before/after pairs stay comparable because both sides
+use it, but the byte totals are lighter than a live-store build (0.43 MB against 0.64 MB).
 
 What changed, and why:
 
@@ -155,7 +182,9 @@ What changed, and why:
 - **Posters are re-encoded** (272 KB → 168 KB) and the hero poster is preloaded with
   `fetchpriority="high"`.
 - **Fonts are self-hosted** as woff2 in `public/fonts`, so no request leaves the browser for
-  `fonts.gstatic.com`.
+  `fonts.gstatic.com`. Manrope (400–800) and Cormorant Garamond (400/600/700) keep one
+  `@font-face` per declared weight, all pointing at the same deduplicated file, so a page downloads
+  it once instead of once per weight it renders.
 - **Card images** keep lazy loading, and only a page whose grid is the first content (a
   collection listing) preloads its first card, and the second card (the mobile first row) is
   eager. Grid links no longer prefetch RSC payloads for every card (that alone was 38 extra
