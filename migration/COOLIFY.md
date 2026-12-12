@@ -6,8 +6,9 @@ environment variables, the same Postgres dump.
 
 ## Why move at all
 
-- Fly's free-ish 512 MB machine is the right shape for launch, but Medusa's admin panel
-  plus a worker want 1–2 GB once real traffic and image work show up.
+- Fly's free-allowance-class machine is the right shape for launch, but Medusa's admin
+  panel plus a worker want 1–2 GB once real traffic and image work show up (the `fly.toml`
+  template here already runs 1 GB for that reason, at roughly $1.70 more per month).
 - A Hetzner CX22 (2 vCPU / 4 GB) runs Medusa, Postgres and Redis on one box for less than
   the equivalent Fly + Neon + Upstash stack, with no cold starts and no egress surprises.
 - Owning the box also means owning backups, patching and TLS renewal — that is the trade.

@@ -15,7 +15,9 @@
  *   --currency <code>      list currency, default pkr
  *   --uk-currency <code>   secondary currency, default gbp
  *   --image-base <url>     public image base, default the Supabase product-images bucket
- *   --inventory-policy <p> first-size | even-split | per-variant      (default first-size)
+ *
+ * Inventory: one shared pool per product (not one pool per size). All size variants of a
+ * product reference the same inventory item, so a sale in any size decrements all sizes.
  *   --generated-at <iso>   stamp for meta.generated_at (default: omitted, so output is reproducible)
  *   --strict               exit 1 if any warning was emitted
  *   --summary              print a warning summary to stderr
@@ -35,7 +37,6 @@ function parseArgs(argv) {
     currency: DEFAULTS.currency,
     ukCurrency: DEFAULTS.ukCurrency,
     imageBase: DEFAULTS.imageBase,
-    inventoryPolicy: DEFAULTS.inventoryPolicy,
     generatedAt: null,
     strict: false,
     summary: false,
@@ -55,7 +56,6 @@ function parseArgs(argv) {
       case '--currency': args.currency = next(); break
       case '--uk-currency': args.ukCurrency = next(); break
       case '--image-base': args.imageBase = next(); break
-      case '--inventory-policy': args.inventoryPolicy = next(); break
       case '--generated-at': args.generatedAt = next(); break
       case '--strict': args.strict = true; break
       case '--summary': args.summary = true; break
@@ -68,9 +68,6 @@ function parseArgs(argv) {
         throw new Error(`unknown flag: ${arg}`)
     }
   }
-  if (!['first-size', 'even-split', 'per-variant'].includes(args.inventoryPolicy)) {
-    throw new Error(`--inventory-policy must be first-size, even-split or per-variant (got ${args.inventoryPolicy})`)
-  }
   return args
 }
 
@@ -80,7 +77,6 @@ const payload = buildImport(snapshot, {
   currency: args.currency,
   ukCurrency: args.ukCurrency,
   imageBase: args.imageBase,
-  inventoryPolicy: args.inventoryPolicy,
   generatedAt: args.generatedAt,
 })
 const json = JSON.stringify(payload, null, 2) + '\n'
@@ -94,7 +90,7 @@ if (args.out) {
 
 if (args.summary || args.strict) {
   const summary = summarizeWarnings(payload.warnings)
-  process.stderr.write(`products: ${payload.meta.imported_product_count}  variants: ${payload.meta.imported_variant_count}  images: ${payload.meta.imported_image_count}  categories: ${payload.meta.category_count}\n`)
+  process.stderr.write(`products: ${payload.meta.imported_product_count}  variants: ${payload.meta.imported_variant_count}  images: ${payload.meta.imported_image_count}  categories: ${payload.meta.category_count}  inventory_items: ${payload.meta.imported_inventory_item_count ?? payload.inventory_items.length}\n`)
   for (const entry of summary) {
     process.stderr.write(`  ${entry.code}: ${entry.count}\n`)
   }

@@ -17,10 +17,21 @@
  *                  images: [{ url }], options: [{ title, values }],
  *                  categories: [{ handle }], metadata,
  *                  variants: [{ title, sku, manage_inventory, allow_backorder,
- *                               inventory_quantity, options: { Size }, prices: [...] }] }],
+ *                               inventory_items: [{ inventory_item_key,
+ *                                                   required_quantity }],
+ *                               options: { Size }, prices: [...] }] }],
+ *     inventory_items: [{ key, sku, title, stocked_quantity }],
  *     price_lists: [{ title, description, type, status, prices: [{ variant_sku,
  *                     currency_code, amount }] }],
  *     warnings: [...] }
+ *
+ * Inventory is ONE shared pool per product, not one pool per size. The source has a
+ * single stock number for the whole product, so every size variant of a product
+ * references the same `inventory_item_key`; a sale in any size decrements the pool for
+ * all of them. Offline we cannot know Medusa's UUIDs, so the payload carries a stable
+ * key (`inv:<SKU>`) in `inventory_item_key` / `inventory_items[].key` and the importer
+ * creates the inventory item once and puts its id in every variant's
+ * `inventory_items[].inventory_item_id`.
  *
  * Price amounts are emitted in **major currency units** (Medusa v2 `BigNumber` style:
  * 6500 means 6500.00 PKR, 100 means £100.00), not cents/pence.
@@ -47,13 +58,16 @@ export const DEFAULTS = {
   currency: 'pkr',
   ukCurrency: 'gbp',
   imageBase: DEFAULT_IMAGE_BASE,
-  /** 'first-size' | 'even-split' | 'per-variant' */
-  inventoryPolicy: 'first-size',
   /** Collections whose products are published rather than left as drafts. */
   publishedCollections: ['MD', 'AC26', 'SC26', 'NB', 'AT'],
   /** Products with stock 0 are still created; only their status can be affected. */
   draftWhenOutOfStock: false,
   generatedAt: null,
+}
+
+/** Stable, database-independent key for a product's single shared inventory pool. */
+export function inventoryItemKey(sku) {
+  return `inv:${String(sku).toUpperCase()}`
 }
 
 const CATEGORY_TITLES = {
@@ -104,25 +118,16 @@ export function normalizeAmount(value) {
 }
 
 /**
- * Split a product-level stock number across its size variants.
+ * The source keeps one stock number for the whole product, so the import keeps one
+ * inventory pool for the whole product: every size variant references the same
+ * inventory item, and a sale of any size lowers the pool for all of them.
  *
- * The source has one integer per product and no per-size truth, so any split is a
- * decision. It is made explicit here and reported in `warnings`.
+ * This returns that pool. It is deliberately not a per-size split — inventing a
+ * distribution across sizes would be inventing data the snapshot does not contain.
  */
-export function distributeStock(stock, variantCount, policy = DEFAULTS.inventoryPolicy) {
-  const total = Math.max(0, Math.trunc(Number(stock) || 0))
-  const counts = new Array(variantCount).fill(0)
-  if (variantCount === 0) return counts
-  if (policy === 'per-variant') return new Array(variantCount).fill(total)
-  if (policy === 'even-split') {
-    const each = Math.floor(total / variantCount)
-    counts.fill(each)
-    counts[0] += total - each * variantCount
-    return counts
-  }
-  // 'first-size': units sit on the first size in the source order.
-  counts[0] = total
-  return counts
+export function sharedStockPool(stock) {
+  const total = Math.trunc(Number(stock) || 0)
+  return Math.max(0, total)
 }
 
 function variantSku(product, size) {
@@ -146,6 +151,7 @@ export function buildImport(snapshot, options = {}) {
   const categories = []
   const seenCategories = new Set()
   const products = []
+  const inventoryItems = []
   const usedHandles = new Map()
   const priceListPrices = []
 
@@ -228,16 +234,10 @@ export function buildImport(snapshot, options = {}) {
       warnings.push({ code: 'empty_description', sku, message: 'description is blank in the source' })
     }
 
-    const stockCounts = distributeStock(row.stock, sizes.length, opts.inventoryPolicy)
-    if (sizes.length > 1) {
-      warnings.push({
-        code: 'stock_split_assumed',
-        sku,
-        message: `single product-level stock (${Number(row.stock) || 0}) split across ${sizes.length} sizes using policy "${opts.inventoryPolicy}"`,
-      })
-    }
+    const stockedQuantity = sharedStockPool(row.stock)
+    const poolKey = inventoryItemKey(sku)
 
-    const variants = sizes.map((size, index) => {
+    const variants = sizes.map(size => {
       const prices = []
       if (amount !== null) prices.push({ currency_code: opts.currency, amount })
       if (ukAmount !== null) prices.push({ currency_code: opts.ukCurrency, amount: ukAmount })
@@ -246,7 +246,9 @@ export function buildImport(snapshot, options = {}) {
         sku: variantSku(row, size),
         manage_inventory: true,
         allow_backorder: false,
-        inventory_quantity: stockCounts[index],
+        // Every size of this product points at the SAME inventory item: one shared
+        // pool, so a sale in any size decrements what all sizes can sell.
+        inventory_items: [{ inventory_item_key: poolKey, required_quantity: 1 }],
         options: { [SIZE_OPTION_TITLE]: size },
         prices,
       }
@@ -265,6 +267,21 @@ export function buildImport(snapshot, options = {}) {
 
     const published = opts.publishedCollections.includes(collectionId)
     const status = !published || (opts.draftWhenOutOfStock && Number(row.stock) === 0) ? 'draft' : 'published'
+
+    inventoryItems.push({
+      key: poolKey,
+      sku,
+      title: derivedTitle({ ...row, sku }),
+      // One pool for the whole product: the snapshot's single stock number.
+      stocked_quantity: stockedQuantity,
+      required_quantity: 1,
+      metadata: {
+        source: 'sufiyanathreads.com/api/catalog',
+        source_product_id: row.id,
+        collection_id: collectionId,
+        shared_across_sizes: sizes,
+      },
+    })
 
     products.push({
       external_id: String(row.id),
@@ -289,7 +306,8 @@ export function buildImport(snapshot, options = {}) {
         price_uk_source: row.price_uk ?? null,
         sale_price_source: row.sale_price ?? null,
         stock_total_source: Number(row.stock) || 0,
-        inventory_policy: opts.inventoryPolicy,
+        inventory_item_key: poolKey,
+        inventory_model: 'shared-product-pool',
         title_is_derived: true,
         rating_source: row.rating ?? 0,
         review_count_source: row.review_count ?? 0,
@@ -321,10 +339,16 @@ export function buildImport(snapshot, options = {}) {
     imported_variant_count: products.reduce((sum, p) => sum + p.variants.length, 0),
     imported_image_count: products.reduce((sum, p) => sum + p.images.length, 0),
     category_count: categories.length,
+    inventory_item_count: inventoryItems.length,
     currency: opts.currency,
     uk_currency: opts.ukCurrency,
     amount_units: 'major',
-    inventory_policy: opts.inventoryPolicy,
+    inventory_model: 'shared-product-pool',
+    inventory_model_note:
+      'One inventory item per product. Every size variant of a product references the same ' +
+      'inventory_item_key, so all sizes report the same availability and a sale in any size ' +
+      'decrements the pool for all of them. The importer creates each inventory item once and ' +
+      'substitutes its id in every variant of that product.',
     image_base: opts.imageBase,
     incomplete: {
       hidden_sc26_rows: true,
@@ -336,7 +360,7 @@ export function buildImport(snapshot, options = {}) {
     warning_count: warnings.length,
   }
 
-  return { meta, categories, products, price_lists, warnings }
+  return { meta, categories, products, inventory_items: inventoryItems, price_lists, warnings }
 }
 
 /** Stable, sorted warnings: same snapshot + options => same manifest. */

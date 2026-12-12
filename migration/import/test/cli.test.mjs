@@ -28,6 +28,8 @@ test('CLI writes a Medusa-shaped payload from the committed snapshot', () => {
   assert.equal(payload.price_lists.length, 1)
   assert.equal(payload.meta.imported_variant_count, 95)
   assert.equal(payload.meta.imported_image_count, 221)
+  assert.equal(payload.inventory_items.length, 69)
+  assert.equal(payload.meta.inventory_item_count, 69)
   assert.equal(payload.meta.amount_units, 'major')
   assert.ok(fs.statSync(out).size > 50000, 'payload should be substantial')
 })
@@ -39,10 +41,12 @@ test('CLI defaults to the dated snapshot and to stdout', () => {
 })
 
 test('CLI accepts --flag=value form', () => {
-  const payload = JSON.parse(run(['--inventory-policy=even-split', '--currency=pkr']))
-  assert.equal(payload.meta.inventory_policy, 'even-split')
+  const payload = JSON.parse(run(['--currency=pkr', '--uk-currency=gbp']))
+  assert.equal(payload.meta.currency, 'pkr')
+  assert.equal(payload.meta.uk_currency, 'gbp')
   const sc26 = payload.products.find(p => p.metadata.source_sku === 'ST-SC26-002')
-  assert.deepEqual(sc26.variants.map(v => v.inventory_quantity), [1, 0, 0])
+  // Three sizes, one shared inventory pool.
+  assert.equal(new Set(sc26.variants.map(v => v.inventory_items[0].inventory_item_key)).size, 1)
 })
 
 test('CLI --strict exits non-zero when the snapshot has known problems', () => {
@@ -56,12 +60,12 @@ test('CLI --strict exits non-zero when the snapshot has known problems', () => {
   )
 })
 
-test('CLI rejects an unknown inventory policy', () => {
+test('CLI rejects a per-size inventory policy: the pool is shared, not a choice', () => {
   assert.throws(
-    () => run(['--inventory-policy=guess']),
+    () => run(['--inventory-policy=even-split']),
     err => {
       assert.equal(err.status, 1)
-      assert.match(String(err.stderr), /inventory-policy/)
+      assert.match(String(err.stderr), /unknown flag: --inventory-policy/)
       return true
     }
   )

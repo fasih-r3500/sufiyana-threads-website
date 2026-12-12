@@ -12,9 +12,11 @@
 #   fly deploy
 #
 # Sizing note from the brief: the free allowance covers a single 512 MB shared-cpu
-# machine, which is the starting point below. Stepping up to 1 GB is roughly $1.70 more
-# per month at the rates quoted for this project — confirm against current Fly pricing
-# when provisioning. Do not raise memory until something is measured to need it.
+# machine. This template uses 1 GB instead, which costs roughly $1.70 more per month at
+# the rates quoted for this project. The extra headroom is deliberate: the admin panel
+# and the background worker run in one process (`MEDUSA_WORKER_MODE=shared`), and image
+# work plus a cold build both want more than 512 MB. Going back to 512 MB is a one-line
+# change below if the machine is ever measured to be comfortable at that size.
 
 app = "sufiyana-medusa"            # PLACEHOLDER: your Fly app name
 primary_region = "lhr"             # London; closest region to the UK-facing store
@@ -37,13 +39,13 @@ primary_region = "lhr"             # London; closest region to the UK-facing sto
 # ---------------------------------------------------------------------------
 # Runtime configuration. Non-secret values only.
 # Secrets (DATABASE_URL, REDIS_URL, JWT_SECRET, COOKIE_SECRET, S3_*, STRIPE_*,
-# RESEND_API_KEY ...) are set with `fly secrets set` and never appear here.
+# BREVO_API_KEY ...) are set with `fly secrets set` and never appear here.
 # ---------------------------------------------------------------------------
 [env]
   NODE_ENV = "production"
   PORT = "9000"
   # One process serving both the API and the background worker: correct for a single
-  # 512 MB machine. Split into two process groups only if the worker starts starving.
+  # 1 GB machine. Split into two process groups only if the worker starts starving.
   MEDUSA_WORKER_MODE = "shared"
   # Storefront origins allowed to call the API. Fill in the real domains after the
   # storefront is ready; placeholders keep CORS closed until then.
@@ -80,11 +82,12 @@ primary_region = "lhr"             # London; closest region to the UK-facing sto
   path = "/health"
 
 # ---------------------------------------------------------------------------
-# Machine: one shared-cpu-1x, 512 MB — the free-allowance shape from the brief.
+# Machine: one shared-cpu-1x, 1 GB — 512 MB is the free-allowance shape, 1 GB costs
+# about $1.70 more per month and is what this template ships with.
 # ---------------------------------------------------------------------------
 [[vm]]
   size = "shared-cpu-1x"
-  memory = "512mb"
+  memory = "1gb"
   cpus = 1
 
 # ---------------------------------------------------------------------------

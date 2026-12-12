@@ -105,10 +105,11 @@ only.
   "sold out", so this is a go-live decision, not a data bug.
 - **Negative stock: none.** **Null stock: none.**
 - Every SC26 product carries `stock: 1` **for the product as a whole** while having three
-  size variants (`S`/`M`/`L`). The source cannot say which size that one unit is. Any
-  per-variant inventory number is therefore an invention; the import tool must pick and
-  record a documented policy (it defaults to putting the units on the first size and
-  flags it in `warnings`).
+  size variants (`S`/`M`/`L`). The source cannot say which size that one unit is, so the
+  import keeps exactly that shape: **one shared inventory pool per product**, referenced by
+  all of its size variants. Every size shows the product's stock number and a sale in any
+  size decrements the pool for all of them. No per-size split is invented, and the pool is
+  recorded in the payload so the behaviour is reviewable.
 
 ## 6. Images
 

@@ -12,7 +12,8 @@ import { fileURLToPath } from 'node:url'
 import {
   buildImport,
   summarizeWarnings,
-  distributeStock,
+  sharedStockPool,
+  inventoryItemKey,
   normalizeAmount,
   absoluteImageUrl,
   productHandle,
@@ -180,34 +181,67 @@ test('no sale price is emitted when sale_price >= price (guard has coverage)', (
   assert.ok(out.warnings.some(w => w.code === 'sale_price_not_below_price'))
 })
 
-test('inventory: first-size policy keeps the source total exactly', () => {
+test('inventory: ONE shared pool per product, not one pool per size', () => {
+  // Exactly one inventory item per product, no matter how many sizes it has.
+  assert.equal(payload.inventory_items.length, 69)
+  assert.equal(payload.meta.inventory_item_count, 69)
+  assert.equal(new Set(payload.inventory_items.map(i => i.key)).size, 69)
+  assert.equal(payload.meta.inventory_model, 'shared-product-pool')
+
   for (const row of snapshot.products) {
     const product = bySku.get(row.sku)
-    const total = product.variants.reduce((sum, v) => sum + v.inventory_quantity, 0)
-    assert.equal(total, Math.max(0, Number(row.stock) || 0), `${row.sku} inventory total`)
-    assert.equal(product.metadata.stock_total_source, Number(row.stock) || 0)
+    const pool = payload.inventory_items.find(i => i.sku === row.sku)
+    assert.ok(pool, `no inventory item for ${row.sku}`)
+    assert.equal(pool.key, inventoryItemKey(row.sku))
+    assert.equal(pool.stocked_quantity, Math.max(0, Number(row.stock) || 0))
+    assert.equal(product.metadata.inventory_item_key, pool.key)
+    // Every variant of the product points at that one item, so the sizes share the pool.
+    for (const variant of product.variants) {
+      assert.equal(variant.inventory_items.length, 1)
+      assert.equal(variant.inventory_items[0].inventory_item_key, pool.key)
+      assert.equal(variant.inventory_items[0].required_quantity, 1)
+    }
+    // No per-size quantity survives anywhere in the payload.
+    for (const variant of product.variants) assert.equal('inventory_quantity' in variant, false)
   }
-  // The 13 three-size products carry their single unit on size S and 0 elsewhere,
-  // and say so instead of pretending the source knew.
-  const sc26 = bySku.get('ST-SC26-002')
-  assert.deepEqual(sc26.variants.map(v => v.inventory_quantity), [1, 0, 0])
-  assert.equal(countCode('stock_split_assumed'), 13)
 })
 
-test('inventory: even-split and per-variant policies are explicit and tested', () => {
-  assert.deepEqual(distributeStock(1, 3, 'first-size'), [1, 0, 0])
-  assert.deepEqual(distributeStock(1, 3, 'even-split'), [1, 0, 0])
-  assert.deepEqual(distributeStock(7, 3, 'even-split'), [3, 2, 2])
-  assert.deepEqual(distributeStock(7, 3, 'per-variant'), [7, 7, 7])
-  assert.deepEqual(distributeStock(-5, 2, 'first-size'), [0, 0])
-  assert.deepEqual(distributeStock(0, 1, 'first-size'), [0])
+test('inventory: all three sizes of an SC26 suit draw on the same single unit', () => {
+  const product = bySku.get('ST-SC26-002')
+  const keys = product.variants.map(v => v.inventory_items[0].inventory_item_key)
+  assert.deepEqual(keys, ['inv:ST-SC26-002', 'inv:ST-SC26-002', 'inv:ST-SC26-002'])
+  assert.equal(new Set(keys).size, 1, 'three sizes must not get three pools')
+  const pool = payload.inventory_items.find(i => i.key === 'inv:ST-SC26-002')
+  assert.equal(pool.stocked_quantity, 1)
+  assert.deepEqual(pool.metadata.shared_across_sizes, ['S', 'M', 'L'])
+  assert.equal(pool.metadata.source_product_id, 23)
+  // Selling the S therefore drops availability for M and L too: one pool, one number.
+  const sc26Variants = payload.products
+    .filter(p => p.metadata.collection_id === 'SC26')
+    .flatMap(p => p.variants)
+  assert.equal(sc26Variants.length, 39)
+  assert.equal(new Set(sc26Variants.map(v => v.inventory_items[0].inventory_item_key)).size, 13)
+})
 
-  const split = buildImport(snapshot, { inventoryPolicy: 'even-split' })
-  for (const product of split.products) {
-    const total = product.variants.reduce((s, v) => s + v.inventory_quantity, 0)
-    const row = snapshot.products.find(r => r.sku === product.metadata.source_sku)
-    assert.equal(total, Math.max(0, Number(row.stock) || 0))
-  }
+test('inventory: the pool is clamped to a non-negative integer and never split', () => {
+  assert.equal(sharedStockPool(1), 1)
+  assert.equal(sharedStockPool('7'), 7)
+  assert.equal(sharedStockPool(0), 0)
+  assert.equal(sharedStockPool(-5), 0)
+  assert.equal(sharedStockPool(null), 0)
+  assert.equal(sharedStockPool(undefined), 0)
+  assert.equal(sharedStockPool(2.9), 2)
+
+  const out = buildImport({
+    products: [
+      { ...snapshot.products[0], id: 900010, sku: 'ST-TEST-010', stock: 7, sizes: ['S', 'M', 'L'] },
+    ],
+  })
+  assert.equal(out.inventory_items.length, 1)
+  assert.equal(out.inventory_items[0].stocked_quantity, 7)
+  const keys = out.products[0].variants.map(v => v.inventory_items[0].inventory_item_key)
+  assert.deepEqual(keys, ['inv:ST-TEST-010', 'inv:ST-TEST-010', 'inv:ST-TEST-010'])
+  assert.equal(out.warnings.filter(w => /stock/.test(w.code)).length, 0)
 })
 
 test('zero-stock products are imported, not dropped, and reported', () => {
@@ -215,7 +249,8 @@ test('zero-stock products are imported, not dropped, and reported', () => {
   assert.equal(zero.length, 31)
   assert.equal(countCode('zero_stock'), 31)
   for (const product of zero) {
-    for (const variant of product.variants) assert.equal(variant.inventory_quantity, 0)
+    const pool = payload.inventory_items.find(i => i.key === product.metadata.inventory_item_key)
+    assert.equal(pool.stocked_quantity, 0)
   }
   // The whole of NB and AT are at zero stock: still present, still reviewable.
   assert.equal(zero.filter(p => p.metadata.collection_id === 'NB').length, 16)
@@ -227,7 +262,10 @@ test('negative stock never survives into inventory', () => {
     products: [{ ...snapshot.products[0], id: 900002, sku: 'ST-TEST-002', stock: -3, sizes: ['S', 'M'] }],
   })
   assert.ok(out.warnings.some(w => w.code === 'negative_stock'))
-  assert.deepEqual(out.products[0].variants.map(v => v.inventory_quantity), [0, 0])
+  assert.equal(out.inventory_items.length, 1)
+  assert.equal(out.inventory_items[0].stocked_quantity, 0)
+  // Both sizes still share the one pool.
+  assert.equal(new Set(out.products[0].variants.map(v => v.inventory_items[0].inventory_item_key)).size, 1)
 })
 
 test('all 221 images are carried across as absolute URLs, in source order', () => {
@@ -353,7 +391,6 @@ test('warning summary is grouped and sorted', () => {
   const byCode = new Map(summary.map(s => [s.code, s.count]))
   assert.equal(byCode.get('missing_price_uk'), 53)
   assert.equal(byCode.get('zero_stock'), 31)
-  assert.equal(byCode.get('stock_split_assumed'), 13)
   assert.equal(byCode.get('empty_description'), 8)
   assert.equal(byCode.get('sale_price_not_below_price'), undefined)
   assert.equal(byCode.get('negative_stock'), undefined)
@@ -369,8 +406,8 @@ test('every product is publishable-shaped for Medusa v2', () => {
     for (const variant of product.variants) {
       assert.equal(variant.manage_inventory, true)
       assert.equal(variant.allow_backorder, false)
-      assert.ok(Number.isInteger(variant.inventory_quantity))
-      assert.ok(variant.inventory_quantity >= 0)
+      assert.equal(variant.inventory_items.length, 1)
+      assert.match(variant.inventory_items[0].inventory_item_key, /^inv:ST-/)
       assert.ok(variant.title)
       assert.ok(variant.sku)
       assert.ok(Array.isArray(variant.prices))

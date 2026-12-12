@@ -34,7 +34,7 @@ the minimum scope, and what it unlocks. Anything not on this list is not needed.
 
 | # | Credential | Created at | Minimum scope | Unlocks |
 |---|---|---|---|---|
-| 13 | `RESEND_API_KEY` | Resend → *API Keys* → *Create* | **Sending access only**, one verified domain, no full-access key | Order confirmations, password resets |
+| 13 | `BREVO_API_KEY` | Brevo → *SMTP & API* → *API keys* → *Generate a new API key* | **Transactional/API key only** (v3 API), no marketing or account-admin key; sender domain verified under *Senders & IPs* | Order confirmations, password resets |
 
 ## Needed for the real catalogue (not to boot)
 
