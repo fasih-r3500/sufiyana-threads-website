@@ -1,0 +1,2439 @@
+{
+  "method": "HEAD per distinct image URL",
+  "headDate": "2026-12-11",
+  "count": 221,
+  "totalBytes": 545471988,
+  "images": [
+    {
+      "path": "AC26/ST-AC26-001/1789482108898-1.png",
+      "skus": [
+        "ST-AC26-001"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1977600,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-001/1789482130140-2.png",
+      "skus": [
+        "ST-AC26-001"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2251900,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-001/1789482136366-3.png",
+      "skus": [
+        "ST-AC26-001"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1675603,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-002/1789482874293-2.png",
+      "skus": [
+        "ST-AC26-002"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 3161471,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-002/1789482877607-3.png",
+      "skus": [
+        "ST-AC26-002"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 3590674,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-002/1789482886434-1.png",
+      "skus": [
+        "ST-AC26-002"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2190234,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-003/1789483779230-1.png",
+      "skus": [
+        "ST-AC26-003"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2273068,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-003/1789483812577-2.png",
+      "skus": [
+        "ST-AC26-003"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2862269,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-003/1789483843029-3.png",
+      "skus": [
+        "ST-AC26-003"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2423099,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-003/1789483871550-4.png",
+      "skus": [
+        "ST-AC26-003"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2933921,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-004/1789485599434-1.png",
+      "skus": [
+        "ST-AC26-004"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2436949,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-004/1789485631264-2.png",
+      "skus": [
+        "ST-AC26-004"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2478278,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-004/1789485633233-3.png",
+      "skus": [
+        "ST-AC26-004"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2753723,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-005/1789486301640-1.png",
+      "skus": [
+        "ST-AC26-005"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2501629,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-005/1789486303183-2.png",
+      "skus": [
+        "ST-AC26-005"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2451416,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-005/1789486304967-3.png",
+      "skus": [
+        "ST-AC26-005"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2637696,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-006/1789487015896-1.png",
+      "skus": [
+        "ST-AC26-006"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 3274154,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-006/1789487017444-2.png",
+      "skus": [
+        "ST-AC26-006"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 3057723,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-007/1789487781121-1.png",
+      "skus": [
+        "ST-AC26-007"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2377949,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-007/1789487786186-2.png",
+      "skus": [
+        "ST-AC26-007"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2864164,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-008/1789487906406-1.png",
+      "skus": [
+        "ST-AC26-008"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1852203,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-008/1789487908003-2.png",
+      "skus": [
+        "ST-AC26-008"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2844046,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-009/1789488158328-1.png",
+      "skus": [
+        "ST-AC26-009"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2909276,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AC26/ST-AC26-009/1789488161391-2.png",
+      "skus": [
+        "ST-AC26-009"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 3692660,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "AT/ST-AT-001/1787345272520-77e5b1da-7b8f-40cf-a7b2-137a2f118404.jpg",
+      "skus": [
+        "ST-AT-001"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 217249,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-001/1787345275048-efe9e499-8657-47d6-be9e-68e06035532d.jpg",
+      "skus": [
+        "ST-AT-001"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 227407,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-001/1787345280596-e0701d7e-78b4-4e6e-b317-ec3b1ddac6ee.jpg",
+      "skus": [
+        "ST-AT-001"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 174311,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-001/1787345282805-188e48f4-e0e4-4e71-b724-529ce0d55885.jpg",
+      "skus": [
+        "ST-AT-001"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 217913,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-002/1787352297946-49c4e4f0-cccb-4ab3-b1ea-2c2ffd0612bd.jpg",
+      "skus": [
+        "ST-AT-002"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 185018,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-002/1787352300420-09f3a424-cacc-48f9-8584-f5fb9030c439.jpg",
+      "skus": [
+        "ST-AT-002"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 162166,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-002/1787352305597-17d305b3-8b8e-4b1b-b5a0-77c52d723e5f.jpg",
+      "skus": [
+        "ST-AT-002"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 137408,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-002/1787352309642-a25da3a2-cea7-4420-93f8-8388a3791707.jpg",
+      "skus": [
+        "ST-AT-002"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 157588,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-003/1787352461849-7d5091fa-527d-48da-ab34-72a1ccb97d0c.jpg",
+      "skus": [
+        "ST-AT-003"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 135468,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-003/1787352470541-7cd9649d-c298-48bc-a3a6-c021750b5434.jpg",
+      "skus": [
+        "ST-AT-003"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 126917,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-003/1787352472805-697e4dde-00b8-422e-9cfd-f9eb66c77793.jpg",
+      "skus": [
+        "ST-AT-003"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 139626,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-003/1787352476649-034a01b1-ac9c-45a9-8f9b-45bafaff5f40.jpg",
+      "skus": [
+        "ST-AT-003"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 135788,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-004/1787352583141-1aa85116-8ca8-47cb-9aae-8e085c67ea87.jpg",
+      "skus": [
+        "ST-AT-004"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 259517,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-004/1787352585072-df68e5df-9231-4412-939b-43f5a294f293.jpg",
+      "skus": [
+        "ST-AT-004"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 261880,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-004/1787352591212-92847d7a-83c8-4ad9-bec2-27dfeb19f379.jpg",
+      "skus": [
+        "ST-AT-004"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 206256,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-004/1787352594032-a3027e37-875b-4b62-acfa-cacd4f17b417.jpg",
+      "skus": [
+        "ST-AT-004"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 243218,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-004/1787352596804-22504b1e-fa2c-4a0e-b0ab-c1087372a80a.jpg",
+      "skus": [
+        "ST-AT-004"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 257888,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-005/1787352668382-1aa7e7ec-3418-47ba-8770-ea387457ba79.jpg",
+      "skus": [
+        "ST-AT-005"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 227073,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-005/1787352675615-da110982-6252-4eea-97af-cb11fb8922e1.jpg",
+      "skus": [
+        "ST-AT-005"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 207965,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-005/1787352678194-a1fd857e-fc2e-4245-b531-b0f062ee9a7b.jpg",
+      "skus": [
+        "ST-AT-005"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 170848,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-006/1787352740777-b8cc21e6-30bc-49c9-a6f1-38293a845350.jpg",
+      "skus": [
+        "ST-AT-006"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 198081,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-006/1787352744255-c58e9407-2412-4e17-adda-aa0494b17384.jpg",
+      "skus": [
+        "ST-AT-006"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 228193,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-006/1787352748522-819e586c-f8c9-499f-80a6-f2de893b35da.jpg",
+      "skus": [
+        "ST-AT-006"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 191161,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-006/1787352750932-73bbf2ed-1c92-4034-814e-53f0869736df.jpg",
+      "skus": [
+        "ST-AT-006"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 150725,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-007/1787352795749-5cdc2a29-e521-498f-9bad-c974025c7b7a.jpg",
+      "skus": [
+        "ST-AT-007"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 198247,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-007/1787352800935-c6b61f4e-c9a9-44f3-b4f6-f97e4efbd90f.jpg",
+      "skus": [
+        "ST-AT-007"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 191937,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-007/1787352802850-12a1704b-ad07-463e-b487-5277502fc5d3.jpg",
+      "skus": [
+        "ST-AT-007"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 181399,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-008/1787352860688-5de619e0-7a4f-49e0-bded-59e0e31a4969.jpg",
+      "skus": [
+        "ST-AT-008"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 118032,
+      "width": 853,
+      "height": 1280
+    },
+    {
+      "path": "AT/ST-AT-008/1787352867129-98c5be32-b7ec-407d-8b80-25347de2ac8a.jpg",
+      "skus": [
+        "ST-AT-008"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 124246,
+      "width": 853,
+      "height": 1280
+    },
+    {
+      "path": "AT/ST-AT-008/1787352871192-0790ca10-ce9c-4b07-9bd8-2746d41cc615.jpg",
+      "skus": [
+        "ST-AT-008"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 124922,
+      "width": 853,
+      "height": 1280
+    },
+    {
+      "path": "AT/ST-AT-009/1787352926283-aa4093d2-1c56-466a-9d75-69053c98161b.jpg",
+      "skus": [
+        "ST-AT-009"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 277470,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-009/1787352933079-ffd4cb9e-5e02-48f5-ad31-994484c6b8d9.jpg",
+      "skus": [
+        "ST-AT-009"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 171560,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-009/1787352935271-15b4a120-1fa6-47f0-9d35-e3bc7cbefc9c.jpg",
+      "skus": [
+        "ST-AT-009"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 166154,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-010/1787352987853-1b6bc92d-eb44-4c4e-82c3-60b9e77c5dcd.jpg",
+      "skus": [
+        "ST-AT-010"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 235197,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-010/1787352989694-cdd1ad6b-4ad6-4df8-9ccb-708e2752d66c.jpg",
+      "skus": [
+        "ST-AT-010"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 214573,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-010/1787352993506-401d830e-6f39-4a32-8d1f-46e4cbf0220c.jpg",
+      "skus": [
+        "ST-AT-010"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 215890,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-010/1787352996702-6d93d650-0d9f-40e1-bcfd-be9bbc9d895e.jpg",
+      "skus": [
+        "ST-AT-010"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 197587,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-011/1787353046057-8a6fb8e9-354e-4536-a08b-36e9b625a991.jpg",
+      "skus": [
+        "ST-AT-011"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 173488,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-011/1787353047770-a9578d28-bca6-4339-abf6-a7fb03a248e6.jpg",
+      "skus": [
+        "ST-AT-011"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 134731,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-011/1787353049702-0eb358bc-98e8-42f7-8a7a-d6a65c615e68.jpg",
+      "skus": [
+        "ST-AT-011"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 124362,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-011/1787353053137-2728703b-c837-4be9-a131-432a06cdfd65.jpg",
+      "skus": [
+        "ST-AT-011"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 138571,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-011/1787353056589-2a2b42eb-020c-48d4-992d-38c716d0335d.jpg",
+      "skus": [
+        "ST-AT-011"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 138924,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-011/1787353058545-892120fb-fa24-4802-95e6-dad3bd31016a.jpg",
+      "skus": [
+        "ST-AT-011"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 174060,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-012/1787353102428-ee0ef6aa-746a-4216-a60d-02476e043f50.jpg",
+      "skus": [
+        "ST-AT-012"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 197479,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-012/1787353106148-eabfcaff-b251-4e82-a941-141a029543e2.jpg",
+      "skus": [
+        "ST-AT-012"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 194709,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-012/1787353108447-3c7334f5-5664-4617-b3d4-694225f6dcac.jpg",
+      "skus": [
+        "ST-AT-012"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 152167,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-013/1787353161223-0dd4f3f8-7e35-4c63-a41f-fea3a3a2cdc4.jpg",
+      "skus": [
+        "ST-AT-013"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 224105,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-013/1787353163133-d0c2b410-b587-4284-94d9-1706c89b20a3.jpg",
+      "skus": [
+        "ST-AT-013"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 202638,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-013/1787353173114-4d4a2b28-59b8-44fb-bd5d-5a22b9b45ff7.jpg",
+      "skus": [
+        "ST-AT-013"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 199913,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-013/1787353178809-8e54855f-0ef7-49ed-a009-d5eb7dae5371.jpg",
+      "skus": [
+        "ST-AT-013"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 204468,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-014/1787353225398-5a79be1f-192b-41f5-9389-919f70cbe347.jpg",
+      "skus": [
+        "ST-AT-014"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 201783,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-014/1787353229676-842f0783-23b7-4d85-9748-978bd71dac3b.jpg",
+      "skus": [
+        "ST-AT-014"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 205135,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-014/1787353233417-006a5e9d-fa34-44a5-834b-08fe3e1947a2.jpg",
+      "skus": [
+        "ST-AT-014"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 167051,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "AT/ST-AT-014/1787353236232-44e4420d-ad7f-4a02-98f8-0a52ff0ddfe2.jpg",
+      "skus": [
+        "ST-AT-014"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 156957,
+      "width": 1066,
+      "height": 1600
+    },
+    {
+      "path": "MD/ST-MD-001/1792751020955-WhatsApp_Image_2026-10-23_at_2.15.38_PM__1_.jpeg",
+      "skus": [
+        "ST-MD-001"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 73515,
+      "width": 714,
+      "height": 1280
+    },
+    {
+      "path": "MD/ST-MD-001/1792751047609-WhatsApp_Image_2026-10-23_at_2.15.38_PM.jpeg",
+      "skus": [
+        "ST-MD-001"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 71709,
+      "width": 714,
+      "height": 1280
+    },
+    {
+      "path": "MD/ST-MD-002/1792751193288-WhatsApp_Image_2026-10-23_at_2.15.39_PM.jpeg",
+      "skus": [
+        "ST-MD-002"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 136827,
+      "width": 1086,
+      "height": 1448
+    },
+    {
+      "path": "MD/ST-MD-002/1792751197038-WhatsApp_Image_2026-10-23_at_2.15.39_PM__1_.jpeg",
+      "skus": [
+        "ST-MD-002"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 178546,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-003/1792751513170-WhatsApp_Image_2026-10-23_at_2.15.40_PM__1_.jpeg",
+      "skus": [
+        "ST-MD-003"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 111570,
+      "width": 892,
+      "height": 1599
+    },
+    {
+      "path": "MD/ST-MD-003/1792751517373-WhatsApp_Image_2026-10-23_at_2.15.40_PM.jpeg",
+      "skus": [
+        "ST-MD-003"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 207568,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-004/1792751654755-WhatsApp_Image_2026-10-23_at_2.15.41_PM.jpeg",
+      "skus": [
+        "ST-MD-004"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 220895,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-004/1792751659092-WhatsApp_Image_2026-10-23_at_2.15.41_PM__1_.jpeg",
+      "skus": [
+        "ST-MD-004"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 234195,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-005/1792752345320-2.jpeg",
+      "skus": [
+        "ST-MD-005"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 140261,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-005/1792752349180-1.jpeg",
+      "skus": [
+        "ST-MD-005"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 149345,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-006/1792751883652-WhatsApp_Image_2026-10-23_at_2.15.42_PM.jpeg",
+      "skus": [
+        "ST-MD-006"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 267935,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-006/1792751890105-WhatsApp_Image_2026-10-23_at_2.15.42_PM__1_.jpeg",
+      "skus": [
+        "ST-MD-006"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 212312,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-007/1792752485080-WhatsApp_Image_2026-10-23_at_2.15.43_PM__1_.jpeg",
+      "skus": [
+        "ST-MD-007"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 68015,
+      "width": 714,
+      "height": 1280
+    },
+    {
+      "path": "MD/ST-MD-007/1792752488474-WhatsApp_Image_2026-10-23_at_2.15.43_PM.jpeg",
+      "skus": [
+        "ST-MD-007"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 65057,
+      "width": 714,
+      "height": 1280
+    },
+    {
+      "path": "MD/ST-MD-008/1792752773924-333.jpeg",
+      "skus": [
+        "ST-MD-008"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 149916,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-008/1792752777074-WhatsApp_Image_2026-10-23_at_2.15.44_PM.jpeg",
+      "skus": [
+        "ST-MD-008"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 237279,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-009/1792752945832-WhatsApp_Image_2026-10-23_at_2.15.44_PM.jpeg",
+      "skus": [
+        "ST-MD-009"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 148803,
+      "width": 1086,
+      "height": 1448
+    },
+    {
+      "path": "MD/ST-MD-009/1792752949111-WhatsApp_Image_2026-10-23_at_2.15.45_PM.jpeg",
+      "skus": [
+        "ST-MD-009"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 178483,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-010/1792753091407-WhatsApp_Image_2026-10-23_at_2.15.45_PM.jpeg",
+      "skus": [
+        "ST-MD-010"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 177064,
+      "width": 1086,
+      "height": 1448
+    },
+    {
+      "path": "MD/ST-MD-010/1792753094690-WhatsApp_Image_2026-10-23_at_2.15.45_PM__1_.jpeg",
+      "skus": [
+        "ST-MD-010"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 65735,
+      "width": 714,
+      "height": 1280
+    },
+    {
+      "path": "MD/ST-MD-011/1792753250952-WhatsApp_Image_2026-10-23_at_2.15.46_PM__1_.jpeg",
+      "skus": [
+        "ST-MD-011"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 143994,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-011/1792753255512-WhatsApp_Image_2026-10-23_at_2.15.46_PM.jpeg",
+      "skus": [
+        "ST-MD-011"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 177240,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-012/1792753414011-WhatsApp_Image_2026-10-23_at_2.15.47_PM__1_.jpeg",
+      "skus": [
+        "ST-MD-012"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 236947,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-012/1792753418010-WhatsApp_Image_2026-10-23_at_2.15.47_PM.jpeg",
+      "skus": [
+        "ST-MD-012"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 246331,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-013/1792753491409-WhatsApp_Image_2026-10-23_at_2.15.47_PM.jpeg",
+      "skus": [
+        "ST-MD-013"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 210876,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-013/1792753495425-WhatsApp_Image_2026-10-23_at_2.15.48_PM.jpeg",
+      "skus": [
+        "ST-MD-013"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 143181,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-014/1792753884580-WhatsApp_Image_2026-10-23_at_2.15.48_PM.jpeg",
+      "skus": [
+        "ST-MD-014"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 200238,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-014/1792753887717-WhatsApp_Image_2026-10-23_at_2.15.48_PM__1_.jpeg",
+      "skus": [
+        "ST-MD-014"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 249157,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-015/1792757007896-1.jpeg",
+      "skus": [
+        "ST-MD-015"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 123753,
+      "width": 768,
+      "height": 1028
+    },
+    {
+      "path": "MD/ST-MD-015/1792757013539-WhatsApp_Image_2026-10-23_at_4.59.16_PM__1_.jpeg",
+      "skus": [
+        "ST-MD-015"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 223169,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-016/1792757804200-2_.jpeg",
+      "skus": [
+        "ST-MD-016"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 138037,
+      "width": 768,
+      "height": 998
+    },
+    {
+      "path": "MD/ST-MD-016/1792757808602-WhatsApp_Image_2026-10-23_at_5.11.01_PM.jpeg",
+      "skus": [
+        "ST-MD-016"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 166920,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "MD/ST-MD-017/1792758187712-2.jpeg",
+      "skus": [
+        "ST-MD-017"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 122521,
+      "width": 768,
+      "height": 986
+    },
+    {
+      "path": "MD/ST-MD-017/1792758190911-WhatsApp_Image_2026-10-23_at_5.18.37_PM__1_.jpeg",
+      "skus": [
+        "ST-MD-017"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 191758,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "NB/ST-NB-001/IMG_5888.JPG",
+      "skus": [
+        "ST-NB-001"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2924139,
+      "width": 3984,
+      "height": 2656
+    },
+    {
+      "path": "NB/ST-NB-001/IMG_5897.JPG",
+      "skus": [
+        "ST-NB-001"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 5861905,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-001/IMG_5898.JPG",
+      "skus": [
+        "ST-NB-001"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 5559502,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-001/IMG_5901.JPG",
+      "skus": [
+        "ST-NB-001"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 5346486,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-002/1786618529631-IMG_5907.JPG",
+      "skus": [
+        "ST-NB-002"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 5225735,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-002/1786618555481-IMG_5914.JPG",
+      "skus": [
+        "ST-NB-002"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6030241,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-002/1786618573498-IMG_5926.JPG",
+      "skus": [
+        "ST-NB-002"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6413141,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-002/1786618599247-IMG_5929.JPG",
+      "skus": [
+        "ST-NB-002"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6192490,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-003/1786618678796-IMG_5938.JPG",
+      "skus": [
+        "ST-NB-003"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 5772484,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-003/1786618691993-IMG_5944.JPG",
+      "skus": [
+        "ST-NB-003"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6388915,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-003/1786618738016-IMG_5945.JPG",
+      "skus": [
+        "ST-NB-003"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6738158,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-003/1786618759057-IMG_5951.JPG",
+      "skus": [
+        "ST-NB-003"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6434616,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-004/1786619065218-IMG_5978.JPG",
+      "skus": [
+        "ST-NB-004"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 5835628,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-004/1786619083509-IMG_5966.JPG",
+      "skus": [
+        "ST-NB-004"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6708544,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-004/1786619098111-IMG_5980.JPG",
+      "skus": [
+        "ST-NB-004"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6593109,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-004/1786619112267-IMG_5984.JPG",
+      "skus": [
+        "ST-NB-004"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6399159,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-005/1786623003254-IMG_6016.JPG",
+      "skus": [
+        "ST-NB-005"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 7389008,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-005/1786623018221-IMG_6019.JPG",
+      "skus": [
+        "ST-NB-005"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6838816,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-005/1786623033483-IMG_6028.JPG",
+      "skus": [
+        "ST-NB-005"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6076086,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-005/1786623042133-IMG_6019.JPG",
+      "skus": [
+        "ST-NB-005"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6838816,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-006/1786623071694-IMG_0280.JPG",
+      "skus": [
+        "ST-NB-006"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6494358,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-006/1786623078567-IMG_0303.JPG",
+      "skus": [
+        "ST-NB-006"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6306257,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-006/1786623088804-IMG_0426.JPG",
+      "skus": [
+        "ST-NB-006"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6810885,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-006/1786623095396-IMG_0495.JPG",
+      "skus": [
+        "ST-NB-006"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 5707455,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-007/1786623114138-IMG_0304.JPG",
+      "skus": [
+        "ST-NB-007"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6843613,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-007/1786623122963-IMG_0350.JPG",
+      "skus": [
+        "ST-NB-007"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 5784438,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-007/1786623136390-IMG_0514.JPG",
+      "skus": [
+        "ST-NB-007"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 5629296,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-007/1786623147447-IMG_0558.JPG",
+      "skus": [
+        "ST-NB-007"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 7317191,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-008/1786623178513-IMG_0267.JPG",
+      "skus": [
+        "ST-NB-008"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6622113,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-008/1786623186401-IMG_0290.JPG",
+      "skus": [
+        "ST-NB-008"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 5461650,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-008/1786623195486-IMG_0382.JPG",
+      "skus": [
+        "ST-NB-008"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6740557,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-008/1786623506323-IMG_0523.JPG",
+      "skus": [
+        "ST-NB-008"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6661706,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-009/1786623526284-IMG_0300.JPG",
+      "skus": [
+        "ST-NB-009"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6608869,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-009/1786623541395-IMG_0317.JPG",
+      "skus": [
+        "ST-NB-009"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6666571,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-009/1786623550962-IMG_0412.JPG",
+      "skus": [
+        "ST-NB-009"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 5518531,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-009/1786623567239-IMG_0553.JPG",
+      "skus": [
+        "ST-NB-009"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 5741822,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-010/1786623592227-IMG_0339.JPG",
+      "skus": [
+        "ST-NB-010"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 7040341,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-010/1786623606507-IMG_0271.JPG",
+      "skus": [
+        "ST-NB-010"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6621869,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-010/1786623622606-IMG_0316.JPG",
+      "skus": [
+        "ST-NB-010"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6209451,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-010/1786623632328-IMG_0407.JPG",
+      "skus": [
+        "ST-NB-010"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6306708,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-011/1786623651601-IMG_0298.JPG",
+      "skus": [
+        "ST-NB-011"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 5306783,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-011/1786623665765-IMG_0321.JPG",
+      "skus": [
+        "ST-NB-011"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 5752792,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-011/1786623671467-IMG_0485.JPG",
+      "skus": [
+        "ST-NB-011"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 5901272,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-011/1786623678837-IMG_0535.JPG",
+      "skus": [
+        "ST-NB-011"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 5971111,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-012/1786624930063-IMG_0418.JPG",
+      "skus": [
+        "ST-NB-012"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 5617180,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-012/1786624959883-IMG_0436.JPG",
+      "skus": [
+        "ST-NB-012"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6054985,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-012/1786624987527-IMG_0369.JPG",
+      "skus": [
+        "ST-NB-012"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6733567,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-012/1786625107178-IMG_0346.JPG",
+      "skus": [
+        "ST-NB-012"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6596720,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-013/1786625178017-IMG_0524.JPG",
+      "skus": [
+        "ST-NB-013"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 7007404,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-013/1786625202355-IMG_0257.JPG",
+      "skus": [
+        "ST-NB-013"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6438184,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-013/1786625213618-IMG_0450.JPG",
+      "skus": [
+        "ST-NB-013"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 7556833,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-013/1786625227957-IMG_0405.JPG",
+      "skus": [
+        "ST-NB-013"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 7426681,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-014/1786625249530-IMG_0475.JPG",
+      "skus": [
+        "ST-NB-014"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 7112502,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-014/1786625278108-IMG_0306.JPG",
+      "skus": [
+        "ST-NB-014"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6269260,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-014/1786625289078-IMG_0352.JPG",
+      "skus": [
+        "ST-NB-014"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6399316,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-014/1786625301237-IMG_0543.JPG",
+      "skus": [
+        "ST-NB-014"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6195789,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-015/1786625323500-IMG_0296.JPG",
+      "skus": [
+        "ST-NB-015"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6910897,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-015/1786625331307-IMG_0460.JPG",
+      "skus": [
+        "ST-NB-015"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6786005,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-015/1786625338135-IMG_0483.JPG",
+      "skus": [
+        "ST-NB-015"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 6067271,
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "NB/ST-NB-016/1786625372456-612172892_17852568183611988_612598520266872520_n.jpg",
+      "skus": [
+        "ST-NB-016"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 132547,
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "path": "NB/ST-NB-016/1786625374820-612144192_17852568219611988_4655350300537126794_n.jpg",
+      "skus": [
+        "ST-NB-016"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 110142,
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "path": "NB/ST-NB-016/1786625379747-614640918_17852568201611988_8550811449349390421_n.jpg",
+      "skus": [
+        "ST-NB-016"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 107900,
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "path": "NB/ST-NB-016/1786625381879-613024118_17852568213611988_3590756303511387252_n.jpg",
+      "skus": [
+        "ST-NB-016"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 126730,
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "path": "SC26/ST-SC26-002/1786825311486-1.png",
+      "skus": [
+        "ST-SC26-002"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1442164,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "SC26/ST-SC26-002/1786825314371-2.png",
+      "skus": [
+        "ST-SC26-002"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1539107,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "SC26/ST-SC26-002/1786825318974-3.png",
+      "skus": [
+        "ST-SC26-002"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2346510,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "SC26/ST-SC26-002/1786825324687-4.png",
+      "skus": [
+        "ST-SC26-002"
+      ],
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2178056,
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "SC26/ST-SC26-009/1786988331969-Make_plain_palazzo_trousers_2K_202608172155.jpeg",
+      "skus": [
+        "ST-SC26-009"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2247426,
+      "width": 1536,
+      "height": 2752
+    },
+    {
+      "path": "SC26/ST-SC26-009/1786988336888-Generate_embroidery_picture_for_____202608172159.jpeg",
+      "skus": [
+        "ST-SC26-009"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2788608,
+      "width": 1536,
+      "height": 2752
+    },
+    {
+      "path": "SC26/ST-SC26-009/1786988340482-Change_background_for_website_2K_202608172202.jpeg",
+      "skus": [
+        "ST-SC26-009"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 3066019,
+      "width": 1536,
+      "height": 2752
+    },
+    {
+      "path": "SC26/ST-SC26-012/1786993598239-Change_embroidery_image_background_2K_202608180001.jpeg",
+      "skus": [
+        "ST-SC26-012"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2169507,
+      "width": 1536,
+      "height": 2752
+    },
+    {
+      "path": "SC26/ST-SC26-012/1786993601837-Change_background_for_website_image_202608180002.jpeg",
+      "skus": [
+        "ST-SC26-012"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2606410,
+      "width": 1536,
+      "height": 2752
+    },
+    {
+      "path": "SC26/ST-SC26-012/1786993604644-Change_background_for_website_2K_202608180005.jpeg",
+      "skus": [
+        "ST-SC26-012"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 1864930,
+      "width": 1536,
+      "height": 2752
+    },
+    {
+      "path": "SC26/ST-SC26-027/1787602936841-ST-SC26-027-FRONT.jpg",
+      "skus": [
+        "ST-SC26-027"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2061075,
+      "width": 1684,
+      "height": 2528
+    },
+    {
+      "path": "SC26/ST-SC26-027/1787602939445-ST-SC26-027-BACK.jpg",
+      "skus": [
+        "ST-SC26-027"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2008718,
+      "width": 1684,
+      "height": 2528
+    },
+    {
+      "path": "SC26/ST-SC26-027/1787603048947-NECK.jpg",
+      "skus": [
+        "ST-SC26-027"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 3085541,
+      "width": 1684,
+      "height": 2528
+    },
+    {
+      "path": "SC26/ST-SC26-030/1787779950049-FRONT.jpg",
+      "skus": [
+        "ST-SC26-030"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2547400,
+      "width": 1684,
+      "height": 2528
+    },
+    {
+      "path": "SC26/ST-SC26-030/1787779955516-BACK.jpg",
+      "skus": [
+        "ST-SC26-030"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2413831,
+      "width": 1684,
+      "height": 2528
+    },
+    {
+      "path": "SC26/ST-SC26-030/1787779959025-NECK.jpg",
+      "skus": [
+        "ST-SC26-030"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 3284592,
+      "width": 1684,
+      "height": 2528
+    },
+    {
+      "path": "SC26/ST-SC26-030/1787779962197-SLEEVE.jpg",
+      "skus": [
+        "ST-SC26-030"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2367574,
+      "width": 1684,
+      "height": 2528
+    },
+    {
+      "path": "SC26/ST-SC26-031/1787785672937-FRONT.jpeg",
+      "skus": [
+        "ST-SC26-031"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2283869,
+      "width": 1536,
+      "height": 2752
+    },
+    {
+      "path": "SC26/ST-SC26-031/1787785676301-NECK.jpeg",
+      "skus": [
+        "ST-SC26-031"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 3201971,
+      "width": 1536,
+      "height": 2752
+    },
+    {
+      "path": "SC26/ST-SC26-031/1787785678845-SLEEVE.jpeg",
+      "skus": [
+        "ST-SC26-031"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 531026,
+      "width": 1536,
+      "height": 2752
+    },
+    {
+      "path": "SC26/ST-SC26-037/1787796439096-FRONT.jpg",
+      "skus": [
+        "ST-SC26-037"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2151336,
+      "width": 1684,
+      "height": 2528
+    },
+    {
+      "path": "SC26/ST-SC26-037/1787796456528-NECK.jpg",
+      "skus": [
+        "ST-SC26-037"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2726433,
+      "width": 1684,
+      "height": 2528
+    },
+    {
+      "path": "SC26/ST-SC26-037/1787796469976-SLEEVE.jpg",
+      "skus": [
+        "ST-SC26-037"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2564968,
+      "width": 1504,
+      "height": 2822
+    },
+    {
+      "path": "SC26/ST-SC26-037/1787796480936-BACK.jpg",
+      "skus": [
+        "ST-SC26-037"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2004403,
+      "width": 1684,
+      "height": 2528
+    },
+    {
+      "path": "SC26/ST-SC26-039/1787796581674-FRONT.jpg",
+      "skus": [
+        "ST-SC26-039"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2296208,
+      "width": 1684,
+      "height": 2528
+    },
+    {
+      "path": "SC26/ST-SC26-039/1787796586039-NECK.jpg",
+      "skus": [
+        "ST-SC26-039"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2434167,
+      "width": 1684,
+      "height": 2528
+    },
+    {
+      "path": "SC26/ST-SC26-039/1787796607617-SLEEVE.jpg",
+      "skus": [
+        "ST-SC26-039"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2514517,
+      "width": 1760,
+      "height": 2388
+    },
+    {
+      "path": "SC26/ST-SC26-039/1787796635385-BACK.jpg",
+      "skus": [
+        "ST-SC26-039"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2213029,
+      "width": 1684,
+      "height": 2528
+    },
+    {
+      "path": "SC26/ST-SC26-043/1787796846286-FRONT.jpg",
+      "skus": [
+        "ST-SC26-043"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2504895,
+      "width": 1684,
+      "height": 2528
+    },
+    {
+      "path": "SC26/ST-SC26-043/1787796862309-SLEEVE.jpg",
+      "skus": [
+        "ST-SC26-043"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 3483709,
+      "width": 1216,
+      "height": 3548
+    },
+    {
+      "path": "SC26/ST-SC26-043/1787796869162-BACK.jpg",
+      "skus": [
+        "ST-SC26-043"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2411865,
+      "width": 1684,
+      "height": 2528
+    },
+    {
+      "path": "SC26/ST-SC26-044/1787796900750-FRONT.jpg",
+      "skus": [
+        "ST-SC26-044"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2449403,
+      "width": 1684,
+      "height": 2528
+    },
+    {
+      "path": "SC26/ST-SC26-044/1787796909291-NECK.jpg",
+      "skus": [
+        "ST-SC26-044"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2623674,
+      "width": 1684,
+      "height": 2528
+    },
+    {
+      "path": "SC26/ST-SC26-044/1787796916223-SLEEVE.jpg",
+      "skus": [
+        "ST-SC26-044"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 3000299,
+      "width": 1344,
+      "height": 3110
+    },
+    {
+      "path": "SC26/ST-SC26-044/1787796923987-BACK.jpg",
+      "skus": [
+        "ST-SC26-044"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2236768,
+      "width": 1684,
+      "height": 2528
+    },
+    {
+      "path": "SC26/ST-SC26-048/1790694698332-WhatsApp_Image_2026-09-29_at_8.08.23_PM.jpeg",
+      "skus": [
+        "ST-SC26-048"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 138916,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "SC26/ST-SC26-048/1790694704684-WhatsApp_Image_2026-09-29_at_8.08.24_PM.jpeg",
+      "skus": [
+        "ST-SC26-048"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 239146,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "SC26/ST-SC26-048/1790694708678-WhatsApp_Image_2026-09-29_at_8.08.24_PM__1_.jpeg",
+      "skus": [
+        "ST-SC26-048"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 126184,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "SC26/ST-SC26-048/1790694713009-WhatsApp_Image_2026-09-29_at_8.08.24_PM__2_.jpeg",
+      "skus": [
+        "ST-SC26-048"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 157315,
+      "width": 768,
+      "height": 1376
+    },
+    {
+      "path": "SC26/ST-SC26-051/1790682413748-nm2.jpeg",
+      "skus": [
+        "ST-SC26-051"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 118757,
+      "width": 714,
+      "height": 1071
+    },
+    {
+      "path": "SC26/ST-SC26-051/1790682414835-WhatsApp_Image_2026-09-29_at_4.42.55_PM__1_.jpeg",
+      "skus": [
+        "ST-SC26-051"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 577145,
+      "width": 769,
+      "height": 1358
+    },
+    {
+      "path": "SC26/ST-SC26-051/1790682415496-WhatsApp_Image_2026-09-29_at_4.42.55_PM__2_.jpeg",
+      "skus": [
+        "ST-SC26-051"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 304507,
+      "width": 774,
+      "height": 1376
+    },
+    {
+      "path": "SC26/ST-SC26-19/1787073864296-Change_embroidery_background_for____2K_202608182153.jpeg",
+      "skus": [
+        "ST-SC26-019"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2410979,
+      "width": 1536,
+      "height": 2752
+    },
+    {
+      "path": "SC26/ST-SC26-19/1787073873654-Change_first_picture_background_2K_202608182204.jpeg",
+      "skus": [
+        "ST-SC26-019"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2270185,
+      "width": 1536,
+      "height": 2752
+    },
+    {
+      "path": "SC26/ST-SC26-19/1787073897800-Change_first_picture_background_2K_202608182203.jpeg",
+      "skus": [
+        "ST-SC26-019"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2489224,
+      "width": 1536,
+      "height": 2752
+    },
+    {
+      "path": "SC26/ST-SC26-19/1787074093310-make_background_white_2K_202608182206.jpeg",
+      "skus": [
+        "ST-SC26-019"
+      ],
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 2578816,
+      "width": 1536,
+      "height": 2752
+    }
+  ]
+}

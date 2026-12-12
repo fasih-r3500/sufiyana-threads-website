@@ -1,0 +1,100 @@
+# Fly.io configuration TEMPLATE for the Medusa server.
+#
+# Every value here is a placeholder or a non-secret. There is intentionally NO
+# [env] entry holding a credential and no `fly secrets` value in this file: per-app
+# secrets are set with `fly secrets set NAME=value` (see ../../README.md) and never
+# committed. A reviewer can confirm that by scanning this file for anything that looks
+# like a key — there is none.
+#
+# Copy to `fly.toml` in the Medusa app, replace the two APP_NAME placeholders, then:
+#   fly launch --no-deploy --copy-config --name sufiyana-medusa
+#   fly secrets import < .env            # from a local, gitignored file
+#   fly deploy
+#
+# Sizing note from the brief: the free allowance covers a single 512 MB shared-cpu
+# machine. This template uses 1 GB instead, which costs roughly $1.70 more per month at
+# the rates quoted for this project. The extra headroom is deliberate: the admin panel
+# and the background worker run in one process (`MEDUSA_WORKER_MODE=shared`), and image
+# work plus a cold build both want more than 512 MB. Going back to 512 MB is a one-line
+# change below if the machine is ever measured to be comfortable at that size.
+
+app = "sufiyana-medusa"            # PLACEHOLDER: your Fly app name
+primary_region = "lhr"             # London; closest region to the UK-facing store
+
+# ---------------------------------------------------------------------------
+# Build
+# ---------------------------------------------------------------------------
+[build]
+  dockerfile = "Dockerfile"
+
+# ---------------------------------------------------------------------------
+# Release step: runs once per deploy, before the new version takes traffic.
+# This is where migrations belong — never in the container CMD, or two machines
+# would race on the same migration.
+# ---------------------------------------------------------------------------
+[deploy]
+  release_command = "npx medusa db:migrate"
+  strategy = "rolling"
+
+# ---------------------------------------------------------------------------
+# Runtime configuration. Non-secret values only.
+# Secrets (DATABASE_URL, REDIS_URL, JWT_SECRET, COOKIE_SECRET, S3_*, STRIPE_*,
+# BREVO_API_KEY ...) are set with `fly secrets set` and never appear here.
+# ---------------------------------------------------------------------------
+[env]
+  NODE_ENV = "production"
+  PORT = "9000"
+  # One process serving both the API and the background worker: correct for a single
+  # 1 GB machine. Split into two process groups only if the worker starts starving.
+  MEDUSA_WORKER_MODE = "shared"
+  # Storefront origins allowed to call the API. Fill in the real domains after the
+  # storefront is ready; placeholders keep CORS closed until then.
+  STORE_CORS = "https://www.sufiyanathreads.com,https://sufiyanathreads.com"
+  ADMIN_CORS = "https://sufiyana-medusa.fly.dev"
+  AUTH_CORS = "https://www.sufiyanathreads.com,https://sufiyanathreads.com,https://sufiyana-medusa.fly.dev"
+  # Admin onboarding: create the first admin user explicitly rather than on first boot.
+  MEDUSA_ADMIN_ONBOARDING_TYPE = "default"
+  # Files live in R2, so the container stays stateless and can be replaced freely.
+  MEDUSA_FILE_PROVIDER = "s3"
+
+# ---------------------------------------------------------------------------
+# HTTP
+# ---------------------------------------------------------------------------
+[http_service]
+  internal_port = 9000
+  force_https = true
+  # The API serves the storefront: it must not scale to zero.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 200
+    hard_limit = 250
+
+[[http_service.checks]]
+  interval = "30s"
+  timeout = "5s"
+  grace_period = "60s"
+  method = "GET"
+  path = "/health"
+
+# ---------------------------------------------------------------------------
+# Machine: one shared-cpu-1x, 1 GB — 512 MB is the free-allowance shape, 1 GB costs
+# about $1.70 more per month and is what this template ships with.
+# ---------------------------------------------------------------------------
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"
+  cpus = 1
+
+# ---------------------------------------------------------------------------
+# Optional: Postgres/Redis can also be Fly apps instead of Neon/Upstash.
+# Uncomment only if you choose that path; it changes what DATABASE_URL /
+# REDIS_URL point at, and it costs more than the managed free tiers.
+# ---------------------------------------------------------------------------
+# [[statics]]
+#   guest_path = "/app/public"
+#   url_prefix = "/static/"

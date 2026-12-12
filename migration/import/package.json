@@ -1,0 +1,14 @@
+{
+  "name": "sufiyana-catalog-import",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline transform from the legacy catalog snapshot to a Medusa v2 shaped import payload. No dependencies, no network, no database.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "import": "node build-import.mjs --snapshot ../p0/2026-12-11/catalog.json --out dist/medusa-import.json --summary"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

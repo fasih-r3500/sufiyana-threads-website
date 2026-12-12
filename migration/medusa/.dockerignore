@@ -1,0 +1,25 @@
+# Keep the image small and keep secrets out of the build context.
+.git
+.gitignore
+node_modules
+.medusa
+.next
+dist
+build
+coverage
+*.log
+npm-debug.log*
+yarn-error.log*
+.DS_Store
+
+# Never bake configuration into an image layer
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+
+# Task scratch
+migration/p0
+migration/import/sample
