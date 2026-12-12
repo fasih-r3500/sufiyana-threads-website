@@ -135,3 +135,24 @@ describe('store cache when the backend stops answering', () => {
     assert.deepEqual(result.products, []);
   });
 });
+
+describe('arrival order (New Arrival carousel, grids, "Newest First")', async () => {
+  const { catalogFromStore } = await import('../lib/store.js');
+  const payload = structuredClone(fixture);
+  const [older, newer, importedOnly] = payload.products;
+  older.metadata.source_created_at = '2025-01-10T00:00:00Z';
+  older.created_at = '2026-11-01T00:00:00Z';
+  newer.metadata.source_created_at = '2026-08-01T00:00:00Z';
+  newer.created_at = '2026-11-01T00:00:00Z';
+  importedOnly.created_at = '2026-03-01T00:00:00Z';
+  payload.products = [older, importedOnly, newer];
+
+  test('products are ordered by original creation date, newest first, not import time', () => {
+    const skus = catalogFromStore(payload).products.map((product) => product.sku);
+    assert.deepEqual(skus, [
+      newer.metadata.source_sku,
+      importedOnly.metadata.source_sku,
+      older.metadata.source_sku,
+    ]);
+  });
+});
