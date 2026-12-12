@@ -1,0 +1,73 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 5rem 2rem 6rem;
+  text-align: center;
+  font-family: var(--font-poppins), sans-serif;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--sufiyana-gold);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.message {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--sufiyana-ink-muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  margin-top: 0.25rem;
+  border: 3px solid rgba(43, 36, 28, 0.12);
+  border-top-color: var(--sufiyana-gold);
+  border-radius: 50%;
+  animation: spin 0.85s linear infinite;
+}
+
+.retry {
+  margin-top: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.7rem 1.9rem;
+  border: 1.5px solid var(--sufiyana-gold);
+  border-radius: var(--sufiyana-radius-control);
+  background: transparent;
+  color: var(--sufiyana-gold);
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.retry:hover {
+  background: var(--sufiyana-gold);
+  color: #fff;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 1.8s;
+  }
+}

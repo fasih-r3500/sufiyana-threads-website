@@ -1,32 +1,76 @@
-import { supabase } from '@/lib/supabase/client'
-import { getImageUrl } from '@/lib/supabase/getImageURL'
-import CollectionDetail from './CollectionDetail/CollectionDetail'
-import { notFound } from 'next/navigation'
+import { notFound } from 'next/navigation';
+import StoreUnavailable from '@/components/StoreState/StoreUnavailable';
+import { getCatalog, getCollection, getCollections } from '@/lib/catalog';
+import { SITE_NAME, SITE_URL } from '@/lib/site';
+import CollectionBrowser from './CollectionBrowser';
+import styles from './CollectionDetail.module.css';
+
+// Cached for a minute: HTML can sit at a CDN without showing stale stock for long.
+export const revalidate = 60;
+
+/** Known collections are prerendered and revalidated; unknown ones render on demand and 404. */
+export async function generateStaticParams() {
+  const collections = await getCollections();
+  return collections.map((collection) => ({ collection_id: collection.id }));
+}
+
+export async function generateMetadata({ params }) {
+  const { collection_id: collectionId } = await params;
+  const collection = await getCollection(collectionId);
+
+  if (!collection) {
+    return {
+      title: 'Collection Not Found',
+      description: 'This collection could not be found.',
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const description = `Shop the ${collection.name} collection at Sufiyana Threads — handcrafted Pakistani suits and clothing.`;
+
+  return {
+    title: collection.name,
+    description,
+    alternates: { canonical: `/${collection.id}` },
+    openGraph: {
+      title: `${collection.name} | ${SITE_NAME}`,
+      description,
+      url: `/${collection.id}`,
+      images: collection.products[0]?.thumbnail ? [collection.products[0].thumbnail] : undefined,
+    },
+  };
+}
 
 export default async function CollectionPage({ params }) {
-  const { collection_id } = await params
+  const { collection_id: collectionId } = await params;
+  const { status } = await getCatalog();
+  const collection = await getCollection(collectionId);
 
-  const { data } = await supabase
-    .from('Products')
-    .select('*')
-    .eq('collection_id', collection_id)
-
-    console.log(data)
-
-    if (!data || data.length === 0) {
-      notFound()
+  if (!collection) {
+    if (status === 'unavailable') {
+      return (
+        <div className={styles.page}>
+          <StoreUnavailable />
+        </div>
+      );
     }
+    notFound();
+  }
 
-  const products = (data || []).map(p => ({
-    id: p.sku,
-    image: getImageUrl(p.images?.[0]),
-    category: p.category,
-    collection_name: p.collection_name,
-    collection_id: p.collection_id,
-    name: p.name || p.sku,
-    rating: p.rating || 0,
-    price: p.price,
-  }))
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: collection.name,
+    url: `${SITE_URL}/${collection.id}`,
+  };
 
-  return ( <CollectionDetail products={products}/> )
+  return (
+    <div className={styles.page}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
+      <CollectionBrowser collection={collection} />
+    </div>
+  );
 }

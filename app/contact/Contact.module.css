@@ -1,0 +1,39 @@
+.page{max-width:1280px;margin:0 auto;padding:3.75rem 2rem 6rem;min-height:60vh}
+
+.grid{display:grid;grid-template-columns:1fr 1.4fr;gap:clamp(2.5rem,6vw,5.5rem);align-items:start}
+
+.infoCard{display:flex;flex-direction:column;gap:2.5rem}
+
+.infoHeading{font-family:var(--font-poppins),sans-serif;font-size:.9rem;font-weight:600;color:var(--sufiyana-ink);margin:0 0 1rem;letter-spacing:.08em;text-transform:uppercase}
+
+.infoList{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.6rem}
+
+.infoList li{font-family:var(--font-poppins),sans-serif;font-size:.95rem;color:#52525b;line-height:1.6}
+
+.socialLinks{display:flex;flex-direction:column;gap:.6rem}
+
+.socialLink{font-family:var(--font-poppins),sans-serif;font-size:.95rem;color:#52525b;text-decoration:none;transition:color .2s ease;width:fit-content}
+
+.socialLink:hover{color:#997c3c}
+
+.form{display:flex;flex-direction:column;gap:1.5rem}
+
+.field{display:flex;flex-direction:column;gap:.5rem}
+
+.label{font-family:var(--font-poppins),sans-serif;font-size:.8rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:#71717a}
+
+.input,.textarea{font-family:var(--font-poppins),sans-serif;font-size:.95rem;color:var(--sufiyana-ink);background:var(--sufiyana-paper);border:1px solid var(--sufiyana-line);border-radius:var(--sufiyana-radius-control);min-height:2.9rem;padding:.85rem 1rem;outline:none;transition:border-color .2s ease;resize:vertical}
+
+.input:focus,.textarea:focus{border-color:#997c3c}
+
+.submitBtn{align-self:flex-start;font-family:var(--font-poppins),sans-serif;font-size:.9rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;min-height:2.9rem;padding:.9rem 2.5rem;background-color:var(--sufiyana-ink);color:var(--sufiyana-gold-soft);border:1px solid var(--sufiyana-ink);border-radius:var(--sufiyana-radius-control);cursor:pointer;transition:background-color .25s ease,color .25s ease}
+
+.submitBtn:hover{background-color:transparent;color:#09090b}
+
+@media(max-width:768px){.grid{grid-template-columns:1fr;gap:3rem}
+
+}
+
+@media(max-width:480px){.page{padding:3rem 1.25rem 4rem}
+
+}

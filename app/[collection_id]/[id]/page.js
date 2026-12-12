@@ -1,49 +1,111 @@
-import { supabase } from '@/lib/supabase/client'
-import ProductDetail from './ProductDetail/ProductDetail'
+import { notFound } from 'next/navigation';
+import StoreUnavailable from '@/components/StoreState/StoreUnavailable';
+import { getAllProducts, getCatalog, getProduct, getReviewsForSku } from '@/lib/catalog';
+import { SHOP_SEGMENT, productPath } from '@/lib/display';
+import { SITE_NAME, SITE_URL } from '@/lib/site';
+import ProductView from './ProductView';
+import styles from './ProductDetail.module.css';
 
+// Cached for a minute: HTML can sit at a CDN without showing stale stock for long.
+export const revalidate = 60;
 
-  export default async function ProductPage({ params }) {
-    const { id } = await params
+/** Every published product is prerendered; anything else renders on demand and 404s. */
+export async function generateStaticParams() {
+  const products = await getAllProducts();
+  return products.map((product) => ({
+    collection_id: product.collectionId || SHOP_SEGMENT,
+    id: product.sku,
+  }));
+}
 
-    const { data: product, error } = await supabase
-    .from('Products')
-    .select('*')
-    .eq('sku', id)
-    .single()
+export async function generateMetadata({ params }) {
+  const { collection_id: collectionId, id } = await params;
+  const product = await getProduct(collectionId, id);
 
-      if (error) {
-      console.log('Product not found:', error)
-      console.log('Product ID:', id)
-      return <div>Product not found</div>
-      
-    }
-
-    const images = product.images.map((path) => {
-    const { data } = supabase.storage
-      .from('product-images')
-      .getPublicUrl(path)
-
-    return data.publicUrl
-  })
-
-    // reshape DB data into frontend-friendly format
-    const formatted_product = {
-      id: product.id,
-      sku: product.sku,
-      name: product.sku, // using SKU as name
-      category: product.category,
-      collection_name: product.collection_name,
-      collection_id: product.collection_id,
-      price: product.price,
-      description: product.description,
-      rating: product.rating,
-      reviewCount: product.review_count,
-
-      // assuming media is stored as jsonb array
-      images: images || [],
-
-      sizes: product.sizes || [],
-    }
-
-    return <ProductDetail product={formatted_product} />
+  if (!product) {
+    return {
+      title: 'Product Not Found',
+      description: 'This product could not be found.',
+      robots: { index: false, follow: false },
+    };
   }
+
+  const description =
+    product.description.replace(/[#*_>`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) ||
+    `${product.title} from Sufiyana Threads.`;
+  const path = productPath(product);
+
+  return {
+    title: `${product.title} — ${product.category}`,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      title: `${product.title} — ${product.category} | ${SITE_NAME}`,
+      description,
+      url: path,
+      type: 'website',
+      images: product.thumbnail ? [product.thumbnail] : undefined,
+    },
+  };
+}
+
+export default async function ProductPage({ params }) {
+  const { collection_id: collectionId, id } = await params;
+  const { status } = await getCatalog();
+  const product = await getProduct(collectionId, id);
+
+  if (!product) {
+    if (status === 'unavailable') {
+      return (
+        <div className={styles.page}>
+          <StoreUnavailable />
+        </div>
+      );
+    }
+    notFound();
+  }
+
+  // Reviews and rating come from the review route; `rating` is null when a
+  // product has no reviews, and nothing falls back to the imported numbers.
+  const { reviews, rating } = await getReviewsForSku(product.sku);
+  const path = productPath(product);
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.title,
+    sku: product.sku,
+    image: product.images.map((image) => (image.startsWith('http') ? image : `${SITE_URL}${image}`)),
+    description: product.description,
+    category: product.category,
+    aggregateRating: rating
+      ? {
+          '@type': 'AggregateRating',
+          ratingValue: rating.average,
+          reviewCount: rating.count,
+        }
+      : undefined,
+    offers: {
+      '@type': 'Offer',
+      url: `${SITE_URL}${path}`,
+      priceCurrency: 'PKR',
+      price: product.salePrice ?? product.price,
+      // A made-to-order piece stays purchasable; a plain sold-out piece does not.
+      availability: product.soldOut
+        ? 'https://schema.org/SoldOut'
+        : product.stock <= 0
+          ? 'https://schema.org/PreOrder'
+          : 'https://schema.org/InStock',
+    },
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
+      <ProductView product={product} reviews={reviews} rating={rating} />
+    </>
+  );
+}

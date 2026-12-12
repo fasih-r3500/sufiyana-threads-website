@@ -1,31 +1,118 @@
-/* @import 'tailwindcss'; */
+@import "tailwindcss";
 
-html, body {
-  overflow-x: hidden;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* The live storefront only applies Tailwind `dark:` styles under an explicit
+   `.dark` ancestor, never on the visitor's system preference. */
+@custom-variant dark (&:is(.dark *));
 
+/* ---------------------------------------------------------------------------
+   Sufiyana Threads design tokens.
+   Values copied from the live storefront so the port keeps the same palette,
+   radii, shadows and font stacks.
+   --------------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --font-poppins: "Poppins", sans-serif;
+  --font-manrope: "Manrope", sans-serif;
+  --font-parisienne: "Parisienne", cursive;
+  --font-cormorant: "Cormorant Garamond", Georgia, serif;
+
+  --sufiyana-gold: #997c3c;
+  --sufiyana-gold-soft: #d4af6a;
+  --sufiyana-ink: #2b241c;
+  --sufiyana-ink-muted: #766c60;
+  --sufiyana-cream: #fbfaf7;
+  --sufiyana-paper: #fffdf9;
+  --sufiyana-sand: #f3eee5;
+  --sufiyana-line: #e8e0d4;
+  --sufiyana-radius-control: 8px;
+  --sufiyana-radius-card: 12px;
+  --sufiyana-radius-pill: 999px;
+  --sufiyana-radius-circle: 50%;
+
+  --background: 40 33% 98%;
+  --foreground: 28 23% 17%;
+  --border: 36 24% 88%;
+  --card: 40 60% 99%;
+  --card-foreground: 28 23% 17%;
+  --card-border: 36 24% 88%;
+  --primary: 39 45% 43%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 38 29% 93%;
+  --secondary-foreground: 28 23% 17%;
+  --muted: 38 29% 93%;
+  --muted-foreground: 28 12% 47%;
+  --accent: 39 45% 43%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 36 24% 82%;
+  --ring: 39 45% 43%;
+
+  --app-font-sans: "Poppins", sans-serif;
+  --app-font-serif: "Cormorant Garamond", Georgia, serif;
+  --app-font-mono: Menlo, monospace;
+  --radius: 0.35rem;
+
+  --shadow-2xs: 0 1px 2px #3e2c1808;
+  --shadow-xs: 0 2px 5px #3e2c180d;
+  --shadow-sm: 0 4px 12px #3e2c1812;
+  --shadow: 0 8px 22px #3e2c1814;
+  --shadow-md: 0 12px 30px #3e2c181a;
+  --shadow-lg: 0 18px 42px #3e2c181f;
+  --shadow-xl: 0 26px 60px #3e2c1824;
+  --shadow-2xl: 0 34px 80px #3e2c1829;
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/* Base rules shared by every page (same declarations the live build ships). */
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+    box-sizing: border-box;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    background-color: hsl(var(--background));
+    font-family: var(--app-font-sans);
+    color: hsl(var(--foreground));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-width: 320px;
+    margin: 0;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sufiyana-gold);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    color: var(--sufiyana-ink);
+    background: #997c3c33;
   }
 }
-body {
-  font-family: var(--font-poppins), sans-serif;
+
+@media print {
+  nav,
+  footer,
+  .no-print {
+    display: none !important;
+  }
 }
