@@ -1,0 +1,7 @@
+.eyebrow{display:block;text-align:center;font-family:var(--font-poppins),sans-serif;font-size:.75rem;font-weight:500;letter-spacing:.35em;text-transform:uppercase;color:#997c3c;margin:0 0 .9rem}
+
+.heading{font-family:Parisienne,cursive;font-size:clamp(2.65rem,5vw,4.35rem);font-weight:500;color:var(--sufiyana-ink);text-align:center;margin:0;letter-spacing:0;line-height:1.1}
+
+.collectionEyebrow{margin:0}
+
+.collectionHeading{font-family:var(--font-manrope),sans-serif;font-size:clamp(3rem,6vw,4.25rem);font-weight:500;color:var(--sufiyana-ink);text-align:center;margin:0;letter-spacing:-.045em;line-height:1.1}

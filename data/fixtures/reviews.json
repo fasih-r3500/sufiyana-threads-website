@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "note": "Sample reviews for phase 1. Fictional reviewer names and copy — no real customer data is stored in this repository."
+  },
+  "reviews": [
+    {
+      "id": "sample-review-1",
+      "product_sku": "ST-AC26-005",
+      "rating": 5,
+      "comment": "The embroidery is even finer in person. It arrived beautifully packed.",
+      "author": "Sample Reviewer A",
+      "date": "Oct 2026"
+    },
+    {
+      "id": "sample-review-2",
+      "product_sku": "ST-AT-012",
+      "rating": 5,
+      "comment": "You can tell this was made by hand. The colour is rich and the finish is lovely.",
+      "author": "Sample Reviewer B",
+      "date": "Oct 2026"
+    },
+    {
+      "id": "sample-review-3",
+      "product_sku": "ST-SC26-051",
+      "rating": 5,
+      "comment": "Exactly as photographed, and the fit is comfortable for everyday wear.",
+      "author": "Sample Reviewer C",
+      "date": "Sept 2026"
+    },
+    {
+      "id": "sample-review-4",
+      "product_sku": "ST-AT-013",
+      "rating": 5,
+      "comment": "A simple, elegant piece — perfect for daytime and semi-formal occasions.",
+      "author": "Sample Reviewer D",
+      "date": "Sept 2026"
+    },
+    {
+      "id": "sample-review-5",
+      "product_sku": "ST-NB-001",
+      "rating": 5,
+      "comment": "Lovely colours and a comfortable fit. Would order again.",
+      "author": "Sample Reviewer E",
+      "date": "Sept 2026"
+    },
+    {
+      "id": "sample-review-6",
+      "product_sku": "ST-MD-017",
+      "rating": 4,
+      "comment": "Worth the wait for a made-to-order piece. The handwork is beautiful.",
+      "author": "Sample Reviewer F",
+      "date": "Aug 2026"
+    },
+    {
+      "id": "sample-review-7",
+      "product_sku": "ST-AC26-001",
+      "rating": 5,
+      "comment": "The tanka work is stunning and the fabric feels substantial.",
+      "author": "Sample Reviewer G",
+      "date": "Aug 2026"
+    },
+    {
+      "id": "sample-review-8",
+      "product_sku": "ST-MD-016",
+      "rating": 4,
+      "comment": "Light, breathable and easy to wear through the summer.",
+      "author": "Sample Reviewer H",
+      "date": "July 2026"
+    }
+  ]
+}

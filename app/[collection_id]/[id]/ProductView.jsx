@@ -1,0 +1,504 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import Markdown from 'react-markdown';
+import { formatPkr } from '@/lib/catalog';
+import { SITE_URL } from '@/lib/site';
+import { whatsappEnabled, whatsappUrl } from '@/lib/whatsapp';
+import styles from './ProductDetail.module.css';
+import reviewStyles from '@/components/LatestReviews/ReviewCards.module.css';
+
+const SIZE_GUIDE_ROWS = [
+  ['Chest', '20', '22', '24'],
+  ['Waist', '19', '21', '23'],
+  ['Hip', '23', '24', '25'],
+  ['Shoulder', '15', '15.5', '16'],
+  ['Daman', '25', '26', '27'],
+  ['Sleeves', '22', '22', '22'],
+  ['Trouser length', '38', '39', '40'],
+];
+
+const PauseIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="11"
+    height="11"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="14" y="3" width="5" height="18" rx="1" />
+    <rect x="5" y="3" width="5" height="18" rx="1" />
+  </svg>
+);
+
+const PlayIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="11"
+    height="11"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polygon points="6 3 20 12 6 21 6 3" />
+  </svg>
+);
+
+const TRUST = [
+  {
+    label: '7-Day Return Promise',
+    icon: (
+      <>
+        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+        <path d="m9 12 2 2 4-4" />
+      </>
+    ),
+  },
+  {
+    label: 'Premium Materials, Thoughtfully Chosen',
+    icon: (
+      <>
+        <path d="M10.5 3 8 9l4 13 4-13-2.5-6" />
+        <path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z" />
+        <path d="M2 9h20" />
+      </>
+    ),
+  },
+  {
+    label: 'Handmade Artistry, Weeks in the Making',
+    icon: (
+      <>
+        <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />
+        <path d="M20 2v4" />
+        <path d="M22 4h-4" />
+        <circle cx="4" cy="20" r="2" />
+      </>
+    ),
+  },
+];
+
+export default function ProductView({ product, reviews = [] }) {
+  const [selectedImage, setSelectedImage] = useState(0);
+  const [selectedSize, setSelectedSize] = useState(null);
+  const [quantity, setQuantity] = useState(1);
+  const [reviewsOpen, setReviewsOpen] = useState(false);
+  const [craftPlaying, setCraftPlaying] = useState(true);
+  const [mainLoaded, setMainLoaded] = useState(false);
+  const [mainRatio, setMainRatio] = useState(null);
+  const craftVideo = useRef(null);
+  const mainImage = useRef(null);
+
+  // A cached image may finish before hydration, so `onLoad` alone is not enough.
+  useEffect(() => {
+    const node = mainImage.current;
+    if (!node) return;
+    if (node.complete) {
+      setMainLoaded(true);
+      if (node.naturalWidth && node.naturalHeight) {
+        setMainRatio({ w: node.naturalWidth, h: node.naturalHeight });
+      }
+    }
+  }, [selectedImage]);
+
+  const productPath = `/${product.collectionId}/${product.sku}`;
+  const maxQty = product.soldOut || product.madeToOrder ? 10 : Math.max(1, product.stock);
+  const saleBadge = product.discount != null ? `SALE \u00a0 ${product.discount}% OFF` : null;
+  const images = product.images.length > 0 ? product.images : ['/suit.png'];
+
+  const toggleCraftVideo = () => {
+    const node = craftVideo.current;
+    if (!node) return;
+    if (node.paused) {
+      node.play();
+      setCraftPlaying(true);
+    } else {
+      node.pause();
+      setCraftPlaying(false);
+    }
+  };
+
+  const reviewCount = reviews.length || product.reviewCount;
+  const reviewScore = reviews.length
+    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+    : product.rating;
+
+  return (
+    <div className={styles.page}>
+      <Link href={`/${product.collectionId}`} className={styles.collection}>
+        ← To {product.collectionName}
+      </Link>
+
+      <div className={styles.container}>
+        <div className={styles.gallery}>
+          {images.length > 1 ? (
+            <div className={styles.thumbnails}>
+              {images.map((image, index) => (
+                <button
+                  key={image}
+                  type="button"
+                  onClick={() => setSelectedImage(index)}
+                  className={`${styles.thumb} ${selectedImage === index ? styles.thumbActive : ''}`}
+                >
+                  <Image
+                    src={image}
+                    alt={`${product.title} ${index + 1}`}
+                    fill
+                    sizes="76px"
+                    className={styles.thumbImg}
+                  />
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          <div className={styles.mainImageArea}>
+            <div
+              className={styles.mainImage}
+              style={mainRatio ? { aspectRatio: `${mainRatio.w} / ${mainRatio.h}` } : undefined}
+            >
+              {saleBadge ? <span className={styles.imageSaleBadge}>{saleBadge}</span> : null}
+              <Image
+                ref={mainImage}
+                src={images[selectedImage]}
+                alt={product.title}
+                fill
+                sizes="(max-width: 768px) calc(100vw - 2.5rem), 550px"
+                className={`${styles.mainImg} ${mainLoaded ? styles.mainImgLoaded : ''}`}
+                onLoad={(event) => {
+                  setMainLoaded(true);
+                  const node = event.currentTarget;
+                  if (node.naturalWidth && node.naturalHeight) {
+                    setMainRatio({ w: node.naturalWidth, h: node.naturalHeight });
+                  }
+                }}
+                preload
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.info}>
+          <span className={styles.newBadge}>New Arrival</span>
+          <span className={styles.category}>{product.category}</span>
+          <h1 className={styles.name}>{product.title}</h1>
+
+          <div className={styles.banner} data-testid="banner-product-craft">
+            <div className={styles.media} aria-hidden="true">
+              <Image
+                src="/videos/main-brand-hero-poster.jpg"
+                alt=""
+                fill
+                sizes="120px"
+                className={styles.poster}
+              />
+              <video
+                ref={craftVideo}
+                className={styles.video}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                poster="/videos/main-brand-hero-poster.jpg"
+              >
+                <source src="/videos/main-brand-hero.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <div className={styles.copy}>
+              <p className={styles.headline}>100% Handmade Artisanal Clothing</p>
+              <p className={styles.sub}>
+                <span className={styles.diamond} aria-hidden="true" />
+                Hand-Embroidered
+              </p>
+            </div>
+            <button
+              type="button"
+              className={styles.toggle}
+              aria-label={craftPlaying ? 'Pause embroidery video' : 'Play embroidery video'}
+              title={craftPlaying ? 'Pause embroidery video' : 'Play embroidery video'}
+              onClick={toggleCraftVideo}
+              data-testid="button-craft-video-toggle"
+            >
+              {craftPlaying ? <PauseIcon /> : <PlayIcon />}
+            </button>
+          </div>
+
+          <p className={styles.price}>
+            {product.onSale ? (
+              <>
+                <span className={styles.oldPrice}>{formatPkr(product.price)}</span>{' '}
+                <span className={styles.salePrice}>{formatPkr(product.salePrice)}</span>
+                <span className={styles.saleTag}>SALE · {product.discount}% OFF</span>
+              </>
+            ) : (
+              formatPkr(product.price)
+            )}
+          </p>
+
+          {product.soldOut ? (
+            <div className={styles.customOrderNote}>
+              <span className={styles.availabilityOut}>Sold out</span>
+              <p className={styles.customOrderText}>
+                This piece is sold out for now. Message us and we will tell you if it can be
+                remade.
+              </p>
+            </div>
+          ) : product.madeToOrder && product.stock <= 0 ? (
+            <div className={styles.customOrderNote}>
+              <span className={styles.availabilityOut}>Made to order</span>
+              <p className={styles.customOrderText}>
+                This dress can be prepared in 2–3 weeks as a custom order. Place your order and we
+                will craft it especially for you.
+              </p>
+              {whatsappEnabled ? (
+                <a
+                  href={whatsappUrl(
+                    `Hello Sufiyana Threads! I'm interested in a custom order of ${product.title} (SKU ${product.sku}). ${SITE_URL}${productPath}`,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.whatsappCustomLink}
+                >
+                  Discuss your custom order on WhatsApp →
+                </a>
+              ) : null}
+            </div>
+          ) : product.lowStock ? (
+            <div className={styles.lowStockNotice} role="status" aria-live="polite">
+              <p className={styles.lowStockText}>
+                Hurry! Only <strong>{product.stock}</strong> left in stock.
+              </p>
+              <div
+                className={styles.stockMeter}
+                role="progressbar"
+                aria-label={`${product.stock} items left in stock`}
+                aria-valuemin={0}
+                aria-valuemax={12}
+                aria-valuenow={product.stock}
+              >
+                <span
+                  className={styles.stockMeterFill}
+                  style={{ width: `${Math.min(100, (product.stock / 12) * 100)}%` }}
+                />
+              </div>
+            </div>
+          ) : (
+            <p className={styles.availabilityIn}>In stock</p>
+          )}
+
+          <div className={styles.divider} />
+
+          <div className={styles.selectorGroup}>
+            <p className={styles.selectorLabel}>
+              Size <span className={styles.selectorValue}>{selectedSize ?? 'Select a size'}</span>
+            </p>
+            <div className={styles.sizes}>
+              {product.sizes.map((size) => (
+                <button
+                  key={size}
+                  type="button"
+                  onClick={() => setSelectedSize(size)}
+                  className={`${styles.sizeBtn} ${selectedSize === size ? styles.sizeActive : ''}`}
+                  disabled={product.soldOut}
+                >
+                  {size}
+                </button>
+              ))}
+            </div>
+
+            <details className={styles.guide}>
+              <summary>Size guide</summary>
+              <div className={styles.tableWrapper}>
+                <table>
+                  <caption>Garment measurements in inches</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Measurement</th>
+                      <th scope="col">Small</th>
+                      <th scope="col">Medium</th>
+                      <th scope="col">Large</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {SIZE_GUIDE_ROWS.map((row) => (
+                      <tr key={row[0]}>
+                        <th scope="row">{row[0]}</th>
+                        <td>{row[1]}</td>
+                        <td>{row[2]}</td>
+                        <td>{row[3]}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p>Shirt length varies by design.</p>
+            </details>
+          </div>
+
+          {product.soldOut ? null : (
+            <>
+              <div className={styles.divider} />
+
+              <div className={styles.selectorGroup}>
+                <p className={styles.selectorLabel}>Quantity</p>
+                <div className={styles.quantity}>
+                  <button
+                    type="button"
+                    className={styles.qtyBtn}
+                    onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+                  >
+                    −
+                  </button>
+                  <span className={styles.qtyValue}>{quantity}</span>
+                  <button
+                    type="button"
+                    className={styles.qtyBtn}
+                    onClick={() => setQuantity((value) => Math.min(maxQty, value + 1))}
+                    disabled={quantity >= maxQty}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div className={styles.buttons}>
+                <button type="button" className={styles.btnPrimary}>
+                  Add to Cart
+                </button>
+                <button type="button" className={styles.btnSecondary}>
+                  Buy Now
+                </button>
+              </div>
+            </>
+          )}
+
+          {whatsappEnabled ? (
+            <a
+              href={whatsappUrl(
+                `Hello Sufiyana Threads! I have a question about ${product.title} (SKU ${product.sku}). ${SITE_URL}${productPath}`,
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.whatsappAsk}
+            >
+              Ask about this piece on WhatsApp
+            </a>
+          ) : null}
+
+          <div className={styles.trustStrip} role="list" aria-label="Sufiyana Threads promises">
+            {TRUST.map((item) => (
+              <div key={item.label} className={styles.trustFeature} role="listitem">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.45"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className={styles.trustIcon}
+                  aria-hidden="true"
+                >
+                  {item.icon}
+                </svg>
+                <span className={styles.trustLabel}>{item.label}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className={styles.descGroup}>
+            <h3 className={styles.descHeading}>Product Description</h3>
+            <div className={styles.description}>
+              <Markdown>{product.description}</Markdown>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.reviews}>
+        <button
+          type="button"
+          className={styles.reviewsToggle}
+          aria-expanded={reviewsOpen}
+          aria-controls="customer-reviews-content"
+          onClick={() => setReviewsOpen((open) => !open)}
+        >
+          <h2 className={styles.reviewsHeading}>Customer Reviews</h2>
+          <span
+            className={`${styles.reviewsChevron} ${reviewsOpen ? styles.reviewsChevronOpen : ''}`}
+          >
+            ⌄
+          </span>
+        </button>
+
+        {reviewsOpen ? (
+          <div id="customer-reviews-content" className={styles.reviewContent}>
+            <div className={styles.reviewSummary}>
+              <div className={styles.reviewScore}>
+                <span className={styles.scoreBig}>{reviewScore.toFixed(1)}</span>
+                <div className={styles.stars} aria-label={`${reviewScore} out of 5 stars`}>
+                  {Array.from({ length: 5 }).map((_, index) => (
+                    <span
+                      key={index}
+                      className={index < Math.round(reviewScore) ? styles.starFilled : styles.starEmpty}
+                    >
+                      ★
+                    </span>
+                  ))}
+                </div>
+                <span className={styles.reviewCount}>
+                  {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}
+                </span>
+              </div>
+            </div>
+
+            <div className={styles.reviewList}>
+              {reviews.length === 0 ? (
+                <p className={styles.reviewNotice}>No written reviews for this piece yet.</p>
+              ) : (
+                <div className={reviewStyles.carousel} data-controls-placement="above">
+                  <div
+                    className={reviewStyles.track}
+                    tabIndex={0}
+                    aria-label="Customer review cards, scroll to see more"
+                  >
+                    {reviews.map((review) => (
+                      <article key={review.id} className={reviewStyles.card}>
+                        <div className={reviewStyles.copy}>
+                          <span
+                            className={reviewStyles.stars}
+                            aria-label={`${review.rating} out of 5 stars`}
+                          >
+                            {'★★★★★'.slice(0, review.rating)}
+                          </span>
+                          <p className={reviewStyles.comment}>“{review.comment}”</p>
+                          <p className={reviewStyles.byline}>
+                            {review.author}
+                            <span> · {review.date}</span>
+                          </p>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}

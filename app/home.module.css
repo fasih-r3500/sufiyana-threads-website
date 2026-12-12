@@ -1,0 +1,12 @@
+/* The live home page wraps its sections in a zinc-50 column; kept as a module
+   class rather than a Tailwind utility so no system dark-mode variant can
+   recolour the page. */
+.page {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fafafa;
+  font-family: var(--font-poppins), sans-serif;
+}

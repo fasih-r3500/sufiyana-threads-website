@@ -1,0 +1,80 @@
+.page {
+  min-height: 60vh;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 6rem 2rem 7rem;
+  text-align: center;
+  font-family: var(--font-poppins), sans-serif;
+}
+
+.eyebrow {
+  margin: 0 0 1rem;
+  color: var(--sufiyana-gold);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+}
+
+.heading {
+  margin: 0;
+  color: var(--sufiyana-ink);
+  font-family: var(--font-manrope), sans-serif;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.copy {
+  margin: 1rem auto 0;
+  max-width: 46ch;
+  color: var(--sufiyana-ink-muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 2rem;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.75rem 1.75rem;
+  border-radius: var(--sufiyana-radius-control);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.primary {
+  background: var(--sufiyana-ink);
+  color: var(--sufiyana-gold-soft);
+  border: 1.5px solid var(--sufiyana-ink);
+}
+
+.primary:hover {
+  background: var(--sufiyana-gold);
+  border-color: var(--sufiyana-gold);
+  color: #fff;
+}
+
+.secondary {
+  border: 1.5px solid var(--sufiyana-gold);
+  color: var(--sufiyana-gold);
+  background: transparent;
+}
+
+.secondary:hover {
+  background: var(--sufiyana-gold);
+  color: #fff;
+}

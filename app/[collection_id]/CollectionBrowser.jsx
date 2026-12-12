@@ -1,0 +1,110 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import ProductCard from '@/components/ProductCard/ProductCard';
+import { SALE_BANNER_TEXT } from '@/lib/collections';
+import styles from './CollectionDetail.module.css';
+
+const CATEGORIES = ['All', '3-PIECE-SUIT', '2-PIECE-SUIT'];
+const ITEMS_PER_PAGE = 8;
+
+/**
+ * Collection listing: the live page's category filter, sort select and
+ * "Load More" pagination over one collection's products.
+ */
+export default function CollectionBrowser({ collection }) {
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [sortOption, setSortOption] = useState('newest');
+  const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
+
+  const sorted = useMemo(() => {
+    const filtered =
+      activeCategory === 'All'
+        ? collection.products
+        : collection.products.filter((product) => product.category === activeCategory);
+
+    return [...filtered].sort((a, b) => {
+      if (sortOption === 'price-asc') {
+        if (a.price === b.price) return a.title.localeCompare(b.title);
+        return a.price - b.price;
+      }
+      if (sortOption === 'price-desc') {
+        if (a.price === b.price) return a.title.localeCompare(b.title);
+        return b.price - a.price;
+      }
+      if (sortOption === 'name-asc') return a.title.localeCompare(b.title);
+      if (sortOption === 'name-desc') return b.title.localeCompare(a.title);
+      return 0;
+    });
+  }, [collection.products, activeCategory, sortOption]);
+
+  const visibleProducts = sorted.slice(0, visibleCount);
+  const hasMore = visibleCount < sorted.length;
+
+  return (
+    <div className={styles.section}>
+      {collection.onSale ? <div className={styles.saleBanner}>{SALE_BANNER_TEXT}</div> : null}
+
+      <h2 className={styles.heading}>{collection.name}</h2>
+
+      <div className={styles.controlsWrap}>
+        <div className={styles.controlsSpacer} />
+
+        <div className={styles.categories}>
+          {CATEGORIES.map((category) => (
+            <button
+              key={category}
+              type="button"
+              onClick={() => {
+                setActiveCategory(category);
+                setVisibleCount(ITEMS_PER_PAGE);
+              }}
+              className={`${styles.catBtn} ${activeCategory === category ? styles.catActive : ''}`}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+
+        <div className={styles.sortContainer}>
+          <label htmlFor="sort" className={styles.sortLabel}>
+            Sort By:
+          </label>
+          <select
+            id="sort"
+            value={sortOption}
+            onChange={(event) => {
+              setSortOption(event.target.value);
+              setVisibleCount(ITEMS_PER_PAGE);
+            }}
+            className={styles.sortSelect}
+          >
+            <option value="newest">Newest First</option>
+            <option value="name-asc">Alphabetical: A-Z</option>
+            <option value="name-desc">Alphabetical: Z-A</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
+
+      <div className={styles.grid}>
+        {visibleProducts.map((product) => (
+          <ProductCard key={product.sku} product={product} />
+        ))}
+      </div>
+
+      {hasMore ? (
+        <div className={styles.loadMoreWrap}>
+          <button
+            type="button"
+            onClick={() => setVisibleCount((count) => count + ITEMS_PER_PAGE)}
+            className={styles.loadMoreBtn}
+          >
+            Load More
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}

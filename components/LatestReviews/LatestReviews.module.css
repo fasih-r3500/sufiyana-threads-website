@@ -1,0 +1,9 @@
+.section{width:100%;max-width:1280px;margin:0 auto;padding:4rem 2rem;color:#242320}
+
+.heading{position:relative;margin-bottom:1.75rem}
+
+.message{padding:2rem 0;color:#625e56;text-align:center}
+
+@media(max-width:640px){.section{padding:3rem .75rem}
+
+}

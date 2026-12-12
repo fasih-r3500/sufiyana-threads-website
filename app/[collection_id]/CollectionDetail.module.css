@@ -1,0 +1,81 @@
+.saleBanner{margin-bottom:1.75rem;padding:1.1rem;background:#b02025;color:#fff;text-align:center;font-size:clamp(1.25rem,3vw,2rem);font-weight:700;letter-spacing:.05em}
+
+.page{max-width:1280px;margin:0 auto;padding:2.5rem 2rem 5.5rem;font-family:var(--font-poppins),sans-serif}
+
+.section{width:100%;max-width:1280px;min-height:60vh;margin:0 auto;overflow-x:hidden!important}
+
+.heading{font-family:var(--font-manrope),sans-serif;font-size:clamp(2.25rem,4vw,3.5rem);font-weight:500;color:var(--sufiyana-ink);text-align:center;margin:0 0 2.25rem;letter-spacing:-.04em}
+
+.controlsWrap{display:flex;justify-content:space-between;align-items:center;margin-bottom:3.25rem;position:relative;width:100%}
+
+.controlsSpacer{flex:1;display:block}
+
+.categories{display:flex;align-items:center;justify-content:center;gap:2rem;flex:2}
+
+.catBtn{font-family:var(--font-poppins),sans-serif;font-size:.95rem;font-weight:500;color:#a1a1aa;background:none;border:none;cursor:pointer;min-height:2.75rem;padding:.55rem 0;position:relative;transition:color .2s ease;letter-spacing:.02em}
+
+.catBtn:hover{color:#09090b}
+
+.catActive{color:var(--sufiyana-gold)}
+
+.catActive:after{content:"";position:absolute;bottom:-2px;left:0;width:100%;height:1.5px;background-color:var(--sufiyana-gold)}
+
+.sortContainer{display:flex;align-items:center;justify-content:flex-end;flex:1}
+
+.sortLabel{font-size:.85rem;font-weight:500;color:#71717a;text-transform:uppercase;letter-spacing:.05em;margin-right:.5rem}
+
+.sortSelect{font-family:var(--font-poppins),sans-serif;font-size:.9rem;font-weight:500;color:var(--sufiyana-ink);background-color:var(--sufiyana-paper);border:1px solid var(--sufiyana-line);cursor:pointer;border-radius:var(--sufiyana-radius-control);padding:.6rem 2rem .6rem .75rem;outline:none;transition:border-color .2s ease}
+
+.sortSelect:focus,.sortSelect:hover{border-bottom:1px solid var(--sufiyana-gold)}
+
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:1.5rem;row-gap:2.5rem}
+
+.loadMoreWrap{display:flex;justify-content:center;align-items:center;margin-top:3rem}
+
+.loadMoreBtn{font-family:var(--font-poppins),sans-serif;font-size:.9rem;font-weight:500;letter-spacing:.04em;min-height:2.75rem;padding:.75rem 2.5rem;background-color:transparent;color:var(--sufiyana-gold);border:1.5px solid var(--sufiyana-gold);border-radius:var(--sufiyana-radius-control);cursor:pointer;transition:background-color .2s ease,color .2s ease}
+
+.loadMoreBtn:hover{background-color:var(--sufiyana-gold);color:#fff}
+
+@media(max-width:1024px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+}
+
+@media(max-width:768px){.page{padding:2rem 1.25rem 4.5rem}
+
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+.controlsWrap{flex-direction:column;gap:1.5rem;margin-bottom:2.5rem}
+
+.controlsSpacer{display:none}
+
+.categories{gap:1.25rem;order:1;width:100%;overflow-x:auto;justify-content:flex-start;padding-bottom:.25rem}
+
+.sortContainer{justify-content:center;order:2;width:100%}
+
+}
+
+@media(max-width:480px){.section{padding:0rem;margin:0 0 30px}
+
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+}
+
+.emptyCollection{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:clamp(2rem,7vw,6rem);min-height:65vh;padding:1rem 0 3rem}
+
+.emptyImage{display:block;width:100%;max-height:680px;border-radius:var(--sufiyana-radius-card);object-fit:cover;object-position:center}
+
+.emptyContent{max-width:540px}
+
+.emptyEyebrow{margin:0 0 .75rem;color:var(--sufiyana-gold);font-size:.75rem;letter-spacing:.16em;text-transform:uppercase}
+
+.emptyHeading{margin:0;color:var(--sufiyana-ink);font-family:var(--font-manrope),sans-serif;font-size:clamp(2rem,4vw,3.5rem);font-weight:500;letter-spacing:-.04em}
+
+.emptyDescription{max-width:460px;margin:1rem 0 1.75rem;color:#69645b;font-size:.95rem;line-height:1.75}
+
+.emptyLink{display:inline-flex;align-items:center;min-height:2.9rem;padding:.85rem 1.5rem;border-radius:var(--sufiyana-radius-control);background:var(--sufiyana-ink);color:var(--sufiyana-gold-soft);font-size:.8rem;letter-spacing:.08em;text-decoration:none;text-transform:uppercase}
+
+@media(max-width:768px){.emptyCollection{grid-template-columns:1fr;gap:1.75rem;min-height:auto}
+
+.emptyImage{max-height:520px}
+
+}

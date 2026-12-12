@@ -1,0 +1,718 @@
+{
+  "meta": {
+    "generated_at": null,
+    "generator": "sample fixture — hand-written to the shape of migration/import/lib/transform.mjs",
+    "source_table": "fixture/import-payload-shape",
+    "base_currency": "pkr",
+    "amount_units": "major",
+    "inventory_model": "shared-product-pool",
+    "note": "Sample data only. No real order, customer or catalog state is stored here."
+  },
+  "categories": [
+    {
+      "handle": "sc26",
+      "name": "Season End Sale",
+      "external_id": "SC26",
+      "is_active": true,
+      "metadata": { "source": "collection_id", "collection_id": "SC26" }
+    },
+    {
+      "handle": "md",
+      "name": "Modest Collection",
+      "external_id": "MD",
+      "is_active": true,
+      "metadata": { "source": "collection_id", "collection_id": "MD" }
+    },
+    {
+      "handle": "ac26",
+      "name": "Autumn Collection 2026",
+      "external_id": "AC26",
+      "is_active": true,
+      "metadata": { "source": "collection_id", "collection_id": "AC26" }
+    },
+    {
+      "handle": "nb",
+      "name": "Nabeeha's Collection",
+      "external_id": "NB",
+      "is_active": true,
+      "metadata": { "source": "collection_id", "collection_id": "NB" }
+    },
+    {
+      "handle": "at",
+      "name": "Artisan Collection",
+      "external_id": "AT",
+      "is_active": true,
+      "metadata": { "source": "collection_id", "collection_id": "AT" }
+    }
+  ],
+  "product_types": [
+    { "value": "2-PIECE-SUIT", "external_id": "2-PIECE-SUIT", "display_title": "2-Piece Suit" },
+    { "value": "3-PIECE-SUIT", "external_id": "3-PIECE-SUIT", "display_title": "3-Piece Suit" }
+  ],
+  "products": [
+    {
+      "external_id": "fixture-1",
+      "handle": "st-sc26-051",
+      "title": "2-Piece Suit ST-SC26-051",
+      "description": "**Embroidered 2-piece suit** in soft lawn, finished with hand embroidery along the neckline and sleeves.\n\n- Shirt: embroidered front, plain back\n- Trouser: straight cut\n- Fabric: lawn with chiffon dupatta",
+      "status": "published",
+      "thumbnail": { "source_path": "/sample/sc26-051-1.jpg" },
+      "images": [
+        { "source_path": "/sample/sc26-051-1.jpg" },
+        { "source_path": "/sample/sc26-051-2.jpg" }
+      ],
+      "options": [{ "title": "Size", "values": ["S", "M", "L"] }],
+      "category_handles": ["sc26"],
+      "type_value": "2-PIECE-SUIT",
+      "metadata": {
+        "source_sku": "ST-SC26-051",
+        "collection_id": "SC26",
+        "collection_name": "Season End Sale",
+        "source_category": "2-PIECE-SUIT",
+        "out_of_stock_policy": "custom_order",
+        "orderable_after_sold_out": true,
+        "price_source_pkr": 13500,
+        "sale_price_source_pkr": 6500,
+        "stock_total_source": 1,
+        "inventory_item_key": "inv:ST-SC26-051",
+        "rating_source": 5,
+        "review_count_source": 3,
+        "product_details": {
+          "color": "Indigo",
+          "fabric": "Lawn",
+          "embroidery": "Hand embroidery",
+          "additional_notes": "Made in Karachi."
+        }
+      },
+      "variants": [
+        {
+          "title": "S",
+          "sku": "ST-SC26-051-S",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-SC26-051",
+          "options": { "Size": "S" },
+          "prices": [
+            { "currency_code": "pkr", "amount": 13500 },
+            { "currency_code": "gbp", "amount": 38 }
+          ]
+        },
+        {
+          "title": "M",
+          "sku": "ST-SC26-051-M",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-SC26-051",
+          "options": { "Size": "M" },
+          "prices": [
+            { "currency_code": "pkr", "amount": 13500 },
+            { "currency_code": "gbp", "amount": 38 }
+          ]
+        },
+        {
+          "title": "L",
+          "sku": "ST-SC26-051-L",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-SC26-051",
+          "options": { "Size": "L" },
+          "prices": [
+            { "currency_code": "pkr", "amount": 13500 },
+            { "currency_code": "gbp", "amount": 38 }
+          ]
+        }
+      ]
+    },
+    {
+      "external_id": "fixture-2",
+      "handle": "st-sc26-048",
+      "title": "2-Piece Suit ST-SC26-048",
+      "description": "Printed 2-piece suit with a light chiffon dupatta, cut for everyday wear.",
+      "status": "published",
+      "thumbnail": { "source_path": "/sample/sc26-048-1.jpg" },
+      "images": [{ "source_path": "/sample/sc26-048-1.jpg" }],
+      "options": [{ "title": "Size", "values": ["S", "M", "L"] }],
+      "category_handles": ["sc26"],
+      "type_value": "2-PIECE-SUIT",
+      "metadata": {
+        "source_sku": "ST-SC26-048",
+        "collection_id": "SC26",
+        "collection_name": "Season End Sale",
+        "source_category": "2-PIECE-SUIT",
+        "out_of_stock_policy": "custom_order",
+        "orderable_after_sold_out": true,
+        "price_source_pkr": 13500,
+        "sale_price_source_pkr": 6500,
+        "stock_total_source": 4,
+        "inventory_item_key": "inv:ST-SC26-048",
+        "rating_source": 0,
+        "review_count_source": 0,
+        "product_details": { "color": "Sand", "fabric": "Lawn" }
+      },
+      "variants": [
+        {
+          "title": "S",
+          "sku": "ST-SC26-048-S",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-SC26-048",
+          "options": { "Size": "S" },
+          "prices": [{ "currency_code": "pkr", "amount": 13500 }]
+        },
+        {
+          "title": "M",
+          "sku": "ST-SC26-048-M",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-SC26-048",
+          "options": { "Size": "M" },
+          "prices": [{ "currency_code": "pkr", "amount": 13500 }]
+        }
+      ]
+    },
+    {
+      "external_id": "fixture-3",
+      "handle": "st-sc26-044",
+      "title": "3-Piece Suit ST-SC26-044",
+      "description": "A sold-out piece kept as a record of the sold-out state: no backorder, so the storefront shows it as unavailable.",
+      "status": "published",
+      "thumbnail": { "source_path": "/sample/at-012-1.jpg" },
+      "images": [{ "source_path": "/sample/at-012-1.jpg" }],
+      "options": [{ "title": "Size", "values": ["M", "L"] }],
+      "category_handles": ["sc26"],
+      "type_value": "3-PIECE-SUIT",
+      "metadata": {
+        "source_sku": "ST-SC26-044",
+        "collection_id": "SC26",
+        "collection_name": "Season End Sale",
+        "source_category": "3-PIECE-SUIT",
+        "out_of_stock_policy": "sell",
+        "orderable_after_sold_out": false,
+        "price_source_pkr": 14500,
+        "sale_price_source_pkr": null,
+        "stock_total_source": 0,
+        "inventory_item_key": "inv:ST-SC26-044",
+        "rating_source": 4,
+        "review_count_source": 1,
+        "product_details": { "color": "Rose", "fabric": "Silk" }
+      },
+      "variants": [
+        {
+          "title": "M",
+          "sku": "ST-SC26-044-M",
+          "manage_inventory": true,
+          "allow_backorder": false,
+          "inventory_item_key": "inv:ST-SC26-044",
+          "options": { "Size": "M" },
+          "prices": [{ "currency_code": "pkr", "amount": 14500 }]
+        },
+        {
+          "title": "L",
+          "sku": "ST-SC26-044-L",
+          "manage_inventory": true,
+          "allow_backorder": false,
+          "inventory_item_key": "inv:ST-SC26-044",
+          "options": { "Size": "L" },
+          "prices": [{ "currency_code": "pkr", "amount": 14500 }]
+        }
+      ]
+    },
+    {
+      "external_id": "fixture-4",
+      "handle": "st-sc26-999",
+      "title": "2-Piece Suit ST-SC26-999",
+      "description": "Draft row: the storefront must never render this product, its collection listing or its direct URL.",
+      "status": "draft",
+      "thumbnail": { "source_path": "/sample/sc26-051-2.jpg" },
+      "images": [{ "source_path": "/sample/sc26-051-2.jpg" }],
+      "options": [{ "title": "Size", "values": ["S"] }],
+      "category_handles": ["sc26"],
+      "type_value": "2-PIECE-SUIT",
+      "metadata": {
+        "source_sku": "ST-SC26-999",
+        "collection_id": "SC26",
+        "collection_name": "Season End Sale",
+        "source_category": "2-PIECE-SUIT",
+        "out_of_stock_policy": "hide",
+        "orderable_after_sold_out": false,
+        "price_source_pkr": 12000,
+        "sale_price_source_pkr": null,
+        "stock_total_source": 0,
+        "inventory_item_key": "inv:ST-SC26-999",
+        "rating_source": 0,
+        "review_count_source": 0,
+        "product_details": null
+      },
+      "variants": [
+        {
+          "title": "S",
+          "sku": "ST-SC26-999-S",
+          "manage_inventory": true,
+          "allow_backorder": false,
+          "inventory_item_key": "inv:ST-SC26-999",
+          "options": { "Size": "S" },
+          "prices": [{ "currency_code": "pkr", "amount": 12000 }]
+        }
+      ]
+    },
+    {
+      "external_id": "fixture-5",
+      "handle": "st-md-017",
+      "title": "2-Piece Suit ST-MD-017",
+      "description": "Made-to-order piece: the shared inventory pool is empty, and the variant is backorderable, so the storefront offers it as a custom order.",
+      "status": "published",
+      "thumbnail": { "source_path": "/sample/md-017-1.jpg" },
+      "images": [{ "source_path": "/sample/md-017-1.jpg" }],
+      "options": [{ "title": "Size", "values": ["S", "M", "L", "XL"] }],
+      "category_handles": ["md"],
+      "type_value": "2-PIECE-SUIT",
+      "metadata": {
+        "source_sku": "ST-MD-017",
+        "collection_id": "MD",
+        "collection_name": "Modest Collection",
+        "source_category": "2-PIECE-SUIT",
+        "out_of_stock_policy": "custom_order",
+        "orderable_after_sold_out": true,
+        "price_source_pkr": 9500,
+        "sale_price_source_pkr": null,
+        "stock_total_source": 0,
+        "inventory_item_key": "inv:ST-MD-017",
+        "rating_source": 5,
+        "review_count_source": 2,
+        "product_details": { "color": "Ivory", "fabric": "Cotton net" }
+      },
+      "variants": [
+        {
+          "title": "S",
+          "sku": "ST-MD-017-S",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-MD-017",
+          "options": { "Size": "S" },
+          "prices": [{ "currency_code": "pkr", "amount": 9500 }]
+        },
+        {
+          "title": "M",
+          "sku": "ST-MD-017-M",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-MD-017",
+          "options": { "Size": "M" },
+          "prices": [{ "currency_code": "pkr", "amount": 9500 }]
+        },
+        {
+          "title": "L",
+          "sku": "ST-MD-017-L",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-MD-017",
+          "options": { "Size": "L" },
+          "prices": [{ "currency_code": "pkr", "amount": 9500 }]
+        }
+      ]
+    },
+    {
+      "external_id": "fixture-6",
+      "handle": "st-md-016",
+      "title": "2-Piece Suit ST-MD-016",
+      "description": "Everyday 2-piece suit in breathable cotton with a muted print.",
+      "status": "published",
+      "thumbnail": { "source_path": "/sample/nb-001-1.jpg" },
+      "images": [{ "source_path": "/sample/nb-001-1.jpg" }],
+      "options": [{ "title": "Size", "values": ["S", "M", "L"] }],
+      "category_handles": ["md"],
+      "type_value": "2-PIECE-SUIT",
+      "metadata": {
+        "source_sku": "ST-MD-016",
+        "collection_id": "MD",
+        "collection_name": "Modest Collection",
+        "source_category": "2-PIECE-SUIT",
+        "out_of_stock_policy": "custom_order",
+        "orderable_after_sold_out": true,
+        "price_source_pkr": 8900,
+        "sale_price_source_pkr": null,
+        "stock_total_source": 6,
+        "inventory_item_key": "inv:ST-MD-016",
+        "rating_source": 4,
+        "review_count_source": 1,
+        "product_details": { "color": "Sage", "fabric": "Cotton" }
+      },
+      "variants": [
+        {
+          "title": "S",
+          "sku": "ST-MD-016-S",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-MD-016",
+          "options": { "Size": "S" },
+          "prices": [{ "currency_code": "pkr", "amount": 8900 }]
+        },
+        {
+          "title": "M",
+          "sku": "ST-MD-016-M",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-MD-016",
+          "options": { "Size": "M" },
+          "prices": [{ "currency_code": "pkr", "amount": 8900 }]
+        }
+      ]
+    },
+    {
+      "external_id": "fixture-7",
+      "handle": "st-md-015",
+      "title": "2-Piece Suit ST-MD-015",
+      "description": "Simple 2-piece suit finished with a fine embroidered border.",
+      "status": "published",
+      "thumbnail": { "source_path": "/sample/at-013-1.jpg" },
+      "images": [{ "source_path": "/sample/at-013-1.jpg" }],
+      "options": [{ "title": "Size", "values": ["M", "L"] }],
+      "category_handles": ["md"],
+      "type_value": "2-PIECE-SUIT",
+      "metadata": {
+        "source_sku": "ST-MD-015",
+        "collection_id": "MD",
+        "collection_name": "Modest Collection",
+        "source_category": "2-PIECE-SUIT",
+        "out_of_stock_policy": "custom_order",
+        "orderable_after_sold_out": true,
+        "price_source_pkr": 9900,
+        "sale_price_source_pkr": null,
+        "stock_total_source": 2,
+        "inventory_item_key": "inv:ST-MD-015",
+        "rating_source": 5,
+        "review_count_source": 1,
+        "product_details": { "color": "Teal", "fabric": "Lawn" }
+      },
+      "variants": [
+        {
+          "title": "M",
+          "sku": "ST-MD-015-M",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-MD-015",
+          "options": { "Size": "M" },
+          "prices": [{ "currency_code": "pkr", "amount": 9900 }]
+        }
+      ]
+    },
+    {
+      "external_id": "fixture-8",
+      "handle": "st-ac26-005",
+      "title": "3-Piece Suit ST-AC26-005",
+      "description": "Autumn 3-piece suit with all-over hand embroidery and a matching dupatta.",
+      "status": "published",
+      "thumbnail": { "source_path": "/sample/ac26-005-1.jpg" },
+      "images": [{ "source_path": "/sample/ac26-005-1.jpg" }],
+      "options": [{ "title": "Size", "values": ["FREESIZE"] }],
+      "category_handles": ["ac26"],
+      "type_value": "3-PIECE-SUIT",
+      "metadata": {
+        "source_sku": "ST-AC26-005",
+        "collection_id": "AC26",
+        "collection_name": "Autumn Collection 2026",
+        "source_category": "3-PIECE-SUIT",
+        "out_of_stock_policy": "custom_order",
+        "orderable_after_sold_out": true,
+        "price_source_pkr": 18500,
+        "sale_price_source_pkr": null,
+        "stock_total_source": 3,
+        "inventory_item_key": "inv:ST-AC26-005",
+        "rating_source": 5,
+        "review_count_source": 3,
+        "product_details": { "color": "Bottle green", "fabric": "Silk" }
+      },
+      "variants": [
+        {
+          "title": "FREESIZE",
+          "sku": "ST-AC26-005-FREESIZE",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-AC26-005",
+          "options": { "Size": "FREESIZE" },
+          "prices": [{ "currency_code": "pkr", "amount": 18500 }]
+        }
+      ]
+    },
+    {
+      "external_id": "fixture-9",
+      "handle": "st-ac26-001",
+      "title": "3-Piece Suit ST-AC26-001",
+      "description": "Rich jet black embroidered 3-piece suit with Pakka and Balochi tanka work.",
+      "status": "published",
+      "thumbnail": { "source_path": "/sample/ac26-001-1.jpg" },
+      "images": [{ "source_path": "/sample/ac26-001-1.jpg" }],
+      "options": [{ "title": "Size", "values": ["FREESIZE"] }],
+      "category_handles": ["ac26"],
+      "type_value": "3-PIECE-SUIT",
+      "metadata": {
+        "source_sku": "ST-AC26-001",
+        "collection_id": "AC26",
+        "collection_name": "Autumn Collection 2026",
+        "source_category": "3-PIECE-SUIT",
+        "out_of_stock_policy": "custom_order",
+        "orderable_after_sold_out": true,
+        "price_source_pkr": 19500,
+        "sale_price_source_pkr": null,
+        "stock_total_source": 1,
+        "inventory_item_key": "inv:ST-AC26-001",
+        "rating_source": 5,
+        "review_count_source": 3,
+        "product_details": { "color": "Rich jet black", "fabric": "Oak silk" }
+      },
+      "variants": [
+        {
+          "title": "FREESIZE",
+          "sku": "ST-AC26-001-FREESIZE",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-AC26-001",
+          "options": { "Size": "FREESIZE" },
+          "prices": [{ "currency_code": "pkr", "amount": 19500 }]
+        }
+      ]
+    },
+    {
+      "external_id": "fixture-10",
+      "handle": "st-nb-001",
+      "title": "2-Piece Suit ST-NB-001",
+      "description": "Nabeeha's Collection 2-piece suit in soft pastel tones.",
+      "status": "published",
+      "thumbnail": { "source_path": "/sample/nb-001-1.jpg" },
+      "images": [{ "source_path": "/sample/nb-001-1.jpg" }],
+      "options": [{ "title": "Size", "values": ["S", "M", "L"] }],
+      "category_handles": ["nb"],
+      "type_value": "2-PIECE-SUIT",
+      "metadata": {
+        "source_sku": "ST-NB-001",
+        "collection_id": "NB",
+        "collection_name": "Nabeeha's Collection",
+        "source_category": "2-PIECE-SUIT",
+        "out_of_stock_policy": "custom_order",
+        "orderable_after_sold_out": true,
+        "price_source_pkr": 6500,
+        "sale_price_source_pkr": null,
+        "stock_total_source": 5,
+        "inventory_item_key": "inv:ST-NB-001",
+        "rating_source": 5,
+        "review_count_source": 1,
+        "product_details": { "color": "Powder blue", "fabric": "Lawn" }
+      },
+      "variants": [
+        {
+          "title": "S",
+          "sku": "ST-NB-001-S",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-NB-001",
+          "options": { "Size": "S" },
+          "prices": [{ "currency_code": "pkr", "amount": 6500 }]
+        },
+        {
+          "title": "M",
+          "sku": "ST-NB-001-M",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-NB-001",
+          "options": { "Size": "M" },
+          "prices": [{ "currency_code": "pkr", "amount": 6500 }]
+        }
+      ]
+    },
+    {
+      "external_id": "fixture-11",
+      "handle": "st-nb-002",
+      "title": "3-Piece Suit ST-NB-002",
+      "description": "3-piece suit with a hand-finished neckline and a light dupatta.",
+      "status": "published",
+      "thumbnail": { "source_path": "/sample/md-017-1.jpg" },
+      "images": [{ "source_path": "/sample/md-017-1.jpg" }],
+      "options": [{ "title": "Size", "values": ["S", "M"] }],
+      "category_handles": ["nb"],
+      "type_value": "3-PIECE-SUIT",
+      "metadata": {
+        "source_sku": "ST-NB-002",
+        "collection_id": "NB",
+        "collection_name": "Nabeeha's Collection",
+        "source_category": "3-PIECE-SUIT",
+        "out_of_stock_policy": "custom_order",
+        "orderable_after_sold_out": true,
+        "price_source_pkr": 7500,
+        "sale_price_source_pkr": null,
+        "stock_total_source": 3,
+        "inventory_item_key": "inv:ST-NB-002",
+        "rating_source": 0,
+        "review_count_source": 0,
+        "product_details": { "color": "Blush", "fabric": "Chiffon" }
+      },
+      "variants": [
+        {
+          "title": "S",
+          "sku": "ST-NB-002-S",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-NB-002",
+          "options": { "Size": "S" },
+          "prices": [{ "currency_code": "pkr", "amount": 7500 }]
+        }
+      ]
+    },
+    {
+      "external_id": "fixture-12",
+      "handle": "st-at-012",
+      "title": "3-Piece Suit ST-AT-012",
+      "description": "Artisan Collection 3-piece suit, embroidered by hand over several weeks.",
+      "status": "published",
+      "thumbnail": { "source_path": "/sample/at-012-1.jpg" },
+      "images": [{ "source_path": "/sample/at-012-1.jpg" }],
+      "options": [{ "title": "Size", "values": ["S", "M", "L"] }],
+      "category_handles": ["at"],
+      "type_value": "3-PIECE-SUIT",
+      "metadata": {
+        "source_sku": "ST-AT-012",
+        "collection_id": "AT",
+        "collection_name": "Artisan Collection",
+        "source_category": "3-PIECE-SUIT",
+        "out_of_stock_policy": "custom_order",
+        "orderable_after_sold_out": true,
+        "price_source_pkr": 24500,
+        "sale_price_source_pkr": null,
+        "stock_total_source": 2,
+        "inventory_item_key": "inv:ST-AT-012",
+        "rating_source": 5,
+        "review_count_source": 1,
+        "product_details": { "color": "Ochre", "fabric": "Raw silk" }
+      },
+      "variants": [
+        {
+          "title": "S",
+          "sku": "ST-AT-012-S",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-AT-012",
+          "options": { "Size": "S" },
+          "prices": [{ "currency_code": "pkr", "amount": 24500 }]
+        },
+        {
+          "title": "M",
+          "sku": "ST-AT-012-M",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-AT-012",
+          "options": { "Size": "M" },
+          "prices": [{ "currency_code": "pkr", "amount": 24500 }]
+        }
+      ]
+    },
+    {
+      "external_id": "fixture-13",
+      "handle": "st-at-013",
+      "title": "2-Piece Suit ST-AT-013",
+      "description": "2-piece artisan suit with a bold colour block and fine embroidery.",
+      "status": "published",
+      "thumbnail": { "source_path": "/sample/at-013-1.jpg" },
+      "images": [{ "source_path": "/sample/at-013-1.jpg" }],
+      "options": [{ "title": "Size", "values": ["M", "L"] }],
+      "category_handles": ["at"],
+      "type_value": "2-PIECE-SUIT",
+      "metadata": {
+        "source_sku": "ST-AT-013",
+        "collection_id": "AT",
+        "collection_name": "Artisan Collection",
+        "source_category": "2-PIECE-SUIT",
+        "out_of_stock_policy": "custom_order",
+        "orderable_after_sold_out": true,
+        "price_source_pkr": 22500,
+        "sale_price_source_pkr": null,
+        "stock_total_source": 1,
+        "inventory_item_key": "inv:ST-AT-013",
+        "rating_source": 5,
+        "review_count_source": 1,
+        "product_details": { "color": "Cobalt", "fabric": "Silk" }
+      },
+      "variants": [
+        {
+          "title": "M",
+          "sku": "ST-AT-013-M",
+          "manage_inventory": true,
+          "allow_backorder": true,
+          "inventory_item_key": "inv:ST-AT-013",
+          "options": { "Size": "M" },
+          "prices": [{ "currency_code": "pkr", "amount": 22500 }]
+        }
+      ]
+    }
+  ],
+  "inventory_items": [
+    { "key": "inv:ST-SC26-051", "sku": "ST-SC26-051", "stocked_quantity": 1, "required_quantity": 1 },
+    { "key": "inv:ST-SC26-048", "sku": "ST-SC26-048", "stocked_quantity": 4, "required_quantity": 1 },
+    { "key": "inv:ST-SC26-044", "sku": "ST-SC26-044", "stocked_quantity": 0, "required_quantity": 1 },
+    { "key": "inv:ST-SC26-999", "sku": "ST-SC26-999", "stocked_quantity": 0, "required_quantity": 1 },
+    { "key": "inv:ST-MD-017", "sku": "ST-MD-017", "stocked_quantity": 0, "required_quantity": 1 },
+    { "key": "inv:ST-MD-016", "sku": "ST-MD-016", "stocked_quantity": 6, "required_quantity": 1 },
+    { "key": "inv:ST-MD-015", "sku": "ST-MD-015", "stocked_quantity": 2, "required_quantity": 1 },
+    { "key": "inv:ST-AC26-005", "sku": "ST-AC26-005", "stocked_quantity": 3, "required_quantity": 1 },
+    { "key": "inv:ST-AC26-001", "sku": "ST-AC26-001", "stocked_quantity": 1, "required_quantity": 1 },
+    { "key": "inv:ST-NB-001", "sku": "ST-NB-001", "stocked_quantity": 5, "required_quantity": 1 },
+    { "key": "inv:ST-NB-002", "sku": "ST-NB-002", "stocked_quantity": 3, "required_quantity": 1 },
+    { "key": "inv:ST-AT-012", "sku": "ST-AT-012", "stocked_quantity": 2, "required_quantity": 1 },
+    { "key": "inv:ST-AT-013", "sku": "ST-AT-013", "stocked_quantity": 1, "required_quantity": 1 }
+  ],
+  "price_lists": [
+    {
+      "handle": "sale-pkr",
+      "title": "Season End Sale (PKR)",
+      "type": "sale",
+      "status": "active",
+      "metadata": { "purpose": "legacy-sale-price", "currency_code": "pkr", "base_currency": "pkr" },
+      "prices": [
+        {
+          "variant_sku": "ST-SC26-051-S",
+          "currency_code": "pkr",
+          "amount": 6500,
+          "source_sale_price_pkr": 6500
+        },
+        {
+          "variant_sku": "ST-SC26-051-M",
+          "currency_code": "pkr",
+          "amount": 6500,
+          "source_sale_price_pkr": 6500
+        },
+        {
+          "variant_sku": "ST-SC26-051-L",
+          "currency_code": "pkr",
+          "amount": 6500,
+          "source_sale_price_pkr": 6500
+        },
+        {
+          "variant_sku": "ST-SC26-048-S",
+          "currency_code": "pkr",
+          "amount": 6500,
+          "source_sale_price_pkr": 6500
+        },
+        {
+          "variant_sku": "ST-SC26-048-M",
+          "currency_code": "pkr",
+          "amount": 6500,
+          "source_sale_price_pkr": 6500
+        }
+      ]
+    },
+    {
+      "handle": "sale-gbp",
+      "title": "Season End Sale (GBP)",
+      "type": "sale",
+      "status": "active",
+      "metadata": { "purpose": "legacy-sale-price", "currency_code": "gbp", "base_currency": "pkr" },
+      "prices": [
+        {
+          "variant_sku": "ST-SC26-051-S",
+          "currency_code": "gbp",
+          "amount": 19,
+          "source_sale_price_pkr": 6500
+        }
+      ]
+    }
+  ],
+  "warnings": []
+}
