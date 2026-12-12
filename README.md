@@ -97,8 +97,8 @@ To measure: `npm run build` (into `.next`), restart the preview process (`npm st
 serves the new build, then run Lighthouse against it, e.g.
 `lighthouse http://localhost:3000/ --form-factor=mobile --throttling-method=simulate`.
 
-Pages measured: `/`, `/SC26` and `/SC26/ST-SC26-051`, against a production build reading the
-live store. Each "after" cell is the median of three runs, with the LCP range in brackets.
+Pages measured: `/`, `/SC26` and `/SC26/ST-SC26-051`, against a production build of this
+branch with the films playing (started explicitly after hydration), reading the live store. Each "after" cell is the median of three runs, with the LCP range in brackets.
 
 | page | profile | LCP before → after | bytes before → after | image bytes | video bytes before → after | requests |
 | --- | --- | --- | --- | --- | --- | --- |
