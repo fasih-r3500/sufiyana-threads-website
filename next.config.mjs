@@ -1,10 +1,9 @@
 /**
  * Next.js configuration.
  *
- * Catalog images are absolute URLs served from object storage (R2). When
- * NEXT_PUBLIC_MEDIA_BASE_URL names that base, exactly that host is allowed for
- * `next/image`. Without it (local work, repository assets only) any https image
- * host is allowed so a store connection still renders.
+ * Catalog images are absolute URLs served from object storage (R2). The image
+ * optimiser only fetches remote images from the host NEXT_PUBLIC_MEDIA_BASE_URL
+ * names; without it no remote host is allowed and only repository assets render.
  */
 
 const mediaBase = process.env.NEXT_PUBLIC_MEDIA_BASE_URL;
@@ -23,7 +22,7 @@ const configured = mediaBase ? patternFor(mediaBase) : null;
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    remotePatterns: configured ? [configured] : [{ protocol: 'https', hostname: '**' }],
+    remotePatterns: configured ? [configured] : [],
   },
 };
 

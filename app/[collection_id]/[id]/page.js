@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation';
 import StoreUnavailable from '@/components/StoreState/StoreUnavailable';
 import { getCatalog, getProduct, getReviewsForSku } from '@/lib/catalog';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
@@ -50,7 +51,7 @@ export default async function ProductPage({ params }) {
         </div>
       );
     }
-    return <div className={styles.page}>Product not found</div>;
+    notFound();
   }
 
   const reviews = await getReviewsForSku(product.sku);
@@ -64,8 +65,6 @@ export default async function ProductPage({ params }) {
     image: product.images.map((image) => (image.startsWith('http') ? image : `${SITE_URL}${image}`)),
     description: product.description,
     category: product.category,
-    material: product.details?.fabric ?? undefined,
-    color: product.details?.color ?? undefined,
     aggregateRating:
       product.reviewCount > 0
         ? {

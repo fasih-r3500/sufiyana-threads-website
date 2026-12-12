@@ -6,20 +6,9 @@ import Link from 'next/link';
 import { formatPkr } from '@/lib/catalog';
 import styles from './ProductCard.module.css';
 
-const CartGlyph = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L20.5 8H6" />
-    <circle cx="10" cy="19" r="1" />
-    <circle cx="18" cy="19" r="1" />
-  </svg>
-);
-
 /**
  * Storefront product card: sale badge, sold-out / made-to-order state, hover
  * switch to the second image where the payload carries one.
- *
- * The cart is out of scope for this port, so the add-to-cart affordance renders
- * with the live styling and no cart mutation (see the PR notes).
  */
 export default function ProductCard({ product }) {
   const [primaryLoaded, setPrimaryLoaded] = useState(false);
@@ -36,6 +25,11 @@ export default function ProductCard({ product }) {
   const href = `/${product.collectionId}/${product.sku}`;
   const secondaryImage = product.images[1] ?? null;
   const badge = product.discount != null ? `SALE \u00a0 ${product.discount}% OFF` : null;
+  const availability = product.soldOut
+    ? 'Sold out'
+    : product.madeToOrder && product.stock <= 0
+      ? 'Made to order'
+      : null;
 
   return (
     <article
@@ -67,14 +61,10 @@ export default function ProductCard({ product }) {
             />
           ) : null}
           {badge ? <span className={styles.saleBadge}>{badge}</span> : null}
+          {availability ? <span className={styles.customOrderBadge}>{availability}</span> : null}
         </Link>
 
-        <button type="button" className={styles.addButton} aria-label={`Add ${product.title} to cart`}>
-          <span className={styles.cartIcon} aria-hidden="true">
-            <CartGlyph />
-            <span className={styles.cartPlus}>+</span>
-          </span>
-        </button>
+        {/* Add-to-cart button: owned by the cart phase, which ships it with a working cart. */}
       </div>
 
       <Link href={href} className={styles.cardLink}>

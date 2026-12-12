@@ -91,7 +91,6 @@ const TRUST = [
 export default function ProductView({ product, reviews = [] }) {
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState(null);
-  const [quantity, setQuantity] = useState(1);
   const [reviewsOpen, setReviewsOpen] = useState(false);
   const [craftPlaying, setCraftPlaying] = useState(true);
   const [mainLoaded, setMainLoaded] = useState(false);
@@ -112,7 +111,6 @@ export default function ProductView({ product, reviews = [] }) {
   }, [selectedImage]);
 
   const productPath = `/${product.collectionId}/${product.sku}`;
-  const maxQty = product.soldOut || product.madeToOrder ? 10 : Math.max(1, product.stock);
   const saleBadge = product.discount != null ? `SALE \u00a0 ${product.discount}% OFF` : null;
   const images = product.images.length > 0 ? product.images : ['/suit.png'];
 
@@ -346,42 +344,7 @@ export default function ProductView({ product, reviews = [] }) {
             </details>
           </div>
 
-          {product.soldOut ? null : (
-            <>
-              <div className={styles.divider} />
-
-              <div className={styles.selectorGroup}>
-                <p className={styles.selectorLabel}>Quantity</p>
-                <div className={styles.quantity}>
-                  <button
-                    type="button"
-                    className={styles.qtyBtn}
-                    onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-                  >
-                    −
-                  </button>
-                  <span className={styles.qtyValue}>{quantity}</span>
-                  <button
-                    type="button"
-                    className={styles.qtyBtn}
-                    onClick={() => setQuantity((value) => Math.min(maxQty, value + 1))}
-                    disabled={quantity >= maxQty}
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              <div className={styles.buttons}>
-                <button type="button" className={styles.btnPrimary}>
-                  Add to Cart
-                </button>
-                <button type="button" className={styles.btnSecondary}>
-                  Buy Now
-                </button>
-              </div>
-            </>
-          )}
+          {/* Quantity, Add to Cart and Buy Now: owned by the cart phase, which ships them with a working cart. */}
 
           {whatsappEnabled ? (
             <a

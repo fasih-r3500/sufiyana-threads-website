@@ -23,8 +23,14 @@ npm run dev
 Then open <http://localhost:3000>.
 
 With no store configured the storefront renders the offline sample catalog in
-`data/fixtures/catalog.json` — the same shape the Medusa import emits — so the pages work
-without the backend. When the store variables are set, the pages read the live catalog.
+`data/fixtures/catalog.json` — a captured Store API response shape (`/store/regions` and
+`/store/products` with the fields `lib/store.js` requests) holding sample values — through the
+same reader the live store uses, so the pages work without the backend. When the store
+variables are set, the pages read the live catalog.
+
+```bash
+npm test   # catalog reader against the fixture, and the store cache under a backend outage
+```
 
 ## Environment variables
 
@@ -35,7 +41,7 @@ Names and dummy values live in `.env.example`; never commit a real value.
 | `NEXT_PUBLIC_SITE_URL` | Absolute site URL for canonical links, sitemap, robots |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | WhatsApp Business number (digits only); unset hides every WhatsApp affordance |
 | `NEXT_PUBLIC_META_PIXEL_ID` | Meta Pixel id; unset loads no pixel, and the pixel only starts after marketing consent |
-| `NEXT_PUBLIC_MEDIA_BASE_URL` | Base for media paths / the allowed `next/image` host |
+| `NEXT_PUBLIC_MEDIA_BASE_URL` | Public base of the R2 media bucket; the only remote host `next/image` may fetch |
 | `MEDUSA_BACKEND_URL` | Store API base URL |
 | `MEDUSA_PUBLISHABLE_KEY` | Store publishable key (server-side only — no `NEXT_PUBLIC_` prefix) |
 
@@ -66,9 +72,20 @@ lib/
   return them and no admin call is ever made.
 - Prices are PKR only, resolved through the Pakistan region.
 - A product whose variants allow backorder with an empty inventory pool renders as
-  **made to order**; a product at zero stock without backorder renders as **sold out**, with
-  no add-to-cart affordance.
+  **made to order**; a product at zero stock without backorder renders as **sold out**. Both
+  states show on the product card and the product page.
+- No buy affordance is rendered: Add to Cart, Buy Now and the quantity stepper belong to the
+  cart phase.
 - Read-only: the storefront makes no cart, checkout, order or write request.
+- If the store stops answering after a catalog has loaded, the last good catalog keeps being
+  served while it is refreshed in the background.
+
+## Phase 2 gate
+
+The collection and product pages read the live store only after the backend parity report
+was green. The evidence lives in the backend repository, `fasih-r3500/sufiyana-threads-backend`:
+PR 3 and PR 4 carry the parity runs (35/35, then 36/36) and an independent oracle that shares
+no code with the importer and found 0 disagreements across 116 products and 236 variants.
 
 ## Port notes
 

@@ -120,16 +120,6 @@
 
 .sizeActive{background-color:#09090b;color:#fff;border-color:#09090b}
 
-.quantity{display:flex;align-items:center;gap:0;border:1px solid var(--sufiyana-ink);border-radius:var(--sufiyana-radius-control);width:fit-content}
-
-.qtyBtn{width:44px;height:44px;background:none;border:none;font-size:1.1rem;cursor:pointer;color:#09090b;transition:background .2s ease}
-
-.qtyBtn:hover{background-color:#f4f4f5}
-
-.qtyValue{width:48px;text-align:center;font-size:.95rem;font-weight:500;color:#09090b;border-left:1px solid var(--sufiyana-ink);border-right:1px solid var(--sufiyana-ink);height:44px;display:flex;align-items:center;justify-content:center}
-
-.buttons{display:flex;gap:1rem;margin-top:.5rem}
-
 .trustStrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #e4e4e7;border-bottom:1px solid #e4e4e7;margin-top:.35rem;padding:1rem 0}
 
 .trustFeature{display:flex;min-width:0;align-items:center;flex-direction:column;gap:.45rem;padding:0 .65rem;text-align:center}
@@ -139,14 +129,6 @@
 .trustIcon{flex-shrink:0;color:#997c3c}
 
 .trustLabel{display:block;max-width:15rem;color:#3f3f46;font-size:.66rem;font-weight:500;letter-spacing:.035em;line-height:1.45;text-wrap:balance}
-
-.btnPrimary{flex:1;min-height:3rem;padding:.85rem 1.5rem;font-size:.9rem;font-weight:500;font-family:var(--font-poppins),sans-serif;background-color:var(--sufiyana-ink);color:var(--sufiyana-gold-soft);border:1px solid var(--sufiyana-ink);border-radius:var(--sufiyana-radius-control);cursor:pointer;letter-spacing:.04em;transition:background .2s ease,color .2s ease}
-
-.btnPrimary:hover{background-color:#997c3c;color:#09090b;border-color:#997c3c}
-
-.btnSecondary{flex:1;min-height:3rem;padding:.85rem 1.5rem;font-size:.9rem;font-weight:500;font-family:var(--font-poppins),sans-serif;background-color:transparent;color:#09090b;border:1px solid var(--sufiyana-gold);border-radius:var(--sufiyana-radius-control);cursor:pointer;letter-spacing:.04em;transition:background .2s ease,color .2s ease}
-
-.btnSecondary:hover{background-color:#997c3c;color:#fff}
 
 .descGroup{display:flex;flex-direction:column;gap:.6rem}
 
@@ -237,8 +219,6 @@
 .thumb{flex-shrink:0}
 
 .mainImage{aspect-ratio:4 / 5}
-
-.buttons{flex-direction:column}
 
 .loadingButtons{grid-template-columns:1fr}
 

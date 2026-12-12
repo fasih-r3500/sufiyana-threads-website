@@ -1,0 +1,112 @@
+import { after, before, describe, mock, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { setImmediate as tick } from 'node:timers/promises';
+
+const fixture = JSON.parse(
+  await readFile(new URL('../data/fixtures/catalog.json', import.meta.url), 'utf8'),
+);
+
+process.env.MEDUSA_BACKEND_URL = 'https://store.test';
+process.env.MEDUSA_PUBLISHABLE_KEY = 'pk_test_dummy';
+
+const bySku = (catalog, sku) => catalog.products.find((product) => product.sku === sku);
+
+describe('catalog reader on the captured Store API fixture', async () => {
+  const { catalogFromStore } = await import('../lib/store.js');
+  const catalog = catalogFromStore(fixture);
+
+  test('every collection gets a page with its products', () => {
+    const collections = Object.fromEntries(
+      catalog.categories.map((category) => [category.id, category]),
+    );
+    assert.deepEqual(Object.keys(collections).sort(), ['AC26', 'AT', 'MD', 'NB', 'SC26']);
+    assert.equal(collections.SC26.href, '/SC26');
+    assert.equal(collections.SC26.name, 'Season End Sale');
+    assert.equal(collections.SC26.productCount, 3);
+    assert.equal(collections.SC26.onSale, true);
+    assert.equal(collections.MD.productCount, 3);
+    assert.equal(collections.MD.onSale, false);
+  });
+
+  test('a backorderable product with an empty pool is made to order, not sold out', () => {
+    const product = bySku(catalog, 'ST-MD-017');
+    assert.equal(product.stock, 0);
+    assert.equal(product.madeToOrder, true);
+    assert.equal(product.soldOut, false);
+  });
+
+  test('a product with an empty pool and no backorder is sold out', () => {
+    const product = bySku(catalog, 'ST-SC26-044');
+    assert.equal(product.stock, 0);
+    assert.equal(product.madeToOrder, false);
+    assert.equal(product.soldOut, true);
+  });
+
+  test('prices are the PKR region amounts, with the sale price list applied', () => {
+    const product = bySku(catalog, 'ST-SC26-051');
+    assert.equal(product.price, 13500);
+    assert.equal(product.salePrice, 6500);
+    assert.equal(product.discount, 51);
+    assert.equal(product.collectionId, 'SC26');
+    assert.deepEqual(product.sizes, ['S', 'M', 'L']);
+    assert.equal(product.category, '2-PIECE-SUIT');
+    assert.deepEqual(product.images, ['/sample/sc26-051-1.jpg', '/sample/sc26-051-2.jpg']);
+  });
+});
+
+describe('store cache when the backend stops answering', () => {
+  let backendUp = true;
+  let calls = 0;
+
+  before(() => {
+    mock.timers.enable({ apis: ['Date'], now: 0 });
+    mock.method(globalThis, 'fetch', async (url) => {
+      calls += 1;
+      if (!backendUp) throw new Error('backend suspended');
+      const { pathname } = new URL(url);
+      const body =
+        pathname === '/store/regions'
+          ? { regions: fixture.regions }
+          : { products: fixture.products, count: fixture.products.length };
+      return { ok: true, status: 200, json: async () => body };
+    });
+  });
+
+  after(() => {
+    mock.timers.reset();
+    mock.restoreAll();
+  });
+
+  test('an expired catalog keeps being served when the refresh fails', async () => {
+    const { readStoreCatalog } = await import('../lib/store.js?warm');
+
+    const first = await readStoreCatalog();
+    assert.equal(first.status, 'ready');
+    assert.equal(first.products.length, fixture.products.length);
+
+    backendUp = false;
+    mock.timers.tick(6 * 60 * 1000);
+    const callsBefore = calls;
+
+    const stale = await readStoreCatalog();
+    assert.equal(stale.status, 'ready');
+    assert.equal(stale.products.length, fixture.products.length);
+
+    await tick();
+    await tick();
+    assert.ok(calls > callsBefore, 'a refresh was attempted');
+
+    const afterFailure = await readStoreCatalog();
+    assert.equal(afterFailure.status, 'ready');
+    assert.equal(afterFailure.products.length, fixture.products.length);
+  });
+
+  test('a cold start with the backend down reports unavailable', async () => {
+    backendUp = false;
+    const { readStoreCatalog } = await import('../lib/store.js?cold');
+    const result = await readStoreCatalog();
+    assert.equal(result.status, 'unavailable');
+    assert.deepEqual(result.products, []);
+  });
+});

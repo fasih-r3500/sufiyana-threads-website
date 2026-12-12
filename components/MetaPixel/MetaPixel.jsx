@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 
 /**
@@ -21,6 +21,7 @@ function pageview() {
 
 export default function MetaPixel() {
   const pathname = usePathname();
+  const trackedPath = useRef(null);
 
   useEffect(() => {
     if (!PIXEL_ID) return undefined;
@@ -41,20 +42,18 @@ export default function MetaPixel() {
       script.src = 'https://connect.facebook.net/en_US/fbevents.js';
       document.head.appendChild(script);
     } else if (!window.fbq.loaded) {
-      // The snippet existed already; make sure queued calls flush.
-      pageview();
       return undefined;
     }
 
     window.fbq('init', PIXEL_ID);
-    pageview();
 
     return undefined;
   }, []);
 
-  // Client-side route changes are page views too.
+  // One page view per path: the first render and every client-side route change.
   useEffect(() => {
-    if (!PIXEL_ID || !window.fbq || !window.fbq.loaded) return;
+    if (!PIXEL_ID || !window.fbq || trackedPath.current === pathname) return;
+    trackedPath.current = pathname;
     pageview();
   }, [pathname]);
 

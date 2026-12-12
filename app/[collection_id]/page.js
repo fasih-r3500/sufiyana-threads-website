@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation';
 import StoreUnavailable from '@/components/StoreState/StoreUnavailable';
 import { getCatalog, getCollection } from '@/lib/catalog';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
@@ -46,7 +47,7 @@ export default async function CollectionPage({ params }) {
         </div>
       );
     }
-    return <div className={styles.page}>Collection not found</div>;
+    notFound();
   }
 
   const jsonLd = {
