@@ -97,26 +97,36 @@ To measure: `npm run build` (into `.next`), restart the preview process (`npm st
 serves the new build, then run Lighthouse against it, e.g.
 `lighthouse http://localhost:3000/ --form-factor=mobile --throttling-method=simulate`.
 
-The "video bytes → 0" cells below were measured before the films were started explicitly
-after hydration (a `preload="none"` video was never loaded once `autoPlay` flipped on). The
-films now play on normal connections, so those cells and the byte totals need re-measuring.
+Pages measured: `/`, `/SC26` and `/SC26/ST-SC26-051`, against a production build reading the
+live store. Each "after" cell is the median of three runs, with the LCP range in brackets.
 
-| page | profile | LCP before → after | bytes before → after | video bytes |
-| --- | --- | --- | --- | --- |
-| home | Slow 4G | 3.67 s → 3.72 s (median of 3) | 5.58 MB → 1.47 MB | 3.92 MB → 0 |
-| home | 3G | 18.78 s → 15.02 s (range 14.29–17.29) | 4.56 MB → 1.47 MB | 2.91 MB → 0 |
-| collection | Slow 4G | 2.93 s → 3.36 s (median of 3) | 0.60 MB → 0.64 MB | — |
-| collection | 3G | 11.93 s → 12.69 s (range 12.69–14.02) | 0.60 MB → 0.64 MB | — |
-| product | Slow 4G | 3.48 s → 2.77 s (median of 3) | 4.27 MB → 0.53 MB | 3.56 MB → 0 |
-| product | 3G | 12.94 s → 10.74 s (range 10.58–10.84) | 3.69 MB → 0.53 MB | 2.98 MB → 0 |
+| page | profile | LCP before → after | bytes before → after | image bytes | video bytes before → after | requests |
+| --- | --- | --- | --- | --- | --- | --- |
+| home | Slow 4G | 3.67 s → 4.44 s (3.91–4.45) | 5.58 MB → 2.02 MB | 1.09 MB | 3.92 MB → 0.48 MB | 90 |
+| home | 3G | 18.78 s → 21.77 s (16.70–21.77) | 4.56 MB → 2.01 MB | 1.08 MB | 2.91 MB → 0.48 MB | 89 |
+| collection | Slow 4G | 2.93 s → 3.35 s (3.34–3.37) | 0.60 MB → 0.66 MB | 0.30 MB | — | 65 |
+| collection | 3G | 11.93 s → 14.01 s (13.99–14.01) | 0.60 MB → 0.66 MB | 0.30 MB | — | 65 |
+| product | Slow 4G | 3.48 s → 2.76 s (2.70–3.10) | 4.27 MB → 0.63 MB | 0.11 MB | 3.56 MB → 0.08 MB | 62 |
+| product | 3G | 12.94 s → 11.75 s (11.73–11.90) | 3.69 MB → 0.63 MB | 0.11 MB | 2.98 MB → 0.08 MB | 62 |
 
-Baseline figures are the audit's originals (one run per cell, same method). The "after"
-figures are medians of three fresh runs except where a range is given. The collection page is
-the one cell where the simulated LCP does not improve: its *observed* timings do — TTFB
-496 ms → 50 ms and the LCP image's load delay 1,507 ms → 13 ms — but Lighthouse's simulated
-LCP is dominated by its estimated element-render delay (~600 ms on both sides, i.e. main-thread
-work), and that model varies by up to 2.5 s between identical 3G runs. Reducing the collection
-page's client JS is the next lever there.
+Baseline figures are the audit's originals (one run per cell, same method); the audit did not
+record image bytes or request counts, so those columns have no "before". Non-zero video bytes
+are the evidence the films play: Lighthouse's headless Chrome reports neither data-saver nor a
+2g connection, so the hero film (`hero-720w.webm`, 0.48 MB) and the craft clip (0.08 MB) load.
+
+Cells worse than the baseline, and why:
+
+- **Home LCP (both profiles).** Lighthouse reports the hero `<video>` as the LCP element. Now
+  that the film plays, its first frame is a later paint than the preloaded poster, and on the
+  simulated links that frame waits on 0.48 MB of video. The poster is still the first paint
+  (requested at high priority within the first ~0.4 s); the page weighs 2 MB instead of
+  4.6–5.6 MB.
+- **Collection LCP and bytes.** Its *observed* timings improve — TTFB 496 ms → 50 ms and the
+  LCP image's load delay 1,507 ms → 13 ms — but Lighthouse's simulated LCP is dominated by its
+  estimated element-render delay (main-thread work), which varies by seconds between
+  identical 3G runs. The audit kept no per-type breakdown, so the extra 0.06 MB cannot be attributed exactly; the
+  page now carries 90 KB of self-hosted fonts that used to come from `fonts.gstatic.com`. Reducing the collection
+  page's client JS is the next lever there.
 
 What changed, and why:
 

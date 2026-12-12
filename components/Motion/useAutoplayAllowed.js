@@ -46,14 +46,19 @@ export default function useAutoplayAllowed() {
  * Starts a `preload="none"` video once the connection allows it. The element is
  * rendered without `autoPlay`: a `preload="none"` load the browser has already
  * skipped is not restarted by adding the attribute later, so playback is started
- * explicitly here. When autoplay is not allowed the poster stays as a still.
+ * explicitly here. When autoplay is not allowed — including when it stops being allowed
+ * mid-visit — the video is paused and left as a still.
  */
 export function useAutoplayVideo(ref, active = true) {
   const allowed = useAutoplayAllowed();
 
   useEffect(() => {
     const node = ref.current;
-    if (!node || !active || !allowed) return;
+    if (!node || !active) return;
+    if (!allowed) {
+      node.pause();
+      return;
+    }
     if (node.networkState === node.NETWORK_EMPTY) node.load();
     node.play()?.catch(() => {});
   }, [ref, active, allowed]);
