@@ -160,6 +160,13 @@ What changed, and why:
 - **Catalog pages are ISR** (`revalidate = 60`) and known collections/products are
   prerendered, so HTML can be cached for a minute; `/videos` and `/fonts` are served with a
   one-day `max-age` and `must-revalidate` (not `immutable` — the names are not hashed).
+- **Collections are real Medusa collections.** A collection page reads
+  `GET /store/collections` for the collection (and its handle) and
+  `GET /store/products?collection_id=<id>` for its grid; the home and shop grids use the
+  collection each product belongs to. Product categories are left untouched, and a store
+  without collections (or one missing a handle) falls back to grouping products by the
+  category metadata they carry, so nothing breaks. URL segments are unchanged: `/SC26` is
+  the collection whose `metadata.collection_id` is `SC26`, whatever its handle.
 - **Media comes from `https://media.sufiyanathreads.com`** (Cloudflare in front of the R2
   bucket). The store still stores `*.r2.dev` URLs; `lib/media.js` rewrites the host on the way
   out, so the CDN is used without touching store data. Set `NEXT_PUBLIC_MEDIA_BASE_URL` to

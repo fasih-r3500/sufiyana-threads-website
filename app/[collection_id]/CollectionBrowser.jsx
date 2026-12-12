@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import ProductCard from '@/components/ProductCard/ProductCard';
 import { SALE_BANNER_TEXT } from '@/lib/collections';
 import styles from './CollectionDetail.module.css';
@@ -88,11 +89,31 @@ export default function CollectionBrowser({ collection }) {
         </div>
       </div>
 
-      <div className={styles.grid}>
-        {visibleProducts.map((product, index) => (
-          <ProductCard key={product.sku} product={product} priority={index === 0} eager={index < 2} />
-        ))}
-      </div>
+      {visibleProducts.length === 0 ? (
+        <div className={styles.emptyCollection}>
+          <div className={styles.emptyContent}>
+            <p className={styles.emptyEyebrow}>Coming soon</p>
+            <h3 className={styles.emptyHeading}>Pieces for this collection are on their way.</h3>
+            <p className={styles.emptyDescription}>
+              The collection is live in the shop; its first pieces are still being photographed.
+            </p>
+            <Link href="/shop" className={styles.emptyLink}>
+              Browse all pieces
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <div className={styles.grid}>
+          {visibleProducts.map((product, index) => (
+            <ProductCard
+              key={product.sku}
+              product={product}
+              priority={index === 0}
+              eager={index < 2}
+            />
+          ))}
+        </div>
+      )}
 
       {hasMore ? (
         <div className={styles.loadMoreWrap}>
