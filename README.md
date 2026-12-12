@@ -169,9 +169,11 @@ What changed, and why:
   the store's `external_id`, then the handle for an admin-created collection). Handles route
   URLs, they never decide membership. The collection card's count, the collection page's
   grid, the sitemap and `/‹collection›/‹sku›` all derive from that one rule, so they cannot
-  disagree; a test asserts each product sits in exactly one collection and that card, page and
-  sitemap counts match. A collection with no pieces yet renders its own page with an empty
-  grid. URL segments are unchanged (`/SC26`).
+  disagree; tests assert each collection's hand-counted membership and that a product resolves
+  only on its own collection page. A collection with no pieces yet renders its own page with
+  an empty grid. URL segments are unchanged (`/SC26`). A product with no Medusa collection stays
+  in the catalog and is linked as `/shop/‹sku›` (every link goes through `productPath` in
+  `lib/display.js`), where it resolves by SKU alone.
 - **Media comes from `https://media.sufiyanathreads.com`** (Cloudflare in front of the R2
   bucket). The store still stores `*.r2.dev` URLs; `lib/media.js` rewrites the host on the way
   out, so the CDN is used without touching store data. Set `NEXT_PUBLIC_MEDIA_BASE_URL` to
