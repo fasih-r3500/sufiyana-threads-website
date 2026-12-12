@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import Markdown from 'react-markdown';
-import { formatPkr } from '@/lib/catalog';
+import { formatPkr } from '@/lib/money';
 import { SITE_URL } from '@/lib/site';
 import { whatsappEnabled, whatsappUrl } from '@/lib/whatsapp';
 import styles from './ProductDetail.module.css';

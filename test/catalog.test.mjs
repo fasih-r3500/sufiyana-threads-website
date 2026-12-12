@@ -55,6 +55,31 @@ describe('catalog reader on the captured Store API fixture', async () => {
   });
 });
 
+describe('featured sale list (home Featured carousel and hero Season End slide)', async () => {
+  const { catalogFromStore, featuredSaleProducts } = await import('../lib/store.js');
+  const soldOutSku = 'ST-SC26-051';
+  const payload = structuredClone(fixture);
+  for (const product of payload.products) {
+    if (product.metadata.source_sku !== soldOutSku) continue;
+    for (const variant of product.variants) variant.inventory_quantity = 0;
+  }
+  const catalog = catalogFromStore(payload);
+
+  test('a sold-out sale piece never reaches the featured list', () => {
+    const soldOut = bySku(catalog, soldOutSku);
+    assert.equal(soldOut.onSale, true);
+    assert.equal(soldOut.soldOut, true);
+
+    const featured = featuredSaleProducts(catalog.products, 8).map((product) => product.sku);
+    assert.deepEqual(featured, ['ST-SC26-048']);
+  });
+
+  test('when every sale piece is sold out the featured list is empty', () => {
+    const products = catalog.products.filter((product) => product.sku !== 'ST-SC26-048');
+    assert.deepEqual(featuredSaleProducts(products, 8), []);
+  });
+});
+
 describe('store cache when the backend stops answering', () => {
   let backendUp = true;
   let calls = 0;

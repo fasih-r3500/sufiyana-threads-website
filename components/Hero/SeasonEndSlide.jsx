@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { formatRs } from '@/lib/catalog';
+import { formatRs } from '@/lib/money';
 import styles from './SeasonEndSlide.module.css';
 
 /**
@@ -42,17 +42,7 @@ export default function SeasonEndSlide({ pieces = [] }) {
         </div>
       </div>
 
-      {shown.length === 0 ? (
-        <div className={`${styles.gallery} ${countClass ?? ''}`}>
-          <div className={styles.empty}>
-            <span className={styles.emptyScript}>Pieces are being photographed</span>
-            <p>The sale pieces appear here as soon as they are listed.</p>
-            <Link href="/shop" className={styles.emptyLink}>
-              Browse all styles
-            </Link>
-          </div>
-        </div>
-      ) : (
+      {shown.length === 0 ? null : (
         <div className={`${styles.gallery} ${countClass ?? ''}`}>
           {shown.map((piece, index) => (
             <Link

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { formatPkr } from '@/lib/catalog';
+import { formatPkr } from '@/lib/money';
 import styles from './ProductCard.module.css';
 
 /**

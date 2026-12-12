@@ -62,6 +62,7 @@ data/fixtures/              offline sample catalog + sample reviews
 lib/
   store.js                  read-only store API client (PKR region, retries, graceful failure)
   catalog.js                view models for the pages, store or fixture
+  money.js                  PKR price formatters (client-safe)
   collections.js            collection artwork, order and sale banner
   site.js, whatsapp.js      site constants, WhatsApp deep links
 ```
