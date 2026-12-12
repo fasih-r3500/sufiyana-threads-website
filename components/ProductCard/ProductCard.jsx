@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { formatPkr } from '@/lib/money';
+import { NEUTRAL_BLUR } from '@/lib/blur';
 import styles from './ProductCard.module.css';
 
 /**
  * Storefront product card: sale badge, sold-out / made-to-order state, hover
  * switch to the second image where the payload carries one.
  */
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, priority = false, eager = false }) {
   const [primaryLoaded, setPrimaryLoaded] = useState(false);
   const [secondaryLoaded, setSecondaryLoaded] = useState(false);
   const primaryRef = useRef(null);
@@ -36,7 +37,7 @@ export default function ProductCard({ product }) {
       className={`${styles.card} ${secondaryImage && secondaryLoaded ? styles.secondaryReady : ''}`}
     >
       <div className={styles.imageWrap}>
-        <Link href={href} className={styles.mediaLink} aria-label={product.title}>
+        <Link href={href} className={styles.mediaLink} aria-label={product.title} prefetch={false}>
           {product.thumbnail ? (
             <Image
               ref={primaryRef}
@@ -46,6 +47,15 @@ export default function ProductCard({ product }) {
               sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw"
               className={`${styles.image} ${styles.imagePrimary} ${primaryLoaded ? styles.imageLoaded : ''}`}
               onLoad={() => setPrimaryLoaded(true)}
+              placeholder="blur"
+              blurDataURL={NEUTRAL_BLUR}
+              // Only the first row of a collection is prioritised; everything
+              // below the fold stays lazy.
+              // One preloaded image per page (the first card); the rest of the
+              // first row is eager without competing for the connect.
+              preload={priority}
+              loading={priority || eager ? 'eager' : 'lazy'}
+              fetchPriority={priority || eager ? 'high' : 'auto'}
             />
           ) : null}
           {secondaryImage ? (
@@ -67,7 +77,7 @@ export default function ProductCard({ product }) {
         {/* Add-to-cart button: owned by the cart phase, which ships it with a working cart. */}
       </div>
 
-      <Link href={href} className={styles.cardLink}>
+      <Link href={href} className={styles.cardLink} prefetch={false}>
         <div className={styles.info}>
           <span className={styles.category}>{product.category}</span>
           <h3 className={styles.name}>{product.title}</h3>

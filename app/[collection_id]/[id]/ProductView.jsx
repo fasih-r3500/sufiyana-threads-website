@@ -7,6 +7,7 @@ import Markdown from 'react-markdown';
 import { formatPkr } from '@/lib/money';
 import { SITE_URL } from '@/lib/site';
 import { whatsappEnabled, whatsappUrl } from '@/lib/whatsapp';
+import useAutoplayAllowed from '@/components/Motion/useAutoplayAllowed';
 import styles from './ProductDetail.module.css';
 import reviewStyles from '@/components/LatestReviews/ReviewCards.module.css';
 
@@ -93,6 +94,7 @@ export default function ProductView({ product, reviews = [] }) {
   const [selectedSize, setSelectedSize] = useState(null);
   const [reviewsOpen, setReviewsOpen] = useState(false);
   const [craftPlaying, setCraftPlaying] = useState(true);
+  const autoplayAllowed = useAutoplayAllowed();
   const [mainLoaded, setMainLoaded] = useState(false);
   const [mainRatio, setMainRatio] = useState(null);
   const craftVideo = useRef(null);
@@ -134,7 +136,7 @@ export default function ProductView({ product, reviews = [] }) {
   return (
     <div className={styles.page}>
       <Link href={`/${product.collectionId}`} className={styles.collection}>
-        ← To {product.collectionName}
+        ← To {product.collectionDisplayName || product.collectionName}
       </Link>
 
       <div className={styles.container}>
@@ -187,30 +189,26 @@ export default function ProductView({ product, reviews = [] }) {
         </div>
 
         <div className={styles.info}>
-          <span className={styles.newBadge}>New Arrival</span>
+          {product.isNewArrival ? <span className={styles.newBadge}>New Arrival</span> : null}
           <span className={styles.category}>{product.category}</span>
           <h1 className={styles.name}>{product.title}</h1>
 
           <div className={styles.banner} data-testid="banner-product-craft">
             <div className={styles.media} aria-hidden="true">
-              <Image
-                src="/videos/main-brand-hero-poster.jpg"
-                alt=""
-                fill
-                sizes="120px"
-                className={styles.poster}
-              />
+              {/* A 3-second, 240 px close-up cut for this banner: the 12 s hero
+                  film was 83-85% of this page's bytes. */}
               <video
                 ref={craftVideo}
                 className={styles.video}
-                autoPlay
+                autoPlay={autoplayAllowed}
                 loop
                 muted
                 playsInline
-                preload="metadata"
-                poster="/videos/main-brand-hero-poster.jpg"
+                preload="none"
+                poster="/videos/craft-handwork-poster.jpg"
               >
-                <source src="/videos/main-brand-hero.mp4" type="video/mp4" />
+                <source src="/videos/craft-handwork.webm" type="video/webm" />
+                <source src="/videos/craft-handwork.mp4" type="video/mp4" />
               </video>
             </div>
             <div className={styles.copy}>

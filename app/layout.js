@@ -5,6 +5,7 @@ import MarketingConsent from '@/components/MarketingConsent/MarketingConsent';
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL, SOCIAL_HANDLE } from '@/lib/site';
 import floating from '@/components/FloatingUI/FloatingUI.module.css';
 import './globals.css';
+import './fonts.css';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -49,19 +50,6 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <head>
-        {/* Same families and weights the live storefront loads. Kept as a stylesheet
-            link (not next/font) so the rendered typography matches the live site
-            exactly and the build needs no font download step. */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* The root layout wraps every route, so the Pages Router rule does not apply. */}
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&family=Parisienne&display=swap"
-          rel="stylesheet"
-        />
-      </head>
       <body>
         <Header />
         {children}

@@ -1,11 +1,18 @@
 import { notFound } from 'next/navigation';
 import StoreUnavailable from '@/components/StoreState/StoreUnavailable';
-import { getCatalog, getProduct, getReviewsForSku } from '@/lib/catalog';
+import { getAllProducts, getCatalog, getProduct, getReviewsForSku } from '@/lib/catalog';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import ProductView from './ProductView';
 import styles from './ProductDetail.module.css';
 
-export const dynamic = 'force-dynamic';
+// Cached for a minute: HTML can sit at a CDN without showing stale stock for long.
+export const revalidate = 60;
+
+/** Every published product is prerendered; anything else renders on demand and 404s. */
+export async function generateStaticParams() {
+  const products = await getAllProducts();
+  return products.map((product) => ({ collection_id: product.collectionId, id: product.sku }));
+}
 
 export async function generateMetadata({ params }) {
   const { collection_id: collectionId, id } = await params;

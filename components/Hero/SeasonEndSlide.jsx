@@ -49,6 +49,7 @@ export default function SeasonEndSlide({ pieces = [] }) {
               key={piece.sku}
               href={`/${piece.collectionId}/${piece.sku}`}
               className={styles.piece}
+              prefetch={false}
               data-testid={`card-summer-piece-${piece.sku}`}
               style={{ animationDelay: `${120 + index * 110}ms` }}
             >

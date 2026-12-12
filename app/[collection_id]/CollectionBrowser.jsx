@@ -89,8 +89,8 @@ export default function CollectionBrowser({ collection }) {
       </div>
 
       <div className={styles.grid}>
-        {visibleProducts.map((product) => (
-          <ProductCard key={product.sku} product={product} />
+        {visibleProducts.map((product, index) => (
+          <ProductCard key={product.sku} product={product} priority={index === 0} eager={index < 4} />
         ))}
       </div>
 

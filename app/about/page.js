@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import Reveal from '@/components/Reveal/Reveal';
+import AboutAmbience from './AboutAmbience';
 import styles from './About.module.css';
 
 export const metadata = {
@@ -102,21 +103,12 @@ const CRAFT_PROMISES = [
 export default function AboutPage() {
   return (
     <main className={styles.page}>
-      <div className={styles.visual} aria-hidden="true">
-        <video
-          className={styles.video}
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          poster="/videos/sufiyana-origins-poster.jpg"
-        >
-          <source src="/videos/sufiyana-origins.mp4" type="video/mp4" />
-        </video>
-        <div className={styles.videoVeil} />
-        <div className={styles.grain} />
-      </div>
+      <AboutAmbience
+        className={styles.visual}
+        videoClassName={styles.video}
+        veilClassName={styles.videoVeil}
+        grainClassName={styles.grain}
+      />
 
       <article className={styles.story}>
         <section className={styles.hero} aria-labelledby="about-title">

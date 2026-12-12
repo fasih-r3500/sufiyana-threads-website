@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
+import useAutoplayAllowed from '@/components/Motion/useAutoplayAllowed';
 import SeasonEndSlide from './SeasonEndSlide';
 import styles from './HeroCarousel.module.css';
 
@@ -48,9 +48,14 @@ const PlayIcon = () => (
  * Collection), autoplaying with dot / arrow / pause controls, matching the live
  * storefront.
  */
+const HERO_POSTER = '/videos/main-brand-hero-poster.jpg';
+
 export default function HeroCarousel({ salePieces = [] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  // Autoplay only when the connection can afford it; the poster is the first
+  // paint either way.
+  const autoplayAllowed = useAutoplayAllowed();
 
   const slideTitles = useMemo(
     () => ['Every Stitch Tells a Story', 'Up to 50% OFF', 'The Modest Collection'],
@@ -80,6 +85,10 @@ export default function HeroCarousel({ salePieces = [] }) {
       aria-label="Featured collections"
       aria-roledescription="carousel"
     >
+      {/* The poster is the LCP candidate on this page: preload it, high priority,
+          and let the video paint over it instead of loading a second copy. */}
+      <link rel="preload" as="image" href={HERO_POSTER} fetchPriority="high" />
+
       {index === 0 ? (
         <div
           className={`${styles.slide} ${styles.video}`}
@@ -87,16 +96,20 @@ export default function HeroCarousel({ salePieces = [] }) {
           aria-label={`1 of ${total}: ${slideTitles[0]}`}
         >
           <div className={styles.background} aria-hidden="true">
-            <Image
-              src="/videos/main-brand-hero-poster.jpg"
-              alt=""
-              fill
-              sizes="100vw"
+            <video
               className={styles.backgroundImage}
-              preload
-            />
-            <video autoPlay loop muted playsInline preload="metadata" poster="/videos/main-brand-hero-poster.jpg">
-              <source src="/videos/main-brand-hero.mp4" type="video/mp4" />
+              autoPlay={autoplayAllowed}
+              loop
+              muted
+              playsInline
+              preload="none"
+              poster={HERO_POSTER}
+            >
+              {/* Mobile gets the 720-wide encode; browsers pick one source each. */}
+              <source src="/videos/hero-720w.webm" type="video/webm" media="(max-width: 768px)" />
+              <source src="/videos/hero-720w.mp4" type="video/mp4" media="(max-width: 768px)" />
+              <source src="/videos/hero-720.webm" type="video/webm" />
+              <source src="/videos/hero-720.mp4" type="video/mp4" />
             </video>
           </div>
           <div className={styles.shade} aria-hidden="true" />
@@ -137,14 +150,14 @@ export default function HeroCarousel({ salePieces = [] }) {
           <div className={styles.background} aria-hidden="true">
             <div className={styles.panels}>
               <div className={styles.frame}>
-                <Image
-                  src="/videos/modest-hero-montage-poster.jpg"
-                  alt=""
-                  fill
-                  sizes="(max-width: 640px) 30vw, 25vw"
-                  className={styles.poster}
-                />
-                <video autoPlay loop muted playsInline preload="metadata" poster="/videos/modest-hero-montage-poster.jpg">
+                <video
+                  autoPlay={autoplayAllowed}
+                  loop
+                  muted
+                  playsInline
+                  preload="none"
+                  poster="/videos/modest-hero-montage-poster.jpg"
+                >
                   <source src="/videos/modest-hero-montage.mp4" type="video/mp4" />
                 </video>
               </div>

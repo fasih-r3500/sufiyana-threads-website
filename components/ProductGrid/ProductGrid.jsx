@@ -58,7 +58,7 @@ export default function ProductGrid({
         <div className={styles.grid}>
           {visibleProducts.map((product, index) => (
             <Reveal key={product.sku} delay={(index % ITEMS_PER_PAGE) * 60}>
-              <ProductCard product={product} />
+              <ProductCard product={product} priority={index === 0} eager={index < 4} />
             </Reveal>
           ))}
         </div>

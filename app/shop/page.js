@@ -5,7 +5,8 @@ import { getCatalog } from '@/lib/catalog';
 import { SITE_NAME } from '@/lib/site';
 import styles from './Shop.module.css';
 
-export const dynamic = 'force-dynamic';
+// Cached for a minute: HTML can sit at a CDN without showing stale stock for long.
+export const revalidate = 60;
 
 export const metadata = {
   title: 'Shop',

@@ -14,7 +14,8 @@ import {
 import { SITE_NAME, SOCIAL_LINKS, SITE_URL } from '@/lib/site';
 import styles from './home.module.css';
 
-export const dynamic = 'force-dynamic';
+// Cached for a minute: HTML can sit at a CDN without showing stale stock for long.
+export const revalidate = 60;
 
 export const metadata = {
   title: `${SITE_NAME} | Pakistani Clothing & Suits`,

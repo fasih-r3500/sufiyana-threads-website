@@ -1,11 +1,18 @@
 import { notFound } from 'next/navigation';
 import StoreUnavailable from '@/components/StoreState/StoreUnavailable';
-import { getCatalog, getCollection } from '@/lib/catalog';
+import { getCatalog, getCollection, getCollections } from '@/lib/catalog';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import CollectionBrowser from './CollectionBrowser';
 import styles from './CollectionDetail.module.css';
 
-export const dynamic = 'force-dynamic';
+// Cached for a minute: HTML can sit at a CDN without showing stale stock for long.
+export const revalidate = 60;
+
+/** Known collections are prerendered and revalidated; unknown ones render on demand and 404. */
+export async function generateStaticParams() {
+  const collections = await getCollections();
+  return collections.map((collection) => ({ collection_id: collection.id }));
+}
 
 export async function generateMetadata({ params }) {
   const { collection_id: collectionId } = await params;
