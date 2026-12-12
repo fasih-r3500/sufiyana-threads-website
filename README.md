@@ -130,12 +130,12 @@ One cell came out worse in the perf round. What it was, with the numbers:
   9.06 s: the card image finishes long before that, the page's total transfer does not. Measured
   on one harness, the perf round took the collection page from 0.42 MB to 0.45 MB.
 - **The font bytes were one file fetched twice.** Manrope is a variable font, and all five
-  `manrope-*-normal-*.woff2` in `public/fonts` were byte-identical (`wght` 200–800) because Google
-  served the same file for every weight. Self-hosting declared one `@font-face` per weight, so a
-  collection page that renders the heading at 500 and the sale banner at 700 downloaded that 24 KB
-  file twice: 90 KB of fonts. Declaring each variable family once over its real axis (Manrope
-  200–800, Cormorant Garamond 300–700) and deleting the duplicates leaves 66 KB of fonts, 0.43 MB
-  of page and one request fewer.
+  `manrope-*-normal-*.woff2` in `public/fonts` were byte-identical because Google served the same
+  file for every weight. Self-hosting gave each weight's `@font-face` its own copy, so a collection
+  page that renders the heading at 500 and the sale banner at 700 downloaded that 24 KB file twice:
+  90 KB of fonts. Keeping the same weights the port declares (Manrope 400–800, Cormorant Garamond
+  400/600/700) but pointing every face of a family at one shared file, and deleting the duplicates,
+  lets the browser fetch it once: 66 KB of fonts, 0.43 MB of page and one request fewer.
 - **The result, plainly.** Collection: 2.41 → 2.35 s (Slow 4G), 9.06 → 8.94 s (3G). The weight
   regression is gone and the 3G LCP cell is not recovered: this harness reproduces the weight
   growth exactly and the 3G LCP spread not at all (see ¹), so the duplicate font bytes are a
@@ -182,8 +182,8 @@ What changed, and why:
 - **Posters are re-encoded** (272 KB → 168 KB) and the hero poster is preloaded with
   `fetchpriority="high"`.
 - **Fonts are self-hosted** as woff2 in `public/fonts`, so no request leaves the browser for
-  `fonts.gstatic.com`. A variable family is declared once over its weight axis (Manrope 200–800,
-  Cormorant Garamond 300–700) because the file was the same for every weight, so a page downloads
+  `fonts.gstatic.com`. Manrope (400–800) and Cormorant Garamond (400/600/700) keep one
+  `@font-face` per declared weight, all pointing at the same deduplicated file, so a page downloads
   it once instead of once per weight it renders.
 - **Card images** keep lazy loading, and only a page whose grid is the first content (a
   collection listing) preloads its first card, and the second card (the mobile first row) is
