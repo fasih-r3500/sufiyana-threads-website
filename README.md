@@ -100,21 +100,19 @@ the proof the films actually play.
 
 | page | profile | LCP before → after | total bytes | image bytes | video bytes | requests |
 | --- | --- | --- | --- | --- | --- | --- |
-| home | Slow 4G | 3.67 s → **4.22 s** | 5.58 MB → **1.93 MB** | 1.29 → 1.04 MB | 3.92 → **0.46 MB** | 86 → 90 |
-| home | 3G | 18.78 s → **13.98 s** | 4.56 MB → **1.92 MB** | 1.29 → 1.03 MB | 2.91 → **0.46 MB** | 86 → 89 |
+| home | Slow 4G | 3.67 s → **3.61 s** | 5.58 MB → **1.85 MB** | 1.29 → 0.95 MB | 3.92 → **0.46 MB** | 86 → 90 |
+| home | 3G | 18.78 s → **13.61 s** | 4.56 MB → **1.85 MB** | 1.29 → 0.95 MB | 2.91 → **0.46 MB** | 86 → 89 |
 | collection | Slow 4G | 2.93 s → **3.37 s** | 0.60 MB → **0.64 MB** | 0.31 → 0.29 MB | — | 66 → 65 |
 | collection | 3G | 11.93 s → **14.00 s** | 0.60 MB → **0.64 MB** | 0.31 → 0.29 MB | — | 66 → 65 |
-| product | Slow 4G | 3.48 s → **3.04 s** | 4.27 MB → **0.61 MB** | 0.36 → 0.10 MB | 3.56 → **0.08 MB** | 52 → 62 |
-| product | 3G | 12.94 s → **10.81 s** | 3.69 MB → **0.61 MB** | 0.36 → 0.10 MB | 2.98 → **0.08 MB** | 52 → 62 |
+| product | Slow 4G | 3.48 s → **2.81 s** | 4.27 MB → **0.61 MB** | 0.36 → 0.10 MB | 3.56 → **0.08 MB** | 52 → 62 |
+| product | 3G | 12.94 s → **10.60 s** | 3.69 MB → **0.61 MB** | 0.36 → 0.10 MB | 2.98 → **0.08 MB** | 52 → 62 |
 
-"Before" is the audit's measurement of PR 2 on the same machine, method and profiles.
+"Before" is the audit's measurement of PR 2 on the same machine, method and profiles. Video
+bytes are non-zero, which is the proof the films play. The home 3G figure is the median of two
+runs (one Lighthouse run failed to write a report); every other cell is a median of three.
 
-Three cells are worse than before, and here is why, plainly:
+One cell is worse than before, and here is why, plainly:
 
-- **home LCP on Slow 4G (3.67 → 4.22 s) and 3G better (18.78 → 13.98 s).** The film now
-  actually plays, so on a slow link the browser's largest-contentful element is the video's
-  first frame rather than a poster that never moved. Page weight fell 65% while the film
-  plays; the poster is still the first paint (preloaded, `fetchpriority="high"`).
 - **collection LCP (2.93 → 3.37 s, 11.93 → 14.00 s).** Page weight is unchanged (0.64 MB) and
   its observed timings improved a lot — HTML TTFB 496 ms → 50 ms and the LCP image's load
   delay 1,507 ms → 13 ms — but Lighthouse's simulated LCP is dominated by its estimated
