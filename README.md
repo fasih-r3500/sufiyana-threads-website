@@ -107,9 +107,9 @@ non-zero, which is the proof the films actually play.
 | product | Slow 4G | 3.48 s → **2.81 s** | 4.27 MB → **0.61 MB** | 0.36 → 0.10 MB | 3.56 → **0.08 MB** | 52 → 62 |
 | product | 3G | 12.94 s → **10.60 s** | 3.69 MB → **0.61 MB** | 0.36 → 0.10 MB | 2.98 → **0.08 MB** | 52 → 62 |
 
-"Before" is the audit's measurement of PR 2 on the same machine, method and profiles. Video
-bytes are non-zero, which is the proof the films play. The home 3G figure is the median of two
-runs (one Lighthouse run failed to write a report); every other cell is a median of three.
+Except for the collection rows (see ¹), "before" is the audit's measurement of PR 2 on the same
+machine, method and profiles. The home 3G figure is the median of two runs (one Lighthouse run
+failed to write a report); every other audit cell is a median of three.
 
 ¹ The collection rows are this correction's own measurement, not the audit's: "before" is
 merged main (`5e8c5b6`) and "after" is this branch, both built from the same tree and measured
