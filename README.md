@@ -62,6 +62,7 @@ data/fixtures/              offline sample catalog
 lib/
   store.js                  read-only store API client (PKR region, retries, graceful failure)
   catalog.js                view models for the pages, store or fixture
+  reviews.js                read-only client for the store's review route
   money.js                  PKR price formatters (client-safe)
   collections.js            collection artwork, order and sale banner
   display.js                storefront display rules (see below)
@@ -155,9 +156,9 @@ What changed, and why:
 - **Fonts are self-hosted** as woff2 in `public/fonts`, so no request leaves the browser for
   `fonts.gstatic.com`.
 - **Card images** keep lazy loading, and only a page whose grid is the first content (a
-  collection listing) preloads its first card; the rest of the first row is eager. Grid links
-  no longer prefetch RSC payloads for every card (that alone was 38 extra requests on a
-  collection page).
+  collection listing) preloads its first card, and the second card (the mobile first row) is
+  eager. Grid links no longer prefetch RSC payloads for every card (that alone was 38 extra
+  requests on a collection page).
 - **Catalog pages are ISR** (`revalidate = 60`) and known collections/products are
   prerendered, so HTML can be cached for a minute; `/videos` and `/fonts` are served with a
   one-day `max-age` and `must-revalidate` (not `immutable` — the names are not hashed).
