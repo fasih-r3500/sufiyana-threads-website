@@ -55,7 +55,7 @@ app/
   about/                    the brand story
   contact/                  contact details + message form
   [collection_id]/          collection listing (filter, sort, load more)
-  [collection_id]/[id]/     product detail (gallery, sizes, stock state, reviews)
+  [collection_id]/[id]/     product detail (gallery, sizes, size chart, stock state, reviews)
   robots.js, sitemap.js     SEO
 components/                 one folder per UI component, with its CSS Module
 data/fixtures/              offline sample catalog
@@ -65,6 +65,7 @@ lib/
   reviews.js                read-only client for the store's review route
   money.js                  PKR price formatters (client-safe)
   collections.js            collection artwork, order and sale banner
+  collection-extras.js      collection banner + size chart from store metadata (validated)
   display.js                storefront display rules (see below)
   media.js                  rewrites stored media URLs onto the media host
   site.js, whatsapp.js      site constants, WhatsApp deep links
