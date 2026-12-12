@@ -89,7 +89,7 @@ const TRUST = [
   },
 ];
 
-export default function ProductView({ product, reviews = [] }) {
+export default function ProductView({ product, reviews = [], rating = null }) {
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState(null);
   const [reviewsOpen, setReviewsOpen] = useState(false);
@@ -126,10 +126,9 @@ export default function ProductView({ product, reviews = [] }) {
     }
   };
 
-  const reviewCount = reviews.length || product.reviewCount;
-  const reviewScore = reviews.length
-    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
-    : product.rating;
+  // Only what the review route reports: no seeded or imported rating is shown.
+  const reviewCount = rating?.count ?? reviews.length;
+  const reviewScore = rating?.average ?? null;
 
   return (
     <div className={styles.page}>
@@ -406,24 +405,29 @@ export default function ProductView({ product, reviews = [] }) {
 
         {reviewsOpen ? (
           <div id="customer-reviews-content" className={styles.reviewContent}>
-            <div className={styles.reviewSummary}>
-              <div className={styles.reviewScore}>
-                <span className={styles.scoreBig}>{reviewScore.toFixed(1)}</span>
-                <div className={styles.stars} aria-label={`${reviewScore} out of 5 stars`}>
-                  {Array.from({ length: 5 }).map((_, index) => (
-                    <span
-                      key={index}
-                      className={index < Math.round(reviewScore) ? styles.starFilled : styles.starEmpty}
-                    >
-                      ★
-                    </span>
-                  ))}
+            {/* The summary only exists when the review route reports a rating. */}
+            {reviewScore != null && reviews.length > 0 ? (
+              <div className={styles.reviewSummary}>
+                <div className={styles.reviewScore}>
+                  <span className={styles.scoreBig}>{reviewScore.toFixed(1)}</span>
+                  <div className={styles.stars} aria-label={`${reviewScore} out of 5 stars`}>
+                    {Array.from({ length: 5 }).map((_, index) => (
+                      <span
+                        key={index}
+                        className={
+                          index < Math.round(reviewScore) ? styles.starFilled : styles.starEmpty
+                        }
+                      >
+                        ★
+                      </span>
+                    ))}
+                  </div>
+                  <span className={styles.reviewCount}>
+                    {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}
+                  </span>
                 </div>
-                <span className={styles.reviewCount}>
-                  {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}
-                </span>
               </div>
-            </div>
+            ) : null}
 
             <div className={styles.reviewList}>
               {reviews.length === 0 ? (

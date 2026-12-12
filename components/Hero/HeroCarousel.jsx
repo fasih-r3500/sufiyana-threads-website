@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useAutoplayVideo } from '@/components/Motion/useAutoplayAllowed';
+import Image from 'next/image';
+import { NEUTRAL_BLUR } from '@/lib/blur';
 import SeasonEndSlide from './SeasonEndSlide';
 import styles from './HeroCarousel.module.css';
 
@@ -99,6 +101,20 @@ export default function HeroCarousel({ salePieces = [] }) {
           aria-label={`1 of ${total}: ${slideTitles[0]}`}
         >
           <div className={styles.background} aria-hidden="true">
+            {/* The poster is the LCP candidate: a real, preloaded image paints it
+                fast, and the film (poster="none", started programmatically) paints
+                over it when its first frames are ready. */}
+            <Image
+              src={HERO_POSTER}
+              alt=""
+              fill
+              sizes="100vw"
+              className={styles.backgroundImage}
+              preload
+              fetchPriority="high"
+              placeholder="blur"
+              blurDataURL={NEUTRAL_BLUR}
+            />
             <video
               ref={brandVideo}
               className={styles.backgroundImage}

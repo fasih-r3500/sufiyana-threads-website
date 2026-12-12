@@ -61,7 +61,9 @@ export default async function ProductPage({ params }) {
     notFound();
   }
 
-  const reviews = await getReviewsForSku(product.sku);
+  // Reviews and rating come from the review route; `rating` is null when a
+  // product has no reviews, and nothing falls back to the imported numbers.
+  const { reviews, rating } = await getReviewsForSku(product.sku);
   const productPath = `/${product.collectionId}/${product.sku}`;
 
   const jsonLd = {
@@ -72,14 +74,13 @@ export default async function ProductPage({ params }) {
     image: product.images.map((image) => (image.startsWith('http') ? image : `${SITE_URL}${image}`)),
     description: product.description,
     category: product.category,
-    aggregateRating:
-      product.reviewCount > 0
-        ? {
-            '@type': 'AggregateRating',
-            ratingValue: product.rating,
-            reviewCount: product.reviewCount,
-          }
-        : undefined,
+    aggregateRating: rating
+      ? {
+          '@type': 'AggregateRating',
+          ratingValue: rating.average,
+          reviewCount: rating.count,
+        }
+      : undefined,
     offers: {
       '@type': 'Offer',
       url: `${SITE_URL}${productPath}`,
@@ -100,7 +101,7 @@ export default async function ProductPage({ params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <ProductView product={product} reviews={reviews} />
+      <ProductView product={product} reviews={reviews} rating={rating} />
     </>
   );
 }

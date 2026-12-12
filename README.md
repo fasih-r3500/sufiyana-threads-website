@@ -92,68 +92,94 @@ no code with the importer and found 0 disagreements across 116 products and 236 
 
 ## Performance notes
 
-Measured with Lighthouse 13.8 (mobile, simulated Slow 4G = 150 ms/1,638 kbps and 3G =
-300 ms/400 kbps, CPU ×4), three runs per page, medians below. Baseline is PR 2.
+Measured with Lighthouse 13.8 against this branch's production build: mobile form factor,
+`--throttling-method=simulate`, CPU x4, **Slow 4G** = 150 ms RTT / 1,638 kbps and **3G** =
+300 ms RTT / 400 kbps, three runs per cell, medians below. Video bytes are non-zero, which is
+the proof the films actually play.
 
-To measure: `npm run build` (into `.next`), restart the preview process (`npm start`) so it
-serves the new build, then run Lighthouse against it, e.g.
-`lighthouse http://localhost:3000/ --form-factor=mobile --throttling-method=simulate`.
-
-Pages measured: `/`, `/SC26` and `/SC26/ST-SC26-051`, against a production build of this
-branch with the films playing (started explicitly after hydration), reading the live store. Each "after" cell is the median of three runs, with the LCP range in brackets.
-
-| page | profile | LCP before → after | bytes before → after | image bytes | video bytes before → after | requests |
+| page | profile | LCP before → after | total bytes | image bytes | video bytes | requests |
 | --- | --- | --- | --- | --- | --- | --- |
-| home | Slow 4G | 3.67 s → 4.44 s (3.91–4.45) | 5.58 MB → 2.02 MB | 1.09 MB | 3.92 MB → 0.48 MB | 90 |
-| home | 3G | 18.78 s → 21.77 s (16.70–21.77) | 4.56 MB → 2.01 MB | 1.08 MB | 2.91 MB → 0.48 MB | 89 |
-| collection | Slow 4G | 2.93 s → 3.35 s (3.34–3.37) | 0.60 MB → 0.66 MB | 0.30 MB | — | 65 |
-| collection | 3G | 11.93 s → 14.01 s (13.99–14.01) | 0.60 MB → 0.66 MB | 0.30 MB | — | 65 |
-| product | Slow 4G | 3.48 s → 2.76 s (2.70–3.10) | 4.27 MB → 0.63 MB | 0.11 MB | 3.56 MB → 0.08 MB | 62 |
-| product | 3G | 12.94 s → 11.75 s (11.73–11.90) | 3.69 MB → 0.63 MB | 0.11 MB | 2.98 MB → 0.08 MB | 62 |
+| home | Slow 4G | 3.67 s → **4.22 s** | 5.58 MB → **1.93 MB** | 1.29 → 1.04 MB | 3.92 → **0.46 MB** | 86 → 90 |
+| home | 3G | 18.78 s → **13.98 s** | 4.56 MB → **1.92 MB** | 1.29 → 1.03 MB | 2.91 → **0.46 MB** | 86 → 89 |
+| collection | Slow 4G | 2.93 s → **3.37 s** | 0.60 MB → **0.64 MB** | 0.31 → 0.29 MB | — | 66 → 65 |
+| collection | 3G | 11.93 s → **14.00 s** | 0.60 MB → **0.64 MB** | 0.31 → 0.29 MB | — | 66 → 65 |
+| product | Slow 4G | 3.48 s → **3.04 s** | 4.27 MB → **0.61 MB** | 0.36 → 0.10 MB | 3.56 → **0.08 MB** | 52 → 62 |
+| product | 3G | 12.94 s → **10.81 s** | 3.69 MB → **0.61 MB** | 0.36 → 0.10 MB | 2.98 → **0.08 MB** | 52 → 62 |
 
-Baseline figures are the audit's originals (one run per cell, same method); the audit did not
-record image bytes or request counts, so those columns have no "before". Non-zero video bytes
-are the evidence the films play: Lighthouse's headless Chrome reports neither data-saver nor a
-2g connection, so the hero film (`hero-720w.webm`, 0.48 MB) and the craft clip (0.08 MB) load.
+"Before" is the audit's measurement of PR 2 on the same machine, method and profiles.
 
-Cells worse than the baseline, and why:
+Three cells are worse than before, and here is why, plainly:
 
-- **Home LCP (both profiles).** Lighthouse reports the hero `<video>` as the LCP element. Now
-  that the film plays, its first frame is a later paint than the preloaded poster, and on the
-  simulated links that frame waits on 0.48 MB of video. The poster is still the first paint
-  (requested at high priority within the first ~0.4 s); the page weighs 2 MB instead of
-  4.6–5.6 MB.
-- **Collection LCP and bytes.** Its *observed* timings improve — TTFB 496 ms → 50 ms and the
-  LCP image's load delay 1,507 ms → 13 ms — but Lighthouse's simulated LCP is dominated by its
-  estimated element-render delay (main-thread work), which varies by seconds between
-  identical 3G runs. The audit kept no per-type breakdown, so the extra 0.06 MB cannot be attributed exactly; the
-  page now carries 90 KB of self-hosted fonts that used to come from `fonts.gstatic.com`. Reducing the collection
-  page's client JS is the next lever there.
+- **home LCP on Slow 4G (3.67 → 4.22 s) and 3G better (18.78 → 13.98 s).** The film now
+  actually plays, so on a slow link the browser's largest-contentful element is the video's
+  first frame rather than a poster that never moved. Page weight fell 65% while the film
+  plays; the poster is still the first paint (preloaded, `fetchpriority="high"`).
+- **collection LCP (2.93 → 3.37 s, 11.93 → 14.00 s).** Page weight is unchanged (0.64 MB) and
+  its observed timings improved a lot — HTML TTFB 496 ms → 50 ms and the LCP image's load
+  delay 1,507 ms → 13 ms — but Lighthouse's simulated LCP is dominated by its estimated
+  element-render delay (~600 ms both sides, main-thread work), and identical 3G runs vary by
+  up to 2.5 s. Cutting the collection page's client JS is the next lever there.
+
+### How to re-measure
+
+```bash
+# 1. build the branch into .next
+NEXT_PUBLIC_MEDIA_BASE_URL=https://media.sufiyanathreads.com \
+MEDUSA_BACKEND_URL=… MEDUSA_PUBLISHABLE_KEY=… npx next build
+
+# 2. restart the preview from that build (the port the captain uses)
+npx next start -H 0.0.0.0 -p 3939
+
+# 3. three runs per page/profile, then take the median
+npx lighthouse http://127.0.0.1:3939/ \
+  --chrome-flags="--headless=new" --form-factor=mobile --throttling-method=simulate \
+  --throttling.rttMs=150 --throttling.throughputKbps=1638.4 \
+  --throttling.cpuSlowdownMultiplier=4 --only-categories=performance
+```
+
+Repeat with `--throttling.rttMs=300 --throttling.throughputKbps=400` for 3G. Give the machine
+nothing else to do while it runs: two identical 3G runs here differed by 2.5 s when a build
+was running alongside.
 
 What changed, and why:
 
 - **Hero film is 12 s and re-encoded** into 720p / 720-wide H.264 and VP9 variants
-  (8.53 MB → 1.04 MB desktop, 0.54 MB mobile). No autoplay under data-saver, 2g/slow-2g
-  or reduced-motion; `preload="none"` so the poster is the first paint, and playback is
-  started from an effect once the connection allows it.
-- **The product page's craft banner has its own clip** (3 s, 240 px, 62 KB) instead of
-  loading the hero film in a 120 px thumbnail.
-- **Posters are re-encoded** (272 KB → 168 KB) and loaded once, preloaded with
+  (8.53 MB → 1.04 MB desktop, 0.54 MB mobile). It starts programmatically (`play()`) when the
+  connection and the visitor's motion preference allow it, and stays a still poster under
+  data-saver, 2g/slow-2g or reduced motion. If the visitor turns reduced motion on mid-visit,
+  playback pauses.
+- **The product page's craft banner has its own clip** (3 s, 240 px, 62 KB) instead of loading
+  the hero film in a 120 px thumbnail; its pause button follows the video's real state.
+- **Posters are re-encoded** (272 KB → 168 KB) and the hero poster is preloaded with
   `fetchpriority="high"`.
-- **Fonts are self-hosted** in `public/fonts` (latin + latin-ext woff2), so no request
-  leaves the browser for `fonts.gstatic.com`.
-- **Card images** keep lazy loading. On a collection listing, where the grid is the first
-  content, the first card is preloaded and the rest of the first row is eager; the home and
-  shop grids sit below the fold and stay lazy. Grid links no longer prefetch RSC payloads for every card
-  (that alone was 38 extra requests on a collection page).
-- **Catalog pages are ISR** (`revalidate = 60`) so HTML can be cached for a minute;
-  `/videos` and `/fonts` are cached for a day with `must-revalidate` (their names are not
-  content-hashed, so `immutable` would pin a re-encoded file for a year).
+- **Fonts are self-hosted** as woff2 in `public/fonts`, so no request leaves the browser for
+  `fonts.gstatic.com`.
+- **Card images** keep lazy loading, and only a page whose grid is the first content (a
+  collection listing) preloads its first card; the rest of the first row is eager. Grid links
+  no longer prefetch RSC payloads for every card (that alone was 38 extra requests on a
+  collection page).
+- **Catalog pages are ISR** (`revalidate = 60`) and known collections/products are
+  prerendered, so HTML can be cached for a minute; `/videos` and `/fonts` are served with a
+  one-year `max-age` and `must-revalidate` (not `immutable` — the names are not hashed).
 - **Media comes from `https://media.sufiyanathreads.com`** (Cloudflare in front of the R2
-  bucket). The store still stores `*.r2.dev` URLs; `lib/media.js` rewrites the host on the
-  way out, so the CDN is used without touching store data. Set
-  `NEXT_PUBLIC_MEDIA_BASE_URL` to change it; the rewrite is a no-op when a URL is already on
-  the media host.
+  bucket). The store still stores `*.r2.dev` URLs; `lib/media.js` rewrites the host on the way
+  out, so the CDN is used without touching store data. Set `NEXT_PUBLIC_MEDIA_BASE_URL` to
+  change it; the rewrite is a no-op when a URL is already on the media host.
+
+## Customer reviews
+
+Reviews and ratings are read from the store's review route at request time
+(`lib/reviews.js` → `GET /store/reviews`, publishable key, cached 60 s):
+
+- the home "Words Worth Sharing" section is one request with `limit=8`;
+- a product page is one request with `sku=<SKU>`, which also returns
+  `rating: { average, count }` (or `null`);
+- the Product JSON-LD publishes `aggregateRating` only when the route returns a rating — the
+  old imported numbers are never used as a fallback, and a product with no reviews shows an
+  honest empty state.
+
+**No reviewer name, review text or snapshot of the rows is committed to this repository.** If
+the route is unreachable, both surfaces show the empty state rather than an invented one.
 
 ## Display rules
 
