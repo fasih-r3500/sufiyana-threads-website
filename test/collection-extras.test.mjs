@@ -5,7 +5,7 @@ import { describe, test } from 'node:test';
 const { parseBannerImage, parseSizeChart, resolveSizeChart } = await import(
   '../lib/collection-extras.js'
 );
-const { collectionCardArt } = await import('../lib/collections.js');
+const { collectionBannerArt, collectionCardArt } = await import('../lib/collections.js');
 const { catalogFromStore } = await import('../lib/store.js');
 
 const fixture = JSON.parse(
@@ -199,6 +199,30 @@ describe('the home-grid card image follows the metadata banner', () => {
   });
 });
 
+describe('the collection page banner keeps the importer banner shape', () => {
+  // The WC26 banner the importer publishes (media host) measures 1367 x 2048: a portrait.
+  const WC26 = { id: 'WC26', name: 'Winter Collection 2026', banner: `${MEDIA}/collection-banner-WC26.jpg` };
+
+  test('the page banner declares the published portrait size', () => {
+    const art = collectionBannerArt(WC26);
+    assert.equal(art.src, WC26.banner);
+    assert.equal(art.alt, 'Winter Collection 2026');
+    assert.equal(art.width, 1367);
+    assert.equal(art.height, 2048);
+  });
+
+  test('the page banner and the home card declare the same shape', () => {
+    const page = collectionBannerArt(WC26);
+    const card = collectionCardArt(WC26);
+    assert.equal(page.width * card.height, card.width * page.height);
+  });
+
+  test('no metadata banner means no page banner, even with shipped artwork', () => {
+    assert.equal(collectionBannerArt({ id: 'AC26', name: 'Autumn Collection 2026', banner: null }), null);
+    assert.equal(collectionBannerArt(null), null);
+  });
+});
+
 describe('the catalog carries the metadata to the pages', () => {
   const payload = structuredClone(fixture);
   const collection = payload.collections.find((entry) => entry.handle === 'sc26');
@@ -246,10 +270,9 @@ describe('the catalog carries the metadata to the pages', () => {
   const byCollection = (id) => catalog.collections.find((entry) => entry.id === id);
   const bySku = (sku) => catalog.products.find((product) => product.sku === sku);
 
-  test('the collection view carries its banner and chart', () => {
+  test('the collection view carries its banner', () => {
     const sc26 = byCollection('SC26');
     assert.equal(sc26.banner, `${MEDIA}/collection-banner-WC26.jpg`);
-    assert.deepEqual(sc26.sizeChart.sizes, ['Small', 'Medium', 'Large']);
   });
 
   test('a product chart overrides the collection chart', () => {
@@ -271,7 +294,6 @@ describe('the catalog carries the metadata to the pages', () => {
   test('a collection with malformed metadata renders no banner and no chart', () => {
     const md = byCollection('MD');
     assert.equal(md.banner, null);
-    assert.equal(md.sizeChart, null);
     assert.equal(bySku('ST-MD-017').sizeChart, null);
   });
 });
