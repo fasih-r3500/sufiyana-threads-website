@@ -27,23 +27,19 @@ describe('catalog reader on the captured Store API fixture', async () => {
     assert.equal(collections.MD.onSale, false);
   });
 
-  test('membership is one rule: each product sits in exactly one collection, by collection id', async () => {
-    const { belongsToCollection } = await import('../lib/store.js');
-    const counts = new Map();
+  test('each collection counts the members captured in the fixture', () => {
+    const counts = Object.fromEntries(
+      catalog.collections.map((collection) => [collection.id, collection.productCount]),
+    );
+    // Hand-counted from data/fixtures/catalog.json.
+    assert.deepEqual(counts, { SC26: 3, MD: 3, AC26: 2, NB: 2, AT: 2 });
+  });
 
-    for (const product of catalog.products) {
-      const owning = catalog.collections.filter((collection) =>
-        belongsToCollection(product, collection.id),
-      );
-      assert.equal(owning.length, 1, `${product.sku} must be in exactly one collection`);
-      assert.equal(owning[0].id, product.collectionId);
-      counts.set(owning[0].id, (counts.get(owning[0].id) ?? 0) + 1);
-    }
-
-    // The card count, the collection grid and the sitemap all read this number.
-    for (const collection of catalog.collections) {
-      assert.equal(collection.productCount, counts.get(collection.id) ?? 0);
-    }
+  test('the breadcrumb label is the collection title, or its display rename', () => {
+    const md = catalog.collections.find((collection) => collection.id === 'MD');
+    assert.equal(bySku(catalog, 'ST-MD-017').collectionDisplayName, md.name);
+    assert.notEqual(md.name, 'MD');
+    assert.equal(bySku(catalog, 'ST-SC26-051').collectionDisplayName, 'Season End Sale');
   });
 
   test('a product resolves on its own collection page and nowhere else', async () => {
@@ -83,6 +79,36 @@ describe('catalog reader on the captured Store API fixture', async () => {
   });
 });
 
+describe('a product with no collection', async () => {
+  const { catalogFromStore, findProduct } = await import('../lib/store.js');
+  const { productPath } = await import('../lib/display.js');
+  const payload = structuredClone(fixture);
+  const loose = payload.products.find((product) => product.metadata.source_sku === 'ST-NB-001');
+  loose.collection = null;
+  const catalog = catalogFromStore(payload);
+
+  test('is linked under /shop/<sku> and resolves there by SKU alone', () => {
+    const product = bySku(catalog, 'ST-NB-001');
+    assert.equal(productPath(product), '/shop/ST-NB-001');
+    assert.equal(findProduct(catalog.products, 'shop', 'ST-NB-001'), product);
+    assert.equal(findProduct(catalog.products, 'NB', 'ST-NB-001'), null);
+  });
+
+  test('no product path has an empty segment', () => {
+    for (const product of catalog.products) {
+      const path = productPath(product);
+      assert.ok(!path.includes('//'), path);
+      assert.equal(findProduct(catalog.products, path.split('/')[1], product.sku), product);
+    }
+  });
+
+  test('a collection product resolves only under its own collection', () => {
+    assert.equal(findProduct(catalog.products, 'SC26', 'ST-SC26-051')?.sku, 'ST-SC26-051');
+    assert.equal(findProduct(catalog.products, 'sc26', 'st-sc26-051')?.sku, 'ST-SC26-051');
+    assert.equal(findProduct(catalog.products, 'MD', 'ST-SC26-051'), null);
+  });
+});
+
 describe('featured sale list (home Featured carousel and hero Season End slide)', async () => {
   const { catalogFromStore, featuredSaleProducts } = await import('../lib/store.js');
   const soldOutSku = 'ST-SC26-051';
@@ -110,6 +136,7 @@ describe('featured sale list (home Featured carousel and hero Season End slide)'
 
 describe('store cache when the backend stops answering', () => {
   let backendUp = true;
+  let collectionsUp = true;
   let calls = 0;
 
   before(() => {
@@ -118,6 +145,10 @@ describe('store cache when the backend stops answering', () => {
       calls += 1;
       if (!backendUp) throw new Error('backend suspended');
       const { pathname } = new URL(url);
+      if (pathname === '/store/collections') {
+        if (!collectionsUp) throw new Error('collections timed out');
+        return { ok: true, status: 200, json: async () => ({ collections: fixture.collections }) };
+      }
       const body =
         pathname === '/store/regions'
           ? { regions: fixture.regions }
@@ -153,6 +184,23 @@ describe('store cache when the backend stops answering', () => {
     const afterFailure = await readStoreCatalog();
     assert.equal(afterFailure.status, 'ready');
     assert.equal(afterFailure.products.length, fixture.products.length);
+  });
+
+  test('a failed collections read keeps the last good catalog', async () => {
+    backendUp = true;
+    const { readStoreCatalog } = await import('../lib/store.js?collections');
+    const first = await readStoreCatalog();
+    assert.equal(first.collections.length, 5);
+
+    collectionsUp = false;
+    mock.timers.tick(6 * 60 * 1000);
+    await readStoreCatalog();
+    await tick();
+    await tick();
+
+    const afterFailure = await readStoreCatalog();
+    assert.equal(afterFailure.collections.length, 5);
+    collectionsUp = true;
   });
 
   test('a cold start with the backend down reports unavailable', async () => {

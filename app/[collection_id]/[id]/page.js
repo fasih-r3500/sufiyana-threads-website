@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import StoreUnavailable from '@/components/StoreState/StoreUnavailable';
 import { getAllProducts, getCatalog, getProduct, getReviewsForSku } from '@/lib/catalog';
+import { SHOP_SEGMENT, productPath } from '@/lib/display';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import ProductView from './ProductView';
 import styles from './ProductDetail.module.css';
@@ -11,7 +12,10 @@ export const revalidate = 60;
 /** Every published product is prerendered; anything else renders on demand and 404s. */
 export async function generateStaticParams() {
   const products = await getAllProducts();
-  return products.map((product) => ({ collection_id: product.collectionId, id: product.sku }));
+  return products.map((product) => ({
+    collection_id: product.collectionId || SHOP_SEGMENT,
+    id: product.sku,
+  }));
 }
 
 export async function generateMetadata({ params }) {
@@ -29,7 +33,7 @@ export async function generateMetadata({ params }) {
   const description =
     product.description.replace(/[#*_>`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) ||
     `${product.title} from Sufiyana Threads.`;
-  const path = `/${product.collectionId}/${product.sku}`;
+  const path = productPath(product);
 
   return {
     title: `${product.title} — ${product.category}`,
@@ -64,7 +68,7 @@ export default async function ProductPage({ params }) {
   // Reviews and rating come from the review route; `rating` is null when a
   // product has no reviews, and nothing falls back to the imported numbers.
   const { reviews, rating } = await getReviewsForSku(product.sku);
-  const productPath = `/${product.collectionId}/${product.sku}`;
+  const path = productPath(product);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -83,7 +87,7 @@ export default async function ProductPage({ params }) {
       : undefined,
     offers: {
       '@type': 'Offer',
-      url: `${SITE_URL}${productPath}`,
+      url: `${SITE_URL}${path}`,
       priceCurrency: 'PKR',
       price: product.salePrice ?? product.price,
       // A made-to-order piece stays purchasable; a plain sold-out piece does not.

@@ -1,4 +1,5 @@
 import { getAllProducts, getCollections } from '@/lib/catalog';
+import { productPath } from '@/lib/display';
 import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
@@ -27,7 +28,7 @@ export default async function sitemap() {
   }));
 
   const productRoutes = products.map((product) => ({
-    url: `${SITE_URL}/${product.collectionId}/${product.sku}`,
+    url: `${SITE_URL}${productPath(product)}`,
     lastModified,
     changeFrequency: 'weekly',
     priority: 0.8,

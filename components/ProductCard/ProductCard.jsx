@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { productPath } from '@/lib/display';
 import { formatPkr } from '@/lib/money';
 import { NEUTRAL_BLUR } from '@/lib/blur';
 import styles from './ProductCard.module.css';
@@ -23,7 +24,7 @@ export default function ProductCard({ product, priority = false, eager = false }
     if (secondaryRef.current?.complete) setSecondaryLoaded(true);
   }, []);
 
-  const href = `/${product.collectionId}/${product.sku}`;
+  const href = productPath(product);
   const secondaryImage = product.images[1] ?? null;
   const badge = product.discount != null ? `SALE \u00a0 ${product.discount}% OFF` : null;
   const availability = product.soldOut

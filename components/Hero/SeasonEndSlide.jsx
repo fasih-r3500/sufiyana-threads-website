@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { productPath } from '@/lib/display';
 import { formatRs } from '@/lib/money';
 import styles from './SeasonEndSlide.module.css';
 
@@ -47,7 +48,7 @@ export default function SeasonEndSlide({ pieces = [] }) {
           {shown.map((piece, index) => (
             <Link
               key={piece.sku}
-              href={`/${piece.collectionId}/${piece.sku}`}
+              href={productPath(piece)}
               className={styles.piece}
               prefetch={false}
               data-testid={`card-summer-piece-${piece.sku}`}

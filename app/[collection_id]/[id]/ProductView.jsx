@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import Markdown from 'react-markdown';
+import { collectionPath, productPath } from '@/lib/display';
 import { formatPkr } from '@/lib/money';
 import { SITE_URL } from '@/lib/site';
 import { whatsappEnabled, whatsappUrl } from '@/lib/whatsapp';
@@ -112,7 +113,7 @@ export default function ProductView({ product, reviews = [], rating = null }) {
     }
   }, [selectedImage]);
 
-  const productPath = `/${product.collectionId}/${product.sku}`;
+  const path = productPath(product);
   const saleBadge = product.discount != null ? `SALE \u00a0 ${product.discount}% OFF` : null;
   const images = product.images.length > 0 ? product.images : ['/suit.png'];
 
@@ -132,8 +133,8 @@ export default function ProductView({ product, reviews = [], rating = null }) {
 
   return (
     <div className={styles.page}>
-      <Link href={`/${product.collectionId}`} className={styles.collection}>
-        ← To {product.collectionDisplayName || product.collectionName}
+      <Link href={collectionPath(product)} className={styles.collection}>
+        ← To {product.collectionDisplayName || product.collectionName || 'Shop'}
       </Link>
 
       <div className={styles.container}>
@@ -258,7 +259,7 @@ export default function ProductView({ product, reviews = [], rating = null }) {
               {whatsappEnabled ? (
                 <a
                   href={whatsappUrl(
-                    `Hello Sufiyana Threads! I'm interested in a custom order of ${product.title} (SKU ${product.sku}). ${SITE_URL}${productPath}`,
+                    `Hello Sufiyana Threads! I'm interested in a custom order of ${product.title} (SKU ${product.sku}). ${SITE_URL}${path}`,
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -345,7 +346,7 @@ export default function ProductView({ product, reviews = [], rating = null }) {
           {whatsappEnabled ? (
             <a
               href={whatsappUrl(
-                `Hello Sufiyana Threads! I have a question about ${product.title} (SKU ${product.sku}). ${SITE_URL}${productPath}`,
+                `Hello Sufiyana Threads! I have a question about ${product.title} (SKU ${product.sku}). ${SITE_URL}${path}`,
               )}
               target="_blank"
               rel="noopener noreferrer"
