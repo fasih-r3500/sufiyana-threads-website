@@ -147,6 +147,9 @@ What changed, and why:
   connection and the visitor's motion preference allow it, and stays a still poster under
   data-saver, 2g/slow-2g or reduced motion. If the visitor turns reduced motion on mid-visit,
   playback pauses.
+- **The About film is re-encoded like the hero**: 6,305,624 B → 4,257,126 B (720-tall H.264),
+  2,600,175 B (720-tall WebM) and a 360-wide pair for phones (1,962,735 B MP4 / 1,465,226 B WebM)
+  with a media query, poster kept, and playback started only when the connection allows it.
 - **The product page's craft banner has its own clip** (3 s, 240 px, 62 KB) instead of loading
   the hero film in a 120 px thumbnail; its pause button follows the video's real state.
 - **Posters are re-encoded** (272 KB → 168 KB) and the hero poster is preloaded with
@@ -160,13 +163,15 @@ What changed, and why:
 - **Catalog pages are ISR** (`revalidate = 60`) and known collections/products are
   prerendered, so HTML can be cached for a minute; `/videos` and `/fonts` are served with a
   one-day `max-age` and `must-revalidate` (not `immutable` — the names are not hashed).
-- **Collections are real Medusa collections.** A collection page reads
-  `GET /store/collections` for the collection (and its handle) and
-  `GET /store/products?collection_id=<id>` for its grid; the home and shop grids use the
-  collection each product belongs to. Product categories are left untouched, and a store
-  without collections (or one missing a handle) falls back to grouping products by the
-  category metadata they carry, so nothing breaks. URL segments are unchanged: `/SC26` is
-  the collection whose `metadata.collection_id` is `SC26`, whatever its handle.
+- **Collections are real Medusa collections, with one membership rule.** The catalog loader
+  reads `GET /store/collections`, and `belongsToCollection` decides membership by the
+  product's Medusa collection id alone (`collectionIdOf` takes `metadata.collection_id`, then
+  the store's `external_id`, then the handle for an admin-created collection). Handles route
+  URLs, they never decide membership. The collection card's count, the collection page's
+  grid, the sitemap and `/‹collection›/‹sku›` all derive from that one rule, so they cannot
+  disagree; a test asserts each product sits in exactly one collection and that card, page and
+  sitemap counts match. A collection with no pieces yet renders its own page with an empty
+  grid. URL segments are unchanged (`/SC26`).
 - **Media comes from `https://media.sufiyanathreads.com`** (Cloudflare in front of the R2
   bucket). The store still stores `*.r2.dev` URLs; `lib/media.js` rewrites the host on the way
   out, so the CDN is used without touching store data. Set `NEXT_PUBLIC_MEDIA_BASE_URL` to

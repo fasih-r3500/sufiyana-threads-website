@@ -16,17 +16,45 @@ describe('catalog reader on the captured Store API fixture', async () => {
   const { catalogFromStore } = await import('../lib/store.js');
   const catalog = catalogFromStore(fixture);
 
-  test('every collection gets a page with its products', () => {
+  test('every collection comes from the store collection and counts its members', () => {
     const collections = Object.fromEntries(
-      catalog.categories.map((category) => [category.id, category]),
+      catalog.collections.map((collection) => [collection.id, collection]),
     );
     assert.deepEqual(Object.keys(collections).sort(), ['AC26', 'AT', 'MD', 'NB', 'SC26']);
     assert.equal(collections.SC26.href, '/SC26');
-    assert.equal(collections.SC26.name, 'Season End Sale');
-    assert.equal(collections.SC26.productCount, 3);
+    assert.equal(collections.SC26.name, 'Summer Collection 2026');
     assert.equal(collections.SC26.onSale, true);
-    assert.equal(collections.MD.productCount, 3);
     assert.equal(collections.MD.onSale, false);
+  });
+
+  test('membership is one rule: each product sits in exactly one collection, by collection id', async () => {
+    const { belongsToCollection } = await import('../lib/store.js');
+    const counts = new Map();
+
+    for (const product of catalog.products) {
+      const owning = catalog.collections.filter((collection) =>
+        belongsToCollection(product, collection.id),
+      );
+      assert.equal(owning.length, 1, `${product.sku} must be in exactly one collection`);
+      assert.equal(owning[0].id, product.collectionId);
+      counts.set(owning[0].id, (counts.get(owning[0].id) ?? 0) + 1);
+    }
+
+    // The card count, the collection grid and the sitemap all read this number.
+    for (const collection of catalog.collections) {
+      assert.equal(collection.productCount, counts.get(collection.id) ?? 0);
+    }
+  });
+
+  test('a product resolves on its own collection page and nowhere else', async () => {
+    const { belongsToCollection } = await import('../lib/store.js');
+    const product = bySku(catalog, 'ST-SC26-051');
+
+    assert.equal(product.collectionId, 'SC26');
+    for (const collection of catalog.collections) {
+      const isMember = belongsToCollection(product, collection.id);
+      assert.equal(isMember, collection.id === 'SC26');
+    }
   });
 
   test('a backorderable product with an empty pool is made to order, not sold out', () => {

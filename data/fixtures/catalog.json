@@ -29,7 +29,16 @@
         "value": "2-PIECE-SUIT"
       },
       "collection_id": null,
-      "collection": null,
+      "collection": {
+        "id": "pcol_01M9N622HSQ8SXDFS6S14HQG95",
+        "title": "Summer Collection 2026",
+        "handle": "sc26",
+        "external_id": null,
+        "metadata": {
+          "source": "bootstrap",
+          "collection_id": "SC26"
+        }
+      },
       "images": [
         {
           "id": "img_fixture_01_1",
@@ -235,7 +244,16 @@
         "value": "2-PIECE-SUIT"
       },
       "collection_id": null,
-      "collection": null,
+      "collection": {
+        "id": "pcol_01M9N622HSQ8SXDFS6S14HQG95",
+        "title": "Summer Collection 2026",
+        "handle": "sc26",
+        "external_id": null,
+        "metadata": {
+          "source": "bootstrap",
+          "collection_id": "SC26"
+        }
+      },
       "images": [
         {
           "id": "img_fixture_02_1",
@@ -396,7 +414,16 @@
         "value": "3-PIECE-SUIT"
       },
       "collection_id": null,
-      "collection": null,
+      "collection": {
+        "id": "pcol_01M9N622HSQ8SXDFS6S14HQG95",
+        "title": "Summer Collection 2026",
+        "handle": "sc26",
+        "external_id": null,
+        "metadata": {
+          "source": "bootstrap",
+          "collection_id": "SC26"
+        }
+      },
       "images": [
         {
           "id": "img_fixture_03_1",
@@ -552,7 +579,16 @@
         "value": "2-PIECE-SUIT"
       },
       "collection_id": null,
-      "collection": null,
+      "collection": {
+        "id": "pcol_01M9N6229GR6XZ6C6FTDSY8PY2",
+        "title": "Modest Collection",
+        "handle": "md",
+        "external_id": null,
+        "metadata": {
+          "source": "bootstrap",
+          "collection_id": "MD"
+        }
+      },
       "images": [
         {
           "id": "img_fixture_04_1",
@@ -758,7 +794,16 @@
         "value": "2-PIECE-SUIT"
       },
       "collection_id": null,
-      "collection": null,
+      "collection": {
+        "id": "pcol_01M9N6229GR6XZ6C6FTDSY8PY2",
+        "title": "Modest Collection",
+        "handle": "md",
+        "external_id": null,
+        "metadata": {
+          "source": "bootstrap",
+          "collection_id": "MD"
+        }
+      },
       "images": [
         {
           "id": "img_fixture_05_1",
@@ -919,7 +964,16 @@
         "value": "2-PIECE-SUIT"
       },
       "collection_id": null,
-      "collection": null,
+      "collection": {
+        "id": "pcol_01M9N6229GR6XZ6C6FTDSY8PY2",
+        "title": "Modest Collection",
+        "handle": "md",
+        "external_id": null,
+        "metadata": {
+          "source": "bootstrap",
+          "collection_id": "MD"
+        }
+      },
       "images": [
         {
           "id": "img_fixture_06_1",
@@ -1035,7 +1089,16 @@
         "value": "3-PIECE-SUIT"
       },
       "collection_id": null,
-      "collection": null,
+      "collection": {
+        "id": "pcol_01M9N6220G8S1328DR30VA17QX",
+        "title": "Autumn Collection 2026",
+        "handle": "ac26",
+        "external_id": null,
+        "metadata": {
+          "source": "bootstrap",
+          "collection_id": "AC26"
+        }
+      },
       "images": [
         {
           "id": "img_fixture_07_1",
@@ -1146,7 +1209,16 @@
         "value": "3-PIECE-SUIT"
       },
       "collection_id": null,
-      "collection": null,
+      "collection": {
+        "id": "pcol_01M9N6220G8S1328DR30VA17QX",
+        "title": "Autumn Collection 2026",
+        "handle": "ac26",
+        "external_id": null,
+        "metadata": {
+          "source": "bootstrap",
+          "collection_id": "AC26"
+        }
+      },
       "images": [
         {
           "id": "img_fixture_08_1",
@@ -1257,7 +1329,16 @@
         "value": "2-PIECE-SUIT"
       },
       "collection_id": null,
-      "collection": null,
+      "collection": {
+        "id": "pcol_01M9N622DTR1NKX3EMGF9PKHJA",
+        "title": "Nabeeha's Collection",
+        "handle": "nb",
+        "external_id": null,
+        "metadata": {
+          "source": "bootstrap",
+          "collection_id": "NB"
+        }
+      },
       "images": [
         {
           "id": "img_fixture_09_1",
@@ -1418,7 +1499,16 @@
         "value": "3-PIECE-SUIT"
       },
       "collection_id": null,
-      "collection": null,
+      "collection": {
+        "id": "pcol_01M9N622DTR1NKX3EMGF9PKHJA",
+        "title": "Nabeeha's Collection",
+        "handle": "nb",
+        "external_id": null,
+        "metadata": {
+          "source": "bootstrap",
+          "collection_id": "NB"
+        }
+      },
       "images": [
         {
           "id": "img_fixture_10_1",
@@ -1534,7 +1624,16 @@
         "value": "3-PIECE-SUIT"
       },
       "collection_id": null,
-      "collection": null,
+      "collection": {
+        "id": "pcol_01M9N6225556J59G6DGQQW5CHJ",
+        "title": "Artisan Collection",
+        "handle": "at",
+        "external_id": null,
+        "metadata": {
+          "source": "bootstrap",
+          "collection_id": "AT"
+        }
+      },
       "images": [
         {
           "id": "img_fixture_11_1",
@@ -1695,7 +1794,16 @@
         "value": "2-PIECE-SUIT"
       },
       "collection_id": null,
-      "collection": null,
+      "collection": {
+        "id": "pcol_01M9N6225556J59G6DGQQW5CHJ",
+        "title": "Artisan Collection",
+        "handle": "at",
+        "external_id": null,
+        "metadata": {
+          "source": "bootstrap",
+          "collection_id": "AT"
+        }
+      },
       "images": [
         {
           "id": "img_fixture_12_1",
@@ -1798,5 +1906,42 @@
   ],
   "count": 12,
   "offset": 0,
-  "limit": 100
+  "limit": 100,
+  "collections": [
+    {
+      "id": "pcol_01M9N622HSQ8SXDFS6S14HQG95",
+      "title": "Summer Collection 2026",
+      "handle": "sc26",
+      "external_id": null,
+      "metadata": null
+    },
+    {
+      "id": "pcol_01M9N622DTR1NKX3EMGF9PKHJA",
+      "title": "Nabeeha's Collection",
+      "handle": "nb",
+      "external_id": null,
+      "metadata": null
+    },
+    {
+      "id": "pcol_01M9N6229GR6XZ6C6FTDSY8PY2",
+      "title": "Modest Collection",
+      "handle": "md",
+      "external_id": null,
+      "metadata": null
+    },
+    {
+      "id": "pcol_01M9N6225556J59G6DGQQW5CHJ",
+      "title": "Artisan Collection",
+      "handle": "at",
+      "external_id": null,
+      "metadata": null
+    },
+    {
+      "id": "pcol_01M9N6220G8S1328DR30VA17QX",
+      "title": "Autumn Collection 2026",
+      "handle": "ac26",
+      "external_id": null,
+      "metadata": null
+    }
+  ]
 }
