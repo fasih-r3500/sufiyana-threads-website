@@ -23,9 +23,6 @@ const configured = patternFor(mediaBase);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // A second output directory lets this branch be built and measured without
-  // replacing the .next output a running preview is serving.
-  distDir: process.env.NEXT_DIST_DIR || '.next',
   images: {
     remotePatterns: configured ? [configured] : [],
     // WebP first, AVIF enabled behind it. Measured on this machine: a cold AVIF
@@ -39,13 +36,14 @@ const nextConfig = {
   async headers() {
     return [
       {
-        // Media is content-addressed by name here and never mutated in place.
+        // File names are not content-hashed, so a re-encode can reuse a name:
+        // cache for a day and revalidate rather than pinning a copy for a year.
         source: '/videos/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, must-revalidate' }],
       },
       {
         source: '/fonts/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, must-revalidate' }],
       },
     ];
   },

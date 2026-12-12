@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import useAutoplayAllowed from '@/components/Motion/useAutoplayAllowed';
+import { useAutoplayVideo } from '@/components/Motion/useAutoplayAllowed';
 import SeasonEndSlide from './SeasonEndSlide';
 import styles from './HeroCarousel.module.css';
 
@@ -53,9 +53,12 @@ const HERO_POSTER = '/videos/main-brand-hero-poster.jpg';
 export default function HeroCarousel({ salePieces = [] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const brandVideo = useRef(null);
+  const modestVideo = useRef(null);
   // Autoplay only when the connection can afford it; the poster is the first
   // paint either way.
-  const autoplayAllowed = useAutoplayAllowed();
+  useAutoplayVideo(brandVideo, index === 0);
+  useAutoplayVideo(modestVideo, index === 2);
 
   const slideTitles = useMemo(
     () => ['Every Stitch Tells a Story', 'Up to 50% OFF', 'The Modest Collection'],
@@ -97,8 +100,8 @@ export default function HeroCarousel({ salePieces = [] }) {
         >
           <div className={styles.background} aria-hidden="true">
             <video
+              ref={brandVideo}
               className={styles.backgroundImage}
-              autoPlay={autoplayAllowed}
               loop
               muted
               playsInline
@@ -151,7 +154,7 @@ export default function HeroCarousel({ salePieces = [] }) {
             <div className={styles.panels}>
               <div className={styles.frame}>
                 <video
-                  autoPlay={autoplayAllowed}
+                  ref={modestVideo}
                   loop
                   muted
                   playsInline

@@ -7,7 +7,7 @@ import Markdown from 'react-markdown';
 import { formatPkr } from '@/lib/money';
 import { SITE_URL } from '@/lib/site';
 import { whatsappEnabled, whatsappUrl } from '@/lib/whatsapp';
-import useAutoplayAllowed from '@/components/Motion/useAutoplayAllowed';
+import { useAutoplayVideo } from '@/components/Motion/useAutoplayAllowed';
 import styles from './ProductDetail.module.css';
 import reviewStyles from '@/components/LatestReviews/ReviewCards.module.css';
 
@@ -93,12 +93,12 @@ export default function ProductView({ product, reviews = [] }) {
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState(null);
   const [reviewsOpen, setReviewsOpen] = useState(false);
-  const [craftPlaying, setCraftPlaying] = useState(true);
-  const autoplayAllowed = useAutoplayAllowed();
+  const [craftPlaying, setCraftPlaying] = useState(false);
   const [mainLoaded, setMainLoaded] = useState(false);
   const [mainRatio, setMainRatio] = useState(null);
   const craftVideo = useRef(null);
   const mainImage = useRef(null);
+  useAutoplayVideo(craftVideo);
 
   // A cached image may finish before hydration, so `onLoad` alone is not enough.
   useEffect(() => {
@@ -120,11 +120,9 @@ export default function ProductView({ product, reviews = [] }) {
     const node = craftVideo.current;
     if (!node) return;
     if (node.paused) {
-      node.play();
-      setCraftPlaying(true);
+      node.play()?.catch(() => {});
     } else {
       node.pause();
-      setCraftPlaying(false);
     }
   };
 
@@ -200,7 +198,8 @@ export default function ProductView({ product, reviews = [] }) {
               <video
                 ref={craftVideo}
                 className={styles.video}
-                autoPlay={autoplayAllowed}
+                onPlay={() => setCraftPlaying(true)}
+                onPause={() => setCraftPlaying(false)}
                 loop
                 muted
                 playsInline

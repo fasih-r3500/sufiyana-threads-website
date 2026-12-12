@@ -1,6 +1,7 @@
 'use client';
 
-import useAutoplayAllowed from '@/components/Motion/useAutoplayAllowed';
+import { useRef } from 'react';
+import { useAutoplayVideo } from '@/components/Motion/useAutoplayAllowed';
 
 const POSTER = '/videos/sufiyana-origins-poster.jpg';
 
@@ -9,13 +10,14 @@ const POSTER = '/videos/sufiyana-origins-poster.jpg';
  * can afford it (no data-saver, not 2g/slow-2g, no reduced-motion preference).
  */
 export default function AboutAmbience({ className, videoClassName, veilClassName, grainClassName }) {
-  const autoplayAllowed = useAutoplayAllowed();
+  const video = useRef(null);
+  useAutoplayVideo(video);
 
   return (
     <div className={className} aria-hidden="true">
       <video
+        ref={video}
         className={videoClassName}
-        autoPlay={autoplayAllowed}
         loop
         muted
         playsInline

@@ -93,6 +93,14 @@ no code with the importer and found 0 disagreements across 116 products and 236 
 Measured with Lighthouse 13.8 (mobile, simulated Slow 4G = 150 ms/1,638 kbps and 3G =
 300 ms/400 kbps, CPU ×4), three runs per page, medians below. Baseline is PR 2.
 
+To measure: `npm run build` (into `.next`), restart the preview process (`npm start`) so it
+serves the new build, then run Lighthouse against it, e.g.
+`lighthouse http://localhost:3000/ --form-factor=mobile --throttling-method=simulate`.
+
+The "video bytes → 0" cells below were measured before the films were started explicitly
+after hydration (a `preload="none"` video was never loaded once `autoPlay` flipped on). The
+films now play on normal connections, so those cells and the byte totals need re-measuring.
+
 | page | profile | LCP before → after | bytes before → after | video bytes |
 | --- | --- | --- | --- | --- |
 | home | Slow 4G | 3.67 s → 3.72 s (median of 3) | 5.58 MB → 1.47 MB | 3.92 MB → 0 |
@@ -114,18 +122,21 @@ What changed, and why:
 
 - **Hero film is 12 s and re-encoded** into 720p / 720-wide H.264 and VP9 variants
   (8.53 MB → 1.04 MB desktop, 0.54 MB mobile). No autoplay under data-saver, 2g/slow-2g
-  or reduced-motion; `preload="none"` so the poster is the first paint.
+  or reduced-motion; `preload="none"` so the poster is the first paint, and playback is
+  started from an effect once the connection allows it.
 - **The product page's craft banner has its own clip** (3 s, 240 px, 62 KB) instead of
   loading the hero film in a 120 px thumbnail.
 - **Posters are re-encoded** (272 KB → 168 KB) and loaded once, preloaded with
   `fetchpriority="high"`.
 - **Fonts are self-hosted** in `public/fonts` (latin + latin-ext woff2), so no request
   leaves the browser for `fonts.gstatic.com`.
-- **Card images** keep lazy loading; only the first card is preloaded and the rest of the
-  first row is eager. Grid links no longer prefetch RSC payloads for every card
+- **Card images** keep lazy loading. On a collection listing, where the grid is the first
+  content, the first card is preloaded and the rest of the first row is eager; the home and
+  shop grids sit below the fold and stay lazy. Grid links no longer prefetch RSC payloads for every card
   (that alone was 38 extra requests on a collection page).
 - **Catalog pages are ISR** (`revalidate = 60`) so HTML can be cached for a minute;
-  `/videos` and `/fonts` are served `immutable` for a year.
+  `/videos` and `/fonts` are cached for a day with `must-revalidate` (their names are not
+  content-hashed, so `immutable` would pin a re-encoded file for a year).
 - **Media comes from `https://media.sufiyanathreads.com`** (Cloudflare in front of the R2
   bucket). The store still stores `*.r2.dev` URLs; `lib/media.js` rewrites the host on the
   way out, so the CDN is used without touching store data. Set
