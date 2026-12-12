@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { CONTACT_EMAIL } from '@/lib/site';
 import styles from './Contact.module.css';
 
 /**
@@ -17,7 +18,7 @@ export default function ContactForm() {
     event.preventDefault();
     const subject = encodeURIComponent(`Website inquiry from ${name}`);
     const body = encodeURIComponent(`${message}\n\nFrom: ${name} (${email})`);
-    window.location.href = `mailto:info@sufiyanathreads.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
   };
 
   return (
