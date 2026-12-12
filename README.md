@@ -29,7 +29,7 @@ same reader the live store uses, so the pages work without the backend. When the
 variables are set, the pages read the live catalog.
 
 ```bash
-npm test   # catalog reader against the fixture, and the store cache under a backend outage
+npm test   # catalog reader against the fixture, store cache under a backend outage, media URL rewrite
 ```
 
 ## Environment variables
@@ -41,7 +41,7 @@ Names and dummy values live in `.env.example`; never commit a real value.
 | `NEXT_PUBLIC_SITE_URL` | Absolute site URL for canonical links, sitemap, robots |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | WhatsApp Business number (digits only); unset hides every WhatsApp affordance |
 | `NEXT_PUBLIC_META_PIXEL_ID` | Meta Pixel id; unset loads no pixel, and the pixel only starts after marketing consent |
-| `NEXT_PUBLIC_MEDIA_BASE_URL` | Public base of the R2 media bucket; the only remote host `next/image` may fetch |
+| `NEXT_PUBLIC_MEDIA_BASE_URL` | Media host in front of the R2 bucket (default `https://media.sufiyanathreads.com`); stored `*.r2.dev` URLs are rewritten to it, and it is the only remote host `next/image` may fetch |
 | `MEDUSA_BACKEND_URL` | Store API base URL |
 | `MEDUSA_PUBLISHABLE_KEY` | Store publishable key (server-side only — no `NEXT_PUBLIC_` prefix) |
 
@@ -50,7 +50,7 @@ Names and dummy values live in `.env.example`; never commit a real value.
 ```
 app/
   layout.js                 header, footer, floating UI, metadata, fonts
-  page.js                   home: hero carousel, featured, new arrivals, collections, products, reviews
+  (home)/page.js            home: hero carousel, featured, new arrivals, collections, products, reviews
   shop/                     collections + all products
   about/                    the brand story
   contact/                  contact details + message form
@@ -64,6 +64,8 @@ lib/
   catalog.js                view models for the pages, store or fixture
   money.js                  PKR price formatters (client-safe)
   collections.js            collection artwork, order and sale banner
+  display.js                storefront display rules (see below)
+  media.js                  rewrites stored media URLs onto the media host
   site.js, whatsapp.js      site constants, WhatsApp deep links
 ```
 

@@ -2,8 +2,8 @@
  * Next.js configuration.
  *
  * Catalog images are absolute URLs served from object storage (R2). The image
- * optimiser only fetches remote images from the host NEXT_PUBLIC_MEDIA_BASE_URL
- * names; without it no remote host is allowed and only repository assets render.
+ * optimiser only fetches remote images from the media host (NEXT_PUBLIC_MEDIA_BASE_URL,
+ * defaulting to the Cloudflare-backed media domain); no other remote host is allowed.
  */
 
 // Single configurable media base; everything (image allow-list, URL rewriting)
