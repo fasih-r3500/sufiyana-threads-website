@@ -111,11 +111,13 @@ non-zero, which is the proof the films actually play.
 bytes are non-zero, which is the proof the films play. The home 3G figure is the median of two
 runs (one Lighthouse run failed to write a report); every other cell is a median of three.
 
-¹ The collection rows are re-measured for the fonts correction below: "before" is merged main
-(`5e8c5b6`), "after" is this branch, both built and measured the same way on the offline sample
-catalog (the measurement machine has no store credentials), nine Slow 4G runs and ten 3G runs per
-side, interleaved. The audit's live-store collection cell was 2.93 → 3.37 s (Slow 4G) and 11.93 →
-14.00 s (3G) at 0.60 → 0.64 MB.
+¹ The collection rows are this correction's own measurement, not the audit's: "before" is
+merged main (`5e8c5b6`) and "after" is this branch, both built from the same tree and measured
+with Lighthouse 13.8 on the offline sample catalog (the measurement machine has no store
+credentials), nine Slow 4G runs and ten 3G runs per side, interleaved. The audit's live-store
+collection cell was 2.93 → 3.37 s (Slow 4G) and 11.93 → 14.00 s (3G) at 0.60 → 0.64 MB. Its 2 s
+3G gap did not reproduce in this harness — ten runs of the unchanged main build span
+8.47–10.46 s — so the 3G row above claims only what this harness can show.
 
 One cell came out worse in the perf round. What it was, with the numbers:
 
@@ -135,10 +137,9 @@ One cell came out worse in the perf round. What it was, with the numbers:
   200–800, Cormorant Garamond 300–700) and deleting the duplicates leaves 66 KB of fonts, 0.43 MB
   of page and one request fewer.
 - **The result, plainly.** Collection: 2.41 → 2.35 s (Slow 4G), 9.06 → 8.94 s (3G). The weight
-  regression is gone; the 3G LCP cell is not recovered. This harness reproduces the weight growth
-  exactly and the 3G LCP spread not at all — ten runs of the unchanged main build span
-  8.47–10.46 s, wider than the 0.12 s this fix moved — so the duplicate font bytes are a real,
-  deterministic saving and the rest of the audit's 3G gap did not reproduce here.
+  regression is gone and the 3G LCP cell is not recovered: this harness reproduces the weight
+  growth exactly and the 3G LCP spread not at all (see ¹), so the duplicate font bytes are a
+  real, deterministic saving and nothing more is claimed for 3G.
 - **Home did not regress** on the same harness: 1.37 → 1.35 MB, 3.11 → 3.14 s on Slow 4G (flat
   inside that same noise band) and 14.59 → 12.62 s on 3G, over fourteen and six interleaved runs
   per side.
