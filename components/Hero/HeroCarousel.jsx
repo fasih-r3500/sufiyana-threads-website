@@ -90,10 +90,6 @@ export default function HeroCarousel({ salePieces = [] }) {
       aria-label="Featured collections"
       aria-roledescription="carousel"
     >
-      {/* The poster is the LCP candidate on this page: preload it, high priority,
-          and let the video paint over it instead of loading a second copy. */}
-      <link rel="preload" as="image" href={HERO_POSTER} fetchPriority="high" />
-
       {index === 0 ? (
         <div
           className={`${styles.slide} ${styles.video}`}
@@ -102,7 +98,7 @@ export default function HeroCarousel({ salePieces = [] }) {
         >
           <div className={styles.background} aria-hidden="true">
             {/* The poster is the LCP candidate: a real, preloaded image paints it
-                fast, and the film (poster="none", started programmatically) paints
+                fast, and the film (no poster of its own, started programmatically) paints
                 over it when its first frames are ready. */}
             <Image
               src={HERO_POSTER}
@@ -122,7 +118,6 @@ export default function HeroCarousel({ salePieces = [] }) {
               muted
               playsInline
               preload="none"
-              poster={HERO_POSTER}
             >
               {/* Mobile gets the 720-wide encode; browsers pick one source each. */}
               <source src="/videos/hero-720w.webm" type="video/webm" media="(max-width: 768px)" />

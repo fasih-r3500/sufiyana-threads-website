@@ -58,7 +58,7 @@ app/
   [collection_id]/[id]/     product detail (gallery, sizes, stock state, reviews)
   robots.js, sitemap.js     SEO
 components/                 one folder per UI component, with its CSS Module
-data/fixtures/              offline sample catalog + sample reviews
+data/fixtures/              offline sample catalog
 lib/
   store.js                  read-only store API client (PKR region, retries, graceful failure)
   catalog.js                view models for the pages, store or fixture
@@ -160,7 +160,7 @@ What changed, and why:
   collection page).
 - **Catalog pages are ISR** (`revalidate = 60`) and known collections/products are
   prerendered, so HTML can be cached for a minute; `/videos` and `/fonts` are served with a
-  one-year `max-age` and `must-revalidate` (not `immutable` — the names are not hashed).
+  one-day `max-age` and `must-revalidate` (not `immutable` — the names are not hashed).
 - **Media comes from `https://media.sufiyanathreads.com`** (Cloudflare in front of the R2
   bucket). The store still stores `*.r2.dev` URLs; `lib/media.js` rewrites the host on the way
   out, so the CDN is used without touching store data. Set `NEXT_PUBLIC_MEDIA_BASE_URL` to
@@ -203,9 +203,9 @@ both recorded here so they are not rediscovered:
    the Bundle/Featured blocks, the About page, the consent banner and the rotating WhatsApp
    prompt. The rendered live pages and their compiled CSS modules were therefore used as the
    design source of truth, with the Vite code as the behavioural reference.
-2. **Reviews are not wired.** The previous site fetched customer reviews from its own review
-   service. The store holds no review text, so the review section renders its empty state when
-   connected to the store; sample reviews are only used with the offline fixture.
+2. **Reviews come from the store's review route.** The previous site fetched customer reviews
+   from its own review service; this port reads them from `GET /store/reviews` (see
+   [Customer reviews](#customer-reviews)). No sample reviews ship with the offline fixture.
 
 Cart, checkout, payments, order states and UK delivery are out of scope here.
 
