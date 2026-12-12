@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import ProductCard from '@/components/ProductCard/ProductCard';
 import { SALE_BANNER_TEXT } from '@/lib/collections';
@@ -44,6 +45,22 @@ export default function CollectionBrowser({ collection }) {
 
   return (
     <div className={styles.section}>
+      {/* The collection's own banner from Medusa metadata, when it has one. The collection
+          title stays the page heading below; a collection without a banner renders exactly
+          as it did before. */}
+      {collection.banner ? (
+        <div className={styles.banner}>
+          <Image
+            src={collection.banner}
+            alt={collection.name}
+            fill
+            sizes="(max-width: 720px) 100vw, 1220px"
+            className={styles.bannerImage}
+            preload
+          />
+        </div>
+      ) : null}
+
       {collection.onSale ? <div className={styles.saleBanner}>{SALE_BANNER_TEXT}</div> : null}
 
       <h2 className={styles.heading}>{collection.name}</h2>
