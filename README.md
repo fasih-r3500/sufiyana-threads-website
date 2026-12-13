@@ -60,7 +60,7 @@ app/
 components/                 one folder per UI component, with its CSS Module
 data/fixtures/              offline sample catalog
 lib/
-  store.js                  read-only store API client (PKR region, retries, graceful failure)
+  store.js                  read-only store API client (Pakistan region, retries, graceful failure)
   catalog.js                view models for the pages, store or fixture
   reviews.js                read-only client for the store's review route
   money.js                  PKR price formatters (client-safe)
@@ -74,7 +74,10 @@ lib/
 
 - Only published products are rendered. Drafts never reach a page: the store API does not
   return them and no admin call is ever made.
-- Prices are PKR only, resolved through the Pakistan region.
+- Prices are PKR only, resolved through the region whose countries include Pakistan
+  (`storeRegion` in `lib/store.js`). It is not "the region whose currency is PKR":
+  the UK region also uses PKR. If no region covers Pakistan, the old PKR-currency
+  pick is used as a fallback that logs a warning rather than failing silently.
 - A product whose variants allow backorder with an empty inventory pool renders as
   **made to order**; a product at zero stock without backorder renders as **sold out**. Both
   states show on the product card and the product page.
