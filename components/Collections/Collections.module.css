@@ -6,7 +6,7 @@
 
 .card{position:relative;overflow:hidden;border-radius:var(--sufiyana-radius-card);display:block;text-decoration:none;cursor:pointer}
 
-.image{display:block;width:100%;height:auto;filter:grayscale(0%);transition:filter .4s ease,transform .4s ease}
+.image{display:block;width:100%;height:auto;aspect-ratio:1367/2048;object-fit:cover;filter:grayscale(0%);transition:filter .4s ease,transform .4s ease}
 
 .saleBanner{position:absolute;top:0;left:0;right:0;z-index:3;padding:.85rem .5rem;background:#b02025;color:#fff;font-family:var(--font-poppins),sans-serif;font-size:clamp(.8rem,1.3vw,1.1rem);font-weight:700;text-align:center;letter-spacing:.05em}
 
