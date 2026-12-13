@@ -15,7 +15,13 @@ import {
 } from '../lib/checkout/lanes.js';
 import { checkoutCountries, defaultRegion, regionForCountry } from '../lib/checkout/regions.js';
 import { placeOrderFlow } from '../lib/checkout/flow.js';
-import { orderReference, orderView } from '../lib/checkout/order-view.js';
+import {
+  isCashOnDelivery,
+  orderReference,
+  orderView,
+  orderWhatsAppMessage,
+} from '../lib/checkout/order-view.js';
+import { cartView } from '../lib/checkout/cart-view.js';
 
 const pkAddress = {
   first_name: 'Ayesha',
@@ -267,6 +273,30 @@ describe('delivery option pricing and payment availability', () => {
     assert.equal(view.name, 'Delivery to the United Kingdom');
   });
 
+  test('an option the store marks unpriced is quoted even with a placeholder amount', () => {
+    const view = shippingOptionView({ ...ukOption, amount: 0 });
+    assert.equal(view.quotedOnRequest, true);
+
+    const blockers = checkoutBlockers({
+      cart: cartFor(ukAddress, { regionId: 'reg_uk' }),
+      shippingOption: view,
+      paymentMethod: bankMethod,
+    });
+    assert.ok(blockers.some((blocker) => blocker.code === 'shipping_unpriced'));
+  });
+
+  test('a renamed lane is only the Karachi lane by its type code, never by its name', () => {
+    const renamedPakistan = shippingOptionView({ ...pakistanOption, name: 'Karachi & beyond' });
+    assert.equal(renamedPakistan.isKarachiLane, false);
+    assert.deepEqual(
+      availablePaymentMethods([bankMethod, codMethod], renamedPakistan).map((m) => m.method),
+      ['bank_transfer'],
+    );
+
+    const renamedKarachi = shippingOptionView({ ...karachiOption, name: 'City courier' });
+    assert.equal(renamedKarachi.isKarachiLane, true);
+  });
+
   test('a priced option keeps the store amount and is not marked quoted', () => {
     const view = shippingOptionView(pakistanOption);
     assert.equal(view.amount, 500);
@@ -478,5 +508,53 @@ describe('placeOrderFlow against a mocked store client', () => {
     assert.equal(result.ok, false);
     assert.equal(result.code, 'cart_missing');
     assert.equal(result.message, CHECKOUT_MESSAGES.cartEmpty);
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/* Cart links and the confirmation hand-off                                   */
+/* -------------------------------------------------------------------------- */
+
+describe('cart item links', () => {
+  test('a sized line links to its product by handle, not by the variant SKU', () => {
+    const cart = cartFor(pkAddress);
+    cart.items[0].product_handle = 'st-sc26-051';
+    const [item] = cartView(cart).items;
+    assert.equal(item.href, '/shop/st-sc26-051');
+  });
+});
+
+describe('confirmation payment hand-off', () => {
+  const codOrder = {
+    id: 'order_1',
+    display_id: 1042,
+    total: 6500,
+    currency_code: 'pkr',
+    payment_collections: [{ payment_sessions: [{ provider_id: 'pp_cod_manual' }] }],
+  };
+
+  test('a COD order stays COD when the store method list could not be read', () => {
+    assert.equal(isCashOnDelivery({ order: codOrder, method: null, instructions: null }), true);
+    assert.equal(
+      isCashOnDelivery({
+        order: { ...codOrder, payment_collections: [] },
+        method: null,
+        instructions: { method: 'cod' },
+      }),
+      true,
+    );
+    const message = orderWhatsAppMessage({ order: codOrder, cashOnDelivery: true });
+    assert.match(message, /Cash on Delivery/);
+    assert.doesNotMatch(message, /bank transfer/i);
+  });
+
+  test('a bank-transfer order is not mistaken for COD', () => {
+    const bankOrder = {
+      ...codOrder,
+      payment_collections: [{ payment_sessions: [{ provider_id: 'pp_bank_transfer_manual' }] }],
+    };
+    assert.equal(isCashOnDelivery({ order: bankOrder, method: null, instructions: null }), false);
+    assert.equal(isCashOnDelivery({ order: bankOrder, method: bankMethod }), false);
+    assert.match(orderWhatsAppMessage({ order: bankOrder, cashOnDelivery: false }), /bank transfer/);
   });
 });

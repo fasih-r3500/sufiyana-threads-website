@@ -222,7 +222,9 @@ export default function CartDrawer({ open, onClose }) {
                   <span>Delivery</span>
                   <span>
                     {cart.shipping
-                      ? formatMoney(cart.shipping.amount, cart.currencyCode)
+                      ? cart.shippingTotal === 0
+                        ? 'Free'
+                        : formatMoney(cart.shippingTotal, cart.currencyCode)
                       : 'Chosen at checkout'}
                   </span>
                 </div>

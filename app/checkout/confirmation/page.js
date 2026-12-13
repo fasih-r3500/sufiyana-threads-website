@@ -82,7 +82,8 @@ export default async function ConfirmationPage() {
   const method = state.method ?? null;
   const instructions = state.instructions ?? null;
   const instructionLines = Array.isArray(instructions?.lines) ? instructions.lines : [];
-  const isBankTransfer = !isCashOnDelivery(method);
+  const cashOnDelivery = isCashOnDelivery({ order, method, instructions });
+  const isBankTransfer = !cashOnDelivery;
   const steps = Array.isArray(method?.steps) && method.steps.length > 0
     ? method.steps
     : FALLBACK_STEPS;
@@ -90,7 +91,7 @@ export default async function ConfirmationPage() {
     instructions?.hold_hours ?? method?.hold_hours ?? (isBankTransfer ? 48 : null);
 
   const waHref =
-    (whatsappEnabled ? whatsappUrl(orderWhatsAppMessage({ order, method })) : null) ??
+    (whatsappEnabled ? whatsappUrl(orderWhatsAppMessage({ order, cashOnDelivery })) : null) ??
     instructions?.whatsapp_url ??
     method?.whatsapp_url ??
     null;
