@@ -86,15 +86,21 @@ describe('the catalog asks the store for the Pakistan region', () => {
     ],
   });
 
-  /** Serve the region list given, and record the product request urls. */
+  /**
+   * Serve the region list given, and record the request urls. Like a backend
+   * whose default projection omits relations, regions carry `countries` only
+   * when the request names `*countries` in `fields`.
+   */
   function stubBackend(regions) {
     const urls = [];
     const spy = mock.method(globalThis, 'fetch', async (url) => {
       urls.push(String(url));
-      const { pathname } = new URL(url);
+      const { pathname, searchParams } = new URL(url);
+      const withCountries = (searchParams.get('fields') ?? '').split(',').includes('*countries');
+      const served = withCountries ? regions : regions.map(({ countries, ...rest }) => rest);
       const body =
         pathname === '/store/regions'
-          ? { regions, count: regions.length }
+          ? { regions: served, count: served.length }
           : pathname === '/store/collections'
             ? { collections: [], count: 0 }
             : { products: [product('prod_1', 'ST-TEST-001')], count: 1 };
