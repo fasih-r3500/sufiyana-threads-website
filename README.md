@@ -93,6 +93,13 @@ lib/
   kept for the life of the process. No metadata key is read for the size. A banner that
   cannot be measured is declared at the default 1367 x 2048 portrait (the frame of the
   repository's own collection artwork), and one server-side log line names its URL.
+- The two surfaces that show a banner have one rule each, so neither guesses:
+  - **Collection page** — the banner is shown at its measured natural shape, portrait,
+    landscape or square, contained in the hero box and never cropped.
+  - **Home grid** — every card is framed to the one shared 1367:2048 portrait crop
+    (`object-fit: cover`), so the cards keep one height and the sale ribbon always sits on
+    the same block. A landscape banner is cropped there rather than stretching the grid; a
+    card that collapsed to a landscape banner's own height would be hidden under the ribbon.
 - Image `sizes` hints follow the box each image is really painted into — a portrait banner
   contained in the 40rem hero box is not asked for at the full content width, and a home-grid
   card is asked for at one card's width for the number of cards rendered.
