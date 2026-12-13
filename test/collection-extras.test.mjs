@@ -161,7 +161,7 @@ describe('product chart wins over the collection chart', () => {
 });
 
 describe('the home-grid card image follows the metadata banner', () => {
-  // The shape the import records for WC26 (it publishes a 1367 x 2048 portrait).
+  // The WC26 banner the importer publishes measures 1367 x 2048: a portrait.
   const WC26 = {
     id: 'WC26',
     name: 'Winter Collection 2026',
@@ -274,9 +274,6 @@ describe('the catalog carries the metadata to the pages', () => {
     ...(collection.metadata ?? {}),
     collection_id: 'SC26',
     banner_image: `${MEDIA}/collection-banner-WC26.jpg`,
-    // The shape the import recorded, so nothing has to be measured here.
-    banner_width: 2400,
-    banner_height: 900,
     size_chart: collectionChart(),
   };
   // The store returns the same collection record on the product too (PRODUCT_FIELDS uses
@@ -313,28 +310,13 @@ describe('the catalog carries the metadata to the pages', () => {
     size_chart: { sizes: ['S'], rows: [{ label: 'Chest', values: [] }] },
   };
 
-  // A banner with no recorded shape at all: the catalog layer measures it, not this one.
-  const unmeasured = payload.collections.find((entry) => entry.handle === 'ac26');
-  unmeasured.metadata = {
-    ...(unmeasured.metadata ?? {}),
-    collection_id: 'AC26',
-    banner_image: `${MEDIA}/collection-banner-AC26.png`,
-  };
-
   const catalog = catalogFromStore(payload);
   const byCollection = (id) => catalog.collections.find((entry) => entry.id === id);
   const bySku = (sku) => catalog.products.find((product) => product.sku === sku);
 
-  test('the collection view carries its banner and the shape the import recorded', () => {
+  test('the collection view carries its banner', () => {
     const sc26 = byCollection('SC26');
     assert.equal(sc26.banner, `${MEDIA}/collection-banner-WC26.jpg`);
-    assert.deepEqual(sc26.bannerSize, { width: 2400, height: 900 });
-  });
-
-  test('a banner with no recorded shape leaves the measuring to the catalog layer', () => {
-    const ac26 = byCollection('AC26');
-    assert.equal(ac26.banner, `${MEDIA}/collection-banner-AC26.png`);
-    assert.equal(ac26.bannerSize, null);
   });
 
   test('a product chart overrides the collection chart', () => {
@@ -356,7 +338,6 @@ describe('the catalog carries the metadata to the pages', () => {
   test('a collection with malformed metadata renders no banner and no chart', () => {
     const md = byCollection('MD');
     assert.equal(md.banner, null);
-    assert.equal(md.bannerSize, null);
     assert.equal(bySku('ST-MD-017').sizeChart, null);
   });
 });

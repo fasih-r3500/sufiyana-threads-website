@@ -66,7 +66,7 @@ lib/
   money.js                  PKR price formatters (client-safe)
   collections.js            collection artwork, order and sale banner
   collection-extras.js      collection banner + size chart from store metadata (validated)
-  banner-dimensions.js     a banner's own shape (recorded or measured) and the image width hints
+  banner-dimensions.js      a banner's own shape (measured once) and the image width hints
   display.js                storefront display rules (see below)
   media.js                  rewrites stored media URLs onto the media host
   site.js, whatsapp.js      site constants, WhatsApp deep links
@@ -89,10 +89,10 @@ lib/
 - If the store stops answering after a catalog has loaded, the last good catalog keeps being
   served while it is refreshed in the background.
 - A collection banner is declared at **its own** shape, never at one size for every banner:
-  `banner_width` / `banner_height` from collection metadata when the import recorded them
-  (`banner_image_width` / `banner_image_height` is accepted too), otherwise measured once
-  from the image's own header bytes. A banner whose shape cannot be established keeps the
-  collection's previous fallback instead of being laid out at a guessed shape.
+  it is measured once per banner URL from the image's own header bytes and the result is
+  kept for the life of the process. No metadata key is read for the size. A banner that
+  cannot be measured is declared at the default 1367 x 2048 portrait (the frame of the
+  repository's own collection artwork), and one server-side log line names its URL.
 - Image `sizes` hints follow the box each image is really painted into — a portrait banner
   contained in the 40rem hero box is not asked for at the full content width, and a home-grid
   card is asked for at one card's width for the number of cards rendered.

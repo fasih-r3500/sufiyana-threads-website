@@ -5,7 +5,6 @@ const {
   clearBannerMeasurements,
   imageSizeFromBytes,
   measureBannerSize,
-  parseRecordedBannerSize,
   resolveBannerSize,
 } = await import('../lib/banner-dimensions.js');
 const { collectionBannerSizes, collectionCardSizes } = await import('../lib/collections.js');
@@ -97,48 +96,6 @@ function responseOf(bytes, { ok = true, cancel = () => {} } = {}) {
     },
   };
 }
-
-/* -------------------------------------------------------------------------- */
-/* Recorded metadata                                                           */
-/* -------------------------------------------------------------------------- */
-
-describe('a recorded banner shape is untrusted metadata', () => {
-  test('numbers and numeric strings are accepted', () => {
-    assert.deepEqual(parseRecordedBannerSize({ banner_width: 1367, banner_height: 2048 }), {
-      width: 1367,
-      height: 2048,
-    });
-    assert.deepEqual(parseRecordedBannerSize({ banner_width: '2000', banner_height: '1000' }), {
-      width: 2000,
-      height: 1000,
-    });
-  });
-
-  test('the banner_image_* spelling is accepted too', () => {
-    assert.deepEqual(
-      parseRecordedBannerSize({ banner_image_width: 2400, banner_image_height: 900 }),
-      { width: 2400, height: 900 },
-    );
-  });
-
-  test('a half-recorded, zero, negative, fractional or oversized pair is rejected', () => {
-    assert.equal(parseRecordedBannerSize({ banner_width: 1367 }), null);
-    assert.equal(parseRecordedBannerSize({ banner_height: 2048 }), null);
-    assert.equal(parseRecordedBannerSize({ banner_width: 0, banner_height: 2048 }), null);
-    assert.equal(parseRecordedBannerSize({ banner_width: -10, banner_height: 2048 }), null);
-    assert.equal(parseRecordedBannerSize({ banner_width: 13.67, banner_height: 2048 }), null);
-    assert.equal(parseRecordedBannerSize({ banner_width: 99999, banner_height: 2048 }), null);
-    assert.equal(parseRecordedBannerSize({ banner_width: 'wide', banner_height: 'tall' }), null);
-  });
-
-  test('absent or non-object metadata records nothing', () => {
-    assert.equal(parseRecordedBannerSize(undefined), null);
-    assert.equal(parseRecordedBannerSize(null), null);
-    assert.equal(parseRecordedBannerSize({}), null);
-    assert.equal(parseRecordedBannerSize('1367x2048'), null);
-    assert.equal(parseRecordedBannerSize([1367, 2048]), null);
-  });
-});
 
 /* -------------------------------------------------------------------------- */
 /* Measuring the bytes                                                         */
@@ -251,22 +208,38 @@ describe('measurement happens once and never throws', () => {
     assert.equal(fetches, 2);
   });
 
-  test('recorded metadata wins over measuring the image', async () => {
+});
+
+describe('a banner that cannot be measured falls back to the documented default shape', () => {
+  test('a measured banner keeps its own shape and logs nothing', async () => {
     clearBannerMeasurements();
-    let fetches = 0;
-    const size = await resolveBannerSize(
-      `${MEDIA}/d.jpg`,
-      { banner_width: 2400, banner_height: 900 },
-      {
-        fetchImpl: async () => {
-          fetches += 1;
-          return responseOf(png(10, 10));
-        },
-      },
-    );
+    const logs = [];
+    const size = await resolveBannerSize(`${MEDIA}/d.jpg`, {
+      fetchImpl: async () => responseOf(webp(2400, 900)),
+      log: (line) => logs.push(line),
+    });
 
     assert.deepEqual(size, { width: 2400, height: 900 });
-    assert.equal(fetches, 0);
+    assert.deepEqual(logs, []);
+  });
+
+  test('an unmeasurable banner is declared at the 1367 x 2048 artwork frame, logged once per URL', async () => {
+    clearBannerMeasurements();
+    const logs = [];
+    const log = (line) => logs.push(line);
+    const failing = async () => {
+      throw new Error('network down');
+    };
+
+    // The frame of every public/collection-banner-* file in this repository.
+    const expected = { width: 1367, height: 2048 };
+    assert.deepEqual(await resolveBannerSize(`${MEDIA}/e.jpg`, { fetchImpl: failing, log }), expected);
+    assert.deepEqual(await resolveBannerSize(`${MEDIA}/e.jpg`, { fetchImpl: failing, log }), expected);
+    assert.deepEqual(await resolveBannerSize(`${MEDIA}/f.jpg`, { fetchImpl: failing, log }), expected);
+
+    assert.equal(logs.length, 2);
+    assert.ok(logs[0].includes(`${MEDIA}/e.jpg`));
+    assert.ok(logs[1].includes(`${MEDIA}/f.jpg`));
   });
 });
 
