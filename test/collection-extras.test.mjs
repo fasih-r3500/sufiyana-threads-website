@@ -161,12 +161,16 @@ describe('product chart wins over the collection chart', () => {
 });
 
 describe('the home-grid card image follows the metadata banner', () => {
+  // The shape the import records for WC26 (it publishes a 1367 x 2048 portrait).
+  const WC26 = {
+    id: 'WC26',
+    name: 'Winter Collection 2026',
+    banner: `${MEDIA}/collection-banner-WC26.jpg`,
+    bannerSize: { width: 1367, height: 2048 },
+  };
+
   test('a banner is used with the collection title as its alternative text', () => {
-    const art = collectionCardArt({
-      id: 'WC26',
-      name: 'Winter Collection 2026',
-      banner: `${MEDIA}/collection-banner-WC26.jpg`,
-    });
+    const art = collectionCardArt(WC26);
 
     assert.equal(art.src, `${MEDIA}/collection-banner-WC26.jpg`);
     assert.equal(art.alt, 'Winter Collection 2026');
@@ -180,9 +184,31 @@ describe('the home-grid card image follows the metadata banner', () => {
       id: 'SC26',
       name: 'Season End Sale',
       banner: `${MEDIA}/collection-banner-WC26.jpg`,
+      bannerSize: { width: 1367, height: 2048 },
     });
 
     assert.equal(art.src, `${MEDIA}/collection-banner-WC26.jpg`);
+  });
+
+  test('a banner whose shape is unknown keeps the artwork rather than guessing a shape', () => {
+    // AC26 ships artwork, so an unmeasurable banner falls back to it instead of laying the
+    // image out at some other collection's frame.
+    const withArtwork = collectionCardArt({
+      id: 'AC26',
+      name: 'Autumn Collection 2026',
+      banner: `${MEDIA}/collection-banner-unknown.jpg`,
+      bannerSize: null,
+    });
+    assert.equal(withArtwork.src, '/collection-banner-AC26.png');
+
+    // WC26 has no artwork, so an unmeasurable banner leaves it without a card, as before.
+    const withoutArtwork = collectionCardArt({
+      id: 'WC26',
+      name: 'Winter Collection 2026',
+      banner: `${MEDIA}/collection-banner-unknown.jpg`,
+      bannerSize: null,
+    });
+    assert.equal(withoutArtwork, null);
   });
 
   test('without a banner the existing artwork is untouched', () => {
@@ -199,9 +225,14 @@ describe('the home-grid card image follows the metadata banner', () => {
   });
 });
 
-describe('the collection page banner keeps the importer banner shape', () => {
+describe('the collection page banner declares the banner\'s own shape', () => {
   // The WC26 banner the importer publishes (media host) measures 1367 x 2048: a portrait.
-  const WC26 = { id: 'WC26', name: 'Winter Collection 2026', banner: `${MEDIA}/collection-banner-WC26.jpg` };
+  const WC26 = {
+    id: 'WC26',
+    name: 'Winter Collection 2026',
+    banner: `${MEDIA}/collection-banner-WC26.jpg`,
+    bannerSize: { width: 1367, height: 2048 },
+  };
 
   test('the page banner declares the published portrait size', () => {
     const art = collectionBannerArt(WC26);
@@ -209,6 +240,14 @@ describe('the collection page banner keeps the importer banner shape', () => {
     assert.equal(art.alt, 'Winter Collection 2026');
     assert.equal(art.width, 1367);
     assert.equal(art.height, 2048);
+  });
+
+  test('a landscape banner is declared landscape, not squeezed into a portrait', () => {
+    const art = collectionBannerArt({ ...WC26, bannerSize: { width: 2400, height: 900 } });
+
+    assert.equal(art.width, 2400);
+    assert.equal(art.height, 900);
+    assert.ok(art.width > art.height);
   });
 
   test('the page banner and the home card declare the same shape', () => {
@@ -221,6 +260,11 @@ describe('the collection page banner keeps the importer banner shape', () => {
     assert.equal(collectionBannerArt({ id: 'AC26', name: 'Autumn Collection 2026', banner: null }), null);
     assert.equal(collectionBannerArt(null), null);
   });
+
+  test('a banner whose shape is unknown renders no banner instead of a guessed one', () => {
+    assert.equal(collectionBannerArt({ ...WC26, bannerSize: null }), null);
+    assert.equal(collectionBannerArt({ ...WC26, bannerSize: undefined }), null);
+  });
 });
 
 describe('the catalog carries the metadata to the pages', () => {
@@ -230,6 +274,9 @@ describe('the catalog carries the metadata to the pages', () => {
     ...(collection.metadata ?? {}),
     collection_id: 'SC26',
     banner_image: `${MEDIA}/collection-banner-WC26.jpg`,
+    // The shape the import recorded, so nothing has to be measured here.
+    banner_width: 2400,
+    banner_height: 900,
     size_chart: collectionChart(),
   };
   // The store returns the same collection record on the product too (PRODUCT_FIELDS uses
@@ -266,13 +313,28 @@ describe('the catalog carries the metadata to the pages', () => {
     size_chart: { sizes: ['S'], rows: [{ label: 'Chest', values: [] }] },
   };
 
+  // A banner with no recorded shape at all: the catalog layer measures it, not this one.
+  const unmeasured = payload.collections.find((entry) => entry.handle === 'ac26');
+  unmeasured.metadata = {
+    ...(unmeasured.metadata ?? {}),
+    collection_id: 'AC26',
+    banner_image: `${MEDIA}/collection-banner-AC26.png`,
+  };
+
   const catalog = catalogFromStore(payload);
   const byCollection = (id) => catalog.collections.find((entry) => entry.id === id);
   const bySku = (sku) => catalog.products.find((product) => product.sku === sku);
 
-  test('the collection view carries its banner', () => {
+  test('the collection view carries its banner and the shape the import recorded', () => {
     const sc26 = byCollection('SC26');
     assert.equal(sc26.banner, `${MEDIA}/collection-banner-WC26.jpg`);
+    assert.deepEqual(sc26.bannerSize, { width: 2400, height: 900 });
+  });
+
+  test('a banner with no recorded shape leaves the measuring to the catalog layer', () => {
+    const ac26 = byCollection('AC26');
+    assert.equal(ac26.banner, `${MEDIA}/collection-banner-AC26.png`);
+    assert.equal(ac26.bannerSize, null);
   });
 
   test('a product chart overrides the collection chart', () => {
@@ -294,6 +356,7 @@ describe('the catalog carries the metadata to the pages', () => {
   test('a collection with malformed metadata renders no banner and no chart', () => {
     const md = byCollection('MD');
     assert.equal(md.banner, null);
+    assert.equal(md.bannerSize, null);
     assert.equal(bySku('ST-MD-017').sizeChart, null);
   });
 });
