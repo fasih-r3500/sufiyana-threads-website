@@ -101,8 +101,8 @@ lib/
 - The cart, delivery options and payment methods are read from the store every time. Prices,
   line totals and the order total are displayed from the cart/order object the store returned;
   the browser never calculates a price or assumes free delivery.
-- A delivery option with no amount is **quoted on request**. It is never shown as free, and
-  the order cannot be completed on it.
+- A delivery option the store has not priced is **quoted on request**, never free (see
+  [Cart and checkout](#cart-and-checkout)).
 - Cash on Delivery is offered only when the store's region lists it and the selected delivery
   option is the Karachi lane. Card payment is not offered.
 - If the store stops answering after a catalog has loaded, the last good catalog keeps being
@@ -264,9 +264,10 @@ What the flow does:
   United Kingdom asks for a postcode. Saving the address also moves the cart onto that
   country's region, so the store's own region rules apply.
 - **Delivery options** are whatever the store returns for that address, with the store's
-  prices. An option with no amount is shown as **quoted on request**: it is not selectable
-  here, it is never displayed as free, and order placement is blocked with a WhatsApp hand-off
-  so a courier rate can be agreed with a person. That is the United Kingdom lane today.
+  prices. An option with no amount, or one the store marks `data.unpriced`, is shown as
+  **quoted on request**: it is not selectable here, it is never displayed as free, and order
+  placement is blocked with a WhatsApp hand-off so a courier rate can be agreed with a person.
+  That is the United Kingdom lane today.
 - **Payment methods** are the store's `/store/payment-methods?region_id=` answer. Cash on
   Delivery is only offered where the region lists it *and* the selected delivery option is the
   Karachi lane (mirroring the store's own completion guard). Card is not offered.
