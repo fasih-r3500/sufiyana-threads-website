@@ -9,7 +9,7 @@ const fixture = JSON.parse(
   await readFile(new URL('../data/fixtures/catalog.json', import.meta.url), 'utf8'),
 );
 
-const { storeRegion } = await import('../lib/store.js');
+const { storeRegion, NoPakistanRegionError } = await import('../lib/store.js');
 
 /** A Medusa region as `GET /store/regions` returns it (countries expanded). */
 const region = (id, name, currency, iso2) => ({
@@ -23,13 +23,6 @@ const region = (id, name, currency, iso2) => ({
 const uk = region('reg_uk', 'United Kingdom', 'pkr', ['gb']);
 const pakistan = region('reg_pk', 'Pakistan', 'pkr', ['pk']);
 const euro = region('reg_eu', 'Europe', 'eur', ['de']);
-
-/** The warning the explicit fallback writes, captured for assertion. */
-function captureWarnings() {
-  const warnings = [];
-  const spy = mock.method(console, 'warn', (...args) => warnings.push(args.join(' ')));
-  return { warnings, restore: () => spy.mock.restore() };
-}
 
 describe('the region that prices the storefront', () => {
   test('the Pakistan region wins when another region also uses PKR — backend order first', () => {
@@ -55,27 +48,15 @@ describe('the region that prices the storefront', () => {
     assert.equal(storeRegion([uk, upper]).id, 'reg_upper');
   });
 
-  test('no Pakistan region: the PKR region is the documented fallback, and says so', () => {
-    const { warnings, restore } = captureWarnings();
-    try {
-      assert.equal(storeRegion([euro, uk]).id, 'reg_uk');
-      assert.equal(warnings.length, 1);
-      assert.match(warnings[0], /no region covers Pakistan/);
-    } finally {
-      restore();
-    }
+  test('no region covers Pakistan: it throws instead of picking a PKR region', () => {
+    assert.throws(() => storeRegion([euro, uk]), NoPakistanRegionError);
+    assert.throws(() => storeRegion([euro]), NoPakistanRegionError);
+    assert.throws(() => storeRegion([]), NoPakistanRegionError);
   });
 
-  test('no Pakistan region and no PKR region at all: it throws instead of guessing', () => {
-    assert.throws(() => storeRegion([euro]), /No region covering Pakistan/);
-    assert.throws(() => storeRegion([]), /No region covering Pakistan/);
-  });
-
-  test('a region id a cart already records is kept, whichever region covers Pakistan', () => {
-    assert.equal(storeRegion([pakistan, uk], { regionId: 'reg_uk' }).id, 'reg_uk');
-    assert.equal(storeRegion([pakistan, uk], { regionId: 'reg_pk' }).id, 'reg_pk');
-    // A recorded id the region list no longer carries is still honoured.
-    assert.equal(storeRegion([pakistan], { regionId: 'reg_gone' }).id, 'reg_gone');
+  test('regions listed without countries: it throws rather than guessing from currency', () => {
+    const bare = ({ countries, ...rest }) => rest;
+    assert.throws(() => storeRegion([bare(uk), bare(pakistan)]), NoPakistanRegionError);
   });
 });
 
@@ -145,6 +126,22 @@ describe('the catalog asks the store for the Pakistan region', () => {
     try {
       await readStoreCatalog();
       assert.equal(productRegion(backend.urls), 'reg_pk');
+    } finally {
+      backend.restore();
+    }
+  });
+
+  test('with no Pakistan region no products are priced and the catalog is unavailable', async () => {
+    const { readStoreCatalog } = await import('../lib/store.js?regions-no-pk');
+    const backend = stubBackend([uk]);
+    try {
+      const catalog = await readStoreCatalog();
+      assert.equal(catalog.status, 'unavailable');
+      assert.match(catalog.error, /No store region covers Pakistan/);
+      const productRequests = backend.urls.filter(
+        (url) => new URL(url).pathname === '/store/products',
+      );
+      assert.equal(productRequests.length, 0);
     } finally {
       backend.restore();
     }
