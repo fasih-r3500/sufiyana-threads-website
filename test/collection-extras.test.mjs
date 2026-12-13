@@ -6,7 +6,7 @@ const { parseBannerImage, parseSizeChart, resolveSizeChart } = await import(
   '../lib/collection-extras.js'
 );
 const { collectionBannerArt, collectionCardArt } = await import('../lib/collections.js');
-const { catalogFromStore } = await import('../lib/store.js');
+const { catalogFromStore, collectionsPath, COLLECTION_FIELDS } = await import('../lib/store.js');
 
 const fixture = JSON.parse(
   await readFile(new URL('../data/fixtures/catalog.json', import.meta.url), 'utf8'),
@@ -339,5 +339,42 @@ describe('the catalog carries the metadata to the pages', () => {
     const md = byCollection('MD');
     assert.equal(md.banner, null);
     assert.equal(bySku('ST-MD-017').sizeChart, null);
+  });
+});
+
+describe('the collections request carries the metadata the pages read', () => {
+  test('the collections request asks for metadata and external_id', () => {
+    // Oracle: the live store's own responses, measured 2026-12-13. Plain
+    // `GET /store/collections?limit=100` answers
+    // `created_at,external_id,handle,id,title,updated_at` with no `metadata` key at all — the
+    // importer's banner and size chart are simply absent — while the same request with this
+    // field list answers `metadata` on every collection. Without these fields the WC26 banner
+    // and chart vanish from the storefront entirely, so the request is what the pages depend on.
+    const path = collectionsPath();
+
+    assert.match(path, /^\/store\/collections\?/);
+    for (const field of ['metadata', 'external_id', 'handle', 'title', 'id']) {
+      assert.ok(
+        COLLECTION_FIELDS.split(',').includes(field),
+        `the collection request must ask for ${field}`,
+      );
+    }
+    assert.match(path, /fields=[^&]*metadata/);
+  });
+
+  test('a collection record without the metadata field renders no banner and no chart', () => {
+    // The shape the plain response actually has (no `metadata` key), which is why the request
+    // asks for the field instead of trusting the default projection.
+    const payload = structuredClone(fixture);
+    for (const entry of payload.collections) delete entry.metadata;
+    const catalog = catalogFromStore(payload);
+
+    assert.ok(catalog.collections.length > 0);
+    for (const entry of catalog.collections) {
+      assert.equal(entry.banner, null);
+    }
+    for (const product of catalog.products) {
+      assert.equal(product.sizeChart, null);
+    }
   });
 });
