@@ -393,3 +393,32 @@
 .guide thead{background:#f1ede6}
 
 .guide p{margin:.75rem 0 0;color:#6b6256}
+
+/* Purchase controls: quantity + add to bag (the cart phase). */
+.purchase{display:flex;flex-direction:column;gap:.75rem}
+
+.quantityRow{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+
+.quantityLabel{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#6b6256}
+
+.quantityStepper{display:inline-flex;align-items:center;border:1px solid var(--sufiyana-line);border-radius:var(--sufiyana-radius-control);background:var(--sufiyana-paper);overflow:hidden}
+
+.quantityButton{width:2.4rem;height:2.4rem;border:0;background:transparent;color:var(--sufiyana-ink);font-size:1.05rem;line-height:1;cursor:pointer;transition:background-color .2s ease}
+
+.quantityButton:hover:not(:disabled){background:var(--sufiyana-sand)}
+
+.quantityButton:disabled{opacity:.35;cursor:not-allowed}
+
+.quantityValue{min-width:2rem;text-align:center;font-size:.9rem;font-variant-numeric:tabular-nums}
+
+.addToBag{width:100%;min-height:3.1rem;padding:.9rem 1.75rem;border:1.5px solid var(--sufiyana-gold);border-radius:var(--sufiyana-radius-control);background:var(--sufiyana-gold);color:#fff;font-family:var(--font-poppins),sans-serif;font-size:.82rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:background-color .2s ease,color .2s ease,opacity .2s ease}
+
+.addToBag:hover:not(:disabled){background:transparent;color:var(--sufiyana-gold)}
+
+.addToBag:disabled{opacity:.55;cursor:not-allowed}
+
+.addToBagMessage{margin:0;font-size:.82rem;line-height:1.6;color:#0e6b3a}
+
+.addToBagError{margin:0;font-size:.82rem;line-height:1.6;color:#a12f2f}
+
+.addToBagLink{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}

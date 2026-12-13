@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { NAV_LINKS } from '@/lib/site';
+import CartDrawer from '@/components/CartDrawer/CartDrawer';
 import styles from './Header.module.css';
 
 const CartIcon = () => (
@@ -54,6 +55,7 @@ const CloseIcon = () => (
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -69,6 +71,13 @@ export default function Header() {
       document.body.style.overflow = '';
     };
   }, [menuOpen]);
+
+  // "Add to bag" opens the drawer on desktop and mobile alike.
+  useEffect(() => {
+    const openCart = () => setCartOpen(true);
+    window.addEventListener('cart:open', openCart);
+    return () => window.removeEventListener('cart:open', openCart);
+  }, []);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -92,9 +101,14 @@ export default function Header() {
           </div>
 
           <div className={styles.rightIcons}>
-            <Link href="/cart" aria-label="Cart" className={styles.iconBtn}>
+            <button
+              type="button"
+              aria-label="Open bag"
+              className={styles.iconBtn}
+              onClick={() => setCartOpen(true)}
+            >
               <CartIcon />
-            </Link>
+            </button>
 
             <button
               type="button"
@@ -145,6 +159,8 @@ export default function Header() {
       </aside>
 
       <div className={styles.spacer} />
+
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
     </>
   );
 }
