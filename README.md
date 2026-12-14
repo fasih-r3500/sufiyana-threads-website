@@ -3,12 +3,14 @@
 **Live @ sufiyanathreads.com**
 
 The customer-facing storefront for Sufiyana Threads, a Pakistani clothing label: the
-home page, collections, product pages, About, Contact, SEO and the marketing hooks.
+home page, collections, product pages, cart and checkout, About, Contact, SEO and the
+marketing hooks.
 
 ## Stack
 
 - **Next.js 16** (App Router, React 19), CSS Modules for the design system
-- **Medusa store API**, read-only, for the published catalog (PKR via the Pakistan region)
+- **Medusa store API** for the published catalog, carts, delivery options, payment methods
+  and orders (PKR regions, publishable key server-side only)
 - **R2** (or any object store) for product photography
 - Tailwind's preflight only; every component styles itself with a CSS Module
 
@@ -26,10 +28,11 @@ With no store configured the storefront renders the offline sample catalog in
 `data/fixtures/catalog.json` — a captured Store API response shape (`/store/regions` and
 `/store/products` with the fields `lib/store.js` requests) holding sample values — through the
 same reader the live store uses, so the pages work without the backend. When the store
-variables are set, the pages read the live catalog.
+variables are set, the pages read the live catalog. Cart and checkout need the live store:
+without it they show a connecting message rather than an invented price.
 
 ```bash
-npm test   # catalog reader against the fixture, store cache under a backend outage, media URL rewrite
+npm test   # catalog + cart/checkout rules: addresses, the unpriced UK lane, a PK bank-transfer order
 ```
 
 ## Environment variables
@@ -54,16 +57,29 @@ app/
   shop/                     collections + all products
   about/                    the brand story
   contact/                  contact details + message form
+  cart/                     the basket, quantity changes and totals from the store
+  checkout/                 address, delivery, payment, order placement
+  checkout/confirmation/    order reference, next steps and the WhatsApp hand-off
   [collection_id]/          collection listing (filter, sort, load more)
-  [collection_id]/[id]/     product detail (gallery, sizes, size chart, stock state, reviews)
+  [collection_id]/[id]/     product detail (gallery, sizes, size chart, stock state, add to bag, reviews)
   robots.js, sitemap.js     SEO
 components/                 one folder per UI component, with its CSS Module
+  CartDrawer/               the bag drawer opened by the header and by "Add to bag"
 data/fixtures/              offline sample catalog
 lib/
   store.js                  read-only store API client (Pakistan region, retries, graceful failure)
   catalog.js                view models for the pages, store or fixture
   reviews.js                read-only client for the store's review route
-  money.js                  PKR price formatters (client-safe)
+  checkout/
+    store-client.js         server-side store API client for carts, checkout and orders
+    address.js              per-country address rules (PK province/city, UK postcode)
+    lanes.js                delivery/payment decisions (unpriced lane, COD restriction)
+    flow.js                 order placement orchestration (testable with a mock client)
+    cart-service.js         cart/checkout reads and mutations, cookie-backed cart id
+    actions.js              Server Actions used by the forms and the drawer
+    session.js              the cart and order cookies (HttpOnly)
+    cart-view.js, order-view.js  store objects -> the shapes the pages render
+  money.js                  price formatters (client-safe)
   collections.js            collection artwork, order and sale banner
   collection-extras.js      collection banner + size chart from store metadata (validated)
   display.js                storefront display rules (see below)
@@ -82,9 +98,13 @@ lib/
 - A product whose variants allow backorder with an empty inventory pool renders as
   **made to order**; a product at zero stock without backorder renders as **sold out**. Both
   states show on the product card and the product page.
-- No buy affordance is rendered: Add to Cart, Buy Now and the quantity stepper belong to the
-  cart phase.
-- Read-only: the storefront makes no cart, checkout, order or write request.
+- The cart, delivery options and payment methods are read from the store every time. Prices,
+  line totals and the order total are displayed from the cart/order object the store returned;
+  the browser never calculates a price or assumes free delivery.
+- A delivery option the store has not priced is **quoted on request**, never free (see
+  [Cart and checkout](#cart-and-checkout)).
+- Cash on Delivery is offered only when the store's region lists it and the selected delivery
+  option is the Karachi lane. Card payment is not offered.
 - If the store stops answering after a catalog has loaded, the last good catalog keeps being
   served while it is refreshed in the background.
 
@@ -227,6 +247,45 @@ Reviews and ratings are read from the store's review route at request time
 **No reviewer name, review text or snapshot of the rows is committed to this repository.** If
 the route is unreachable, both surfaces show the empty state rather than an invented one.
 
+## Cart and checkout
+
+The shopping flow is server-first. A cart id sits in an HttpOnly cookie (`st_cart_id`), so the
+bag survives a reload and the cart page and drawer read the same store cart. The publishable
+key stays on the server: every cart/checkout call goes through `lib/checkout/store-client.js`,
+reached only from Server Components and Server Actions.
+
+What the flow does:
+
+- **Add to bag and quantity changes** on the product page, in the drawer and on `/cart`.
+  Requested quantities are clamped to 1–10 and updated through the store's line-item routes.
+- **Address** on `/checkout`: the country choices are the store's regions. Pakistan asks for
+  a province and a city (the city select groups cities under provinces, and Karachi is only
+  offered under Sindh — the store's Karachi zone is matched on `pk` / `SD` / `Karachi`). The
+  United Kingdom asks for a postcode. Saving the address also moves the cart onto that
+  country's region, so the store's own region rules apply.
+- **Delivery options** are whatever the store returns for that address, with the store's
+  prices. An option with no amount, or one the store marks `data.unpriced`, is shown as
+  **quoted on request**: it is not selectable here, it is never displayed as free, and order
+  placement is blocked with a WhatsApp hand-off so a courier rate can be agreed with a person.
+  That is the United Kingdom lane today.
+- **Payment methods** are the store's `/store/payment-methods?region_id=` answer. Cash on
+  Delivery is only offered where the region lists it *and* the selected delivery option is the
+  Karachi lane (mirroring the store's own completion guard). Card is not offered.
+- **Order placement** creates the payment collection/session for the chosen provider, then
+  completes the cart. It reports only what the store answered: an order redirects to the
+  confirmation page; a refusal (unpriced lane, COD outside Karachi, sold-out race, backend
+  error) comes back as a readable message on `/checkout`. Nothing is reported as a success
+  unless the store returned an order.
+- **Confirmation** (`/checkout/confirmation`) reads the order back from the store, shows the
+  `#ST-<display_id>` reference, the order's own totals, the delivery address and the payment
+  instructions the store's payment session published (bank details when configured, the
+  amount, the reference). The primary action is the WhatsApp hand-off with a pre-filled message
+  carrying the reference and total. For a bank transfer the page says the order is held for 48
+  hours while the transfer clears.
+
+Failure states are explicit: no delivery option for the address, an option with no price, and
+any backend error each render a sentence a buyer can act on — never a silent success.
+
 ## Display rules
 
 `lib/display.js` holds the two storefront-only display rules:
@@ -253,7 +312,10 @@ both recorded here so they are not rediscovered:
    from its own review service; this port reads them from `GET /store/reviews` (see
    [Customer reviews](#customer-reviews)). No sample reviews ship with the offline fixture.
 
-Cart, checkout, payments, order states and UK delivery are out of scope here.
+Cart, checkout, payments and the confirmation page are implemented in this repository (see
+[Cart and checkout](#cart-and-checkout)). The backend's order emails, admin buttons and card
+payment remain outside the storefront's scope; the United Kingdom lane is deliberately left
+unpriced until the captain sets a courier rate.
 
 ## License
 

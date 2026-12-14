@@ -9,6 +9,7 @@ import { formatPkr } from '@/lib/money';
 import { SITE_URL } from '@/lib/site';
 import { whatsappEnabled, whatsappUrl } from '@/lib/whatsapp';
 import { useAutoplayVideo } from '@/components/Motion/useAutoplayAllowed';
+import { addItemAction } from '@/lib/checkout/actions';
 import styles from './ProductDetail.module.css';
 import reviewStyles from '@/components/LatestReviews/ReviewCards.module.css';
 
@@ -92,7 +93,12 @@ const TRUST = [
 
 export default function ProductView({ product, reviews = [], rating = null }) {
   const [selectedImage, setSelectedImage] = useState(0);
-  const [selectedSize, setSelectedSize] = useState(null);
+  // A one-size piece has exactly one variant: preselect it so the bag button works.
+  const [selectedSize, setSelectedSize] = useState(
+    product.sizes.length === 1 ? product.sizes[0] : null,
+  );
+  const [quantity, setQuantity] = useState(1);
+  const [bagState, setBagState] = useState({ status: 'idle', message: '' });
   const [reviewsOpen, setReviewsOpen] = useState(false);
   const [craftPlaying, setCraftPlaying] = useState(false);
   const [mainLoaded, setMainLoaded] = useState(false);
@@ -133,6 +139,28 @@ export default function ProductView({ product, reviews = [], rating = null }) {
   // Only what the review route reports: no seeded or imported rating is shown.
   const reviewCount = rating?.count ?? reviews.length;
   const reviewScore = rating?.average ?? null;
+
+  const chosenVariant =
+    product.sizeVariants?.find((entry) => entry.size === selectedSize) ??
+    (product.sizeVariants?.length === 1 ? product.sizeVariants[0] : null);
+
+  const addToBag = async () => {
+    if (!chosenVariant || bagState.status === 'adding') return;
+    setBagState({ status: 'adding', message: '' });
+
+    const result = await addItemAction({
+      variantId: chosenVariant.variantId,
+      quantity,
+    });
+
+    if (!result.ok) {
+      setBagState({ status: 'error', message: result.error });
+      return;
+    }
+
+    setBagState({ status: 'added', message: 'Added to your bag.' });
+    window.dispatchEvent(new CustomEvent('cart:open'));
+  };
 
   return (
     <div className={styles.page}>
@@ -379,7 +407,65 @@ export default function ProductView({ product, reviews = [], rating = null }) {
             </details>
           </div>
 
-          {/* Quantity, Add to Cart and Buy Now: owned by the cart phase, which ships them with a working cart. */}
+          {/* Quantity and Add to Bag: every price and total still comes from the store. */}
+          <div className={styles.purchase}>
+            <div className={styles.quantityRow}>
+              <span className={styles.quantityLabel}>Quantity</span>
+              <div className={styles.quantityStepper}>
+                <button
+                  type="button"
+                  className={styles.quantityButton}
+                  onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+                  disabled={quantity <= 1}
+                  aria-label="Decrease quantity"
+                >
+                  −
+                </button>
+                <span className={styles.quantityValue} aria-live="polite">
+                  {quantity}
+                </span>
+                <button
+                  type="button"
+                  className={styles.quantityButton}
+                  onClick={() => setQuantity((value) => Math.min(10, value + 1))}
+                  disabled={quantity >= 10}
+                  aria-label="Increase quantity"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className={styles.addToBag}
+              onClick={addToBag}
+              disabled={product.soldOut || !chosenVariant || bagState.status === 'adding'}
+              title={!chosenVariant ? 'Choose a size first' : undefined}
+            >
+              {bagState.status === 'adding'
+                ? 'Adding…'
+                : product.soldOut
+                  ? 'Sold out'
+                  : !chosenVariant
+                    ? 'Choose a size'
+                    : 'Add to bag'}
+            </button>
+
+            {bagState.status === 'added' ? (
+              <p className={styles.addToBagMessage} role="status">
+                {bagState.message}{' '}
+                <Link href="/cart" className={styles.addToBagLink}>
+                  View your bag
+                </Link>
+              </p>
+            ) : null}
+            {bagState.status === 'error' ? (
+              <p className={styles.addToBagError} role="alert">
+                {bagState.message}
+              </p>
+            ) : null}
+          </div>
 
           {whatsappEnabled ? (
             <a
