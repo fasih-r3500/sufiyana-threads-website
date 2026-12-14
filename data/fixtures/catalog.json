@@ -1,6 +1,6 @@
 {
   "_fixture": {
-    "shape": "Captured Medusa v2 Store API response shape: GET /store/regions and GET /store/products?region_id=<PKR region>&fields=*categories,*variants,*variants.calculated_price,*options,+metadata,+variants.inventory_quantity (the same request lib/store.js makes).",
+    "shape": "Captured Medusa v2 Store API response shape: GET /store/regions and GET /store/products?region_id=<Pakistan region>&fields=*categories,*variants,*variants.calculated_price,*options,+metadata,+variants.inventory_quantity (the same request lib/store.js makes).",
     "note": "Sample values only. Image urls point at repository-local sample images instead of the R2 media host. allow_backorder is true for MD, AC26, NB and AT (the orderable-after-sold-out toggle) and false for SC26, as the import sets it. No real order, customer or catalog state is stored here."
   },
   "regions": [
@@ -9,7 +9,17 @@
       "name": "Pakistan",
       "currency_code": "pkr",
       "automatic_taxes": true,
-      "metadata": null
+      "metadata": null,
+      "countries": [
+        {
+          "id": "country_fixture_pk",
+          "iso_2": "pk",
+          "iso_3": "pak",
+          "num_code": 586,
+          "name": "Pakistan",
+          "display_name": "Pakistan"
+        }
+      ]
     }
   ],
   "products": [
