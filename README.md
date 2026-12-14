@@ -72,7 +72,7 @@ lib/
   reviews.js                read-only client for the store's review route
   checkout/
     store-client.js         server-side store API client for carts, checkout and orders
-    address.js              per-country address rules (PK province/city, UK postcode)
+    address.js              per-country address rules (PK city list + province, UK postcode)
     lanes.js                delivery/payment decisions (unpriced lane, COD restriction)
     flow.js                 order placement orchestration (testable with a mock client)
     cart-service.js         cart/checkout reads and mutations, cookie-backed cart id
@@ -103,8 +103,8 @@ lib/
   the browser never calculates a price or assumes free delivery.
 - A delivery option the store has not priced is **quoted on request**, never free (see
   [Cart and checkout](#cart-and-checkout)).
-- Cash on Delivery is offered only when the store's region lists it and the selected delivery
-  option is the Karachi lane. Card payment is not offered.
+- Cash on Delivery is offered only when the store's region lists it, the delivery address is in
+  Karachi, and the selected delivery option is the Karachi lane. Card payment is not offered.
 - If the store stops answering after a catalog has loaded, the last good catalog keeps being
   served while it is refreshed in the background.
 
@@ -259,18 +259,24 @@ What the flow does:
 - **Add to bag and quantity changes** on the product page, in the drawer and on `/cart`.
   Requested quantities are clamped to 1–10 and updated through the store's line-item routes.
 - **Address** on `/checkout`: the country choices are the store's regions. Pakistan asks for
-  a province and a city (the city select groups cities under provinces, and Karachi is only
-  offered under Sindh — the store's Karachi zone is matched on `pk` / `SD` / `Karachi`). The
-  United Kingdom asks for a postcode. Saving the address also moves the cart onto that
-  country's region, so the store's own region rules apply.
+  a **city from a fixed list** — Karachi first, then the cities the shop sells to, then
+  "another city in Pakistan" with a province — and the province follows the city (Karachi is
+  Sindh), so the store's Karachi zone is matched on `pk` / `SD` / `Karachi` without a typed
+  spelling deciding it. The city list and the city → province map live in
+  `lib/checkout/address.js`. The United Kingdom asks for a postcode. Saving the address also
+  moves the cart onto that country's region, so the store's own region rules apply.
 - **Delivery options** are whatever the store returns for that address, with the store's
   prices. An option with no amount, or one the store marks `data.unpriced`, is shown as
   **quoted on request**: it is not selectable here, it is never displayed as free, and order
   placement is blocked with a WhatsApp hand-off so a courier rate can be agreed with a person.
   That is the United Kingdom lane today.
-- **Payment methods** are the store's `/store/payment-methods?region_id=` answer. Cash on
-  Delivery is only offered where the region lists it *and* the selected delivery option is the
-  Karachi lane (mirroring the store's own completion guard). Card is not offered.
+- **Payment methods** are the store's `/store/payment-methods?region_id=` answer, narrowed by
+  `paymentChoices` in `lib/checkout/lanes.js` — the one function that reads the store's own
+  `delivery_restriction` field. A method the store marks `karachi` is offered only when the
+  address is in Karachi *and* the selected delivery option is the Karachi lane, which is what
+  the store's completion guard checks. When cash on delivery is not on offer, the option is not
+  rendered and one sentence says why and what to do instead (pay by bank transfer, or choose
+  the Karachi delivery option). Card is not offered.
 - **Order placement** creates the payment collection/session for the chosen provider, then
   completes the cart. It reports only what the store answered: an order redirects to the
   confirmation page; a refusal (unpriced lane, COD outside Karachi, sold-out race, backend

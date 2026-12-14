@@ -2,15 +2,19 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  OTHER_CITY,
+  PK_CITIES,
   PK_PROVINCES,
-  citiesForProvince,
+  cityFromInput,
+  provinceForCity,
   validateCheckoutAddress,
   validateCheckoutContact,
 } from '../lib/checkout/address.js';
 import {
   CHECKOUT_MESSAGES,
-  availablePaymentMethods,
   checkoutBlockers,
+  isKarachiAddress,
+  paymentChoices,
   shippingOptionView,
 } from '../lib/checkout/lanes.js';
 import { checkoutCountries, defaultRegion, regionForCountry } from '../lib/checkout/regions.js';
@@ -31,6 +35,13 @@ const pkAddress = {
   city: 'Karachi',
   province: 'SD',
   country_code: 'PK',
+};
+
+const lahoreAddress = {
+  ...pkAddress,
+  address_1: 'House 12, Gulberg III',
+  city: 'Lahore',
+  province: 'PB',
 };
 
 const ukAddress = {
@@ -160,29 +171,79 @@ function mockClient({ cart, options = [], methods = [], completion = null, failO
 /* -------------------------------------------------------------------------- */
 
 describe('checkout address rules per country', () => {
-  test('a Pakistani address needs a province and a city', () => {
+  test('a Pakistani address needs a city, and a province only when the city is not listed', () => {
     const complete = validateCheckoutAddress(pkAddress);
     assert.equal(complete.ok, true);
     assert.equal(complete.address.country_code, 'pk');
     assert.equal(complete.address.province, 'SD');
     assert.equal(complete.address.city, 'Karachi');
 
-    const noProvince = validateCheckoutAddress({ ...pkAddress, province: '' });
-    assert.equal(noProvince.ok, false);
-    assert.match(noProvince.errors.province, /province/i);
+    // A listed city already carries its province; an unlisted one needs one.
+    const listedWithoutProvince = validateCheckoutAddress({ ...pkAddress, province: '' });
+    assert.equal(listedWithoutProvince.ok, true);
+
+    const unlistedWithoutProvince = validateCheckoutAddress({
+      ...pkAddress,
+      city: OTHER_CITY,
+      city_other: 'Thatta',
+      province: '',
+    });
+    assert.equal(unlistedWithoutProvince.ok, false);
+    assert.match(unlistedWithoutProvince.errors.province, /province/i);
 
     const noCity = validateCheckoutAddress({ ...pkAddress, city: '' });
     assert.equal(noCity.ok, false);
     assert.match(noCity.errors.city, /city/i);
   });
 
-  test('Karachi is only valid with Sindh, because that is the store zone it matches', () => {
+  test('the province follows the city, so Karachi always reaches the store as Sindh', () => {
+    // A stale or crafted province is corrected from the city, never carried
+    // through: the store's Karachi zone matches on `SD` + `Karachi`.
     const mismatched = validateCheckoutAddress({ ...pkAddress, province: 'PB' });
-    assert.equal(mismatched.ok, false);
-    assert.match(mismatched.errors.province, /Karachi is in Sindh/i);
+    assert.equal(mismatched.ok, true);
+    assert.equal(mismatched.address.province, 'SD');
 
-    const sindh = validateCheckoutAddress({ ...pkAddress, province: 'SD', city: 'Karachi' });
-    assert.equal(sindh.ok, true);
+    const withoutProvince = validateCheckoutAddress({ ...pkAddress, province: '' });
+    assert.equal(withoutProvince.ok, true);
+    assert.equal(withoutProvince.address.province, 'SD');
+
+    const lahore = validateCheckoutAddress(lahoreAddress);
+    assert.equal(lahore.address.province, 'PB');
+  });
+
+  test('the city is a fixed choice, Karachi first, with a way to say "somewhere else"', () => {
+    assert.equal(PK_CITIES[0].city, 'Karachi');
+    assert.equal(PK_CITIES[0].province, 'SD');
+    assert.ok(PK_CITIES.some((entry) => entry.city === 'Lahore' && entry.province === 'PB'));
+    assert.ok(PK_CITIES.length >= PK_PROVINCES.length);
+
+    // A listed city needs no separate province.
+    assert.equal(provinceForCity('Karachi'), 'SD');
+    assert.equal(provinceForCity('karachi'), 'SD');
+    assert.equal(provinceForCity('Karachi Cantt'), null);
+
+    // "Another city" carries the typed name and the buyer's province.
+    const other = validateCheckoutAddress({
+      ...pkAddress,
+      city: OTHER_CITY,
+      city_other: 'Thatta',
+      province: 'SD',
+    });
+    assert.equal(other.ok, true);
+    assert.equal(other.address.city, 'Thatta');
+    assert.equal(other.address.province, 'SD');
+
+    const otherWithoutProvince = validateCheckoutAddress({
+      ...pkAddress,
+      city: OTHER_CITY,
+      city_other: 'Thatta',
+      province: '',
+    });
+    assert.equal(otherWithoutProvince.ok, false);
+    assert.match(otherWithoutProvince.errors.province, /province/i);
+
+    assert.equal(cityFromInput({ city: OTHER_CITY, city_other: ' Thatta ' }), 'Thatta');
+    assert.equal(cityFromInput({ city: 'Karachi', city_other: '' }), 'Karachi');
   });
 
   test('a United Kingdom address needs a postcode, not a province', () => {
@@ -212,11 +273,14 @@ describe('checkout address rules per country', () => {
     assert.equal(validateCheckoutContact({ email: 'Ayesha@Example.com' }).email, 'ayesha@example.com');
   });
 
-  test('the province list offers Karachi under Sindh and nowhere else', () => {
+  test('the city list offers Karachi under Sindh and nowhere else', () => {
     const sindh = PK_PROVINCES.find((entry) => entry.code === 'SD');
     assert.ok(sindh.cities.includes('Karachi'));
-    assert.equal(citiesForProvince('PB').includes('Karachi'), false);
-    assert.deepEqual(citiesForProvince('unknown'), []);
+    assert.deepEqual(
+      PK_CITIES.filter((entry) => entry.city === 'Karachi').map((entry) => entry.province),
+      ['SD'],
+    );
+    assert.equal(provinceForCity('Lahore'), 'PB');
   });
 });
 
@@ -289,7 +353,11 @@ describe('delivery option pricing and payment availability', () => {
     const renamedPakistan = shippingOptionView({ ...pakistanOption, name: 'Karachi & beyond' });
     assert.equal(renamedPakistan.isKarachiLane, false);
     assert.deepEqual(
-      availablePaymentMethods([bankMethod, codMethod], renamedPakistan).map((m) => m.method),
+      paymentChoices({
+        methods: [bankMethod, codMethod],
+        address: validateCheckoutAddress(pkAddress).address,
+        shippingOption: renamedPakistan,
+      }).methods.map((m) => m.method),
       ['bank_transfer'],
     );
 
@@ -303,25 +371,111 @@ describe('delivery option pricing and payment availability', () => {
     assert.equal(view.quotedOnRequest, false);
   });
 
-  test('Cash on Delivery is only offered with the Karachi lane', () => {
-    const karachiView = shippingOptionView(karachiOption);
-    const pakistanView = shippingOptionView(pakistanOption);
+  test('a Karachi address with the Karachi lane is offered Cash on Delivery', () => {
+    const choices = paymentChoices({
+      methods: [bankMethod, codMethod],
+      address: validateCheckoutAddress(pkAddress).address,
+      shippingOption: shippingOptionView(karachiOption),
+    });
 
     assert.deepEqual(
-      availablePaymentMethods([bankMethod, codMethod], karachiView).map((method) => method.method),
+      choices.methods.map((method) => method.method),
       ['bank_transfer', 'cod'],
     );
+    assert.equal(choices.cashOnDeliveryNotice, null);
+    assert.equal(isKarachiAddress({ country_code: 'PK', city: 'Karāchi' }), true);
+    assert.equal(isKarachiAddress({ country_code: 'pk', city: 'Lahore' }), false);
+    assert.equal(isKarachiAddress({ country_code: 'gb', city: 'Karachi' }), false);
+  });
+
+  test('a Lahore address is not offered Cash on Delivery and is told why', () => {
+    const choices = paymentChoices({
+      methods: [bankMethod, codMethod],
+      address: validateCheckoutAddress(lahoreAddress).address,
+      shippingOption: shippingOptionView(pakistanOption),
+    });
+
     assert.deepEqual(
-      availablePaymentMethods([bankMethod, codMethod], pakistanView).map((method) => method.method),
+      choices.methods.map((method) => method.method),
       ['bank_transfer'],
     );
-    // The UK region's own list already has no COD; nothing is invented here.
+    assert.match(choices.cashOnDeliveryNotice, /cash on delivery is available in Karachi only/i);
+    assert.match(choices.cashOnDeliveryNotice, /bank transfer/i);
+  });
+
+  test('a Karachi address keeps Cash on Delivery off a delivery lane the store refuses it on', () => {
+    const choices = paymentChoices({
+      methods: [bankMethod, codMethod],
+      address: validateCheckoutAddress(pkAddress).address,
+      shippingOption: shippingOptionView(pakistanOption),
+    });
+
     assert.deepEqual(
-      availablePaymentMethods([bankMethod], shippingOptionView(ukOption)).map(
-        (method) => method.method,
-      ),
+      choices.methods.map((method) => method.method),
       ['bank_transfer'],
     );
+    assert.match(choices.cashOnDeliveryNotice, /Karachi delivery option/i);
+  });
+
+  test('a United Kingdom address is offered neither Cash on Delivery nor an explanation of it', () => {
+    // The UK region's own list already has no COD, so there is no promise to explain.
+    const choices = paymentChoices({
+      methods: [bankMethod],
+      address: validateCheckoutAddress(ukAddress).address,
+      shippingOption: shippingOptionView(ukOption),
+    });
+
+    assert.deepEqual(
+      choices.methods.map((method) => method.method),
+      ['bank_transfer'],
+    );
+    assert.equal(choices.cashOnDeliveryNotice, null);
+
+    // Even a caller who lets COD through cannot get it offered for a UK address.
+    const withCod = paymentChoices({
+      methods: [bankMethod, codMethod],
+      address: validateCheckoutAddress(ukAddress).address,
+      shippingOption: shippingOptionView({ ...ukOption, amount: 500, data: { unpriced: false } }),
+    });
+    assert.deepEqual(
+      withCod.methods.map((method) => method.method),
+      ['bank_transfer'],
+    );
+  });
+
+  test('changing the address from Karachi to Lahore removes Cash on Delivery before submission', () => {
+    const methods = [bankMethod, codMethod];
+    // The buyer picked the Karachi lane while the address said Karachi.
+    const shippingOption = shippingOptionView(karachiOption);
+
+    const karachi = paymentChoices({
+      methods,
+      address: validateCheckoutAddress(pkAddress).address,
+      shippingOption,
+    });
+    assert.equal(karachi.methods.some((method) => method.method === 'cod'), true);
+
+    // The same saved option, with the address edited to Lahore: the address now
+    // decides, so the option is gone and the reason is shown.
+    const lahore = paymentChoices({
+      methods,
+      address: validateCheckoutAddress(lahoreAddress).address,
+      shippingOption,
+    });
+    assert.equal(lahore.methods.some((method) => method.method === 'cod'), false);
+    assert.match(lahore.cashOnDeliveryNotice, /cash on delivery is available in Karachi only/i);
+
+    // The last step refuses it too, before any payment session is created.
+    const blockers = checkoutBlockers({
+      cart: cartFor(lahoreAddress, {
+        shippingMethod: { id: 'sm_1', shipping_option_id: 'so_karachi', amount: 0 },
+      }),
+      shippingOption,
+      paymentMethod: codMethod,
+    });
+    const blocked = blockers.find((blocker) => blocker.code === 'payment_unavailable');
+    assert.ok(blocked);
+    assert.match(blocked.message, /Karachi/i);
   });
 
   test('an unpriced UK option blocks completion with a quoted-on-request message', () => {

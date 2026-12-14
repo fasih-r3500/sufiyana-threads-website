@@ -3,7 +3,13 @@
 import { useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveAddressAction } from '@/lib/checkout/actions';
-import { PK_PROVINCES, citiesForProvince, countryRule } from '@/lib/checkout/address';
+import {
+  OTHER_CITY,
+  PK_CITIES,
+  PK_PROVINCES,
+  countryRule,
+  provinceForCity,
+} from '@/lib/checkout/address';
 import styles from './Checkout.module.css';
 
 function FieldError({ error }) {
@@ -14,23 +20,34 @@ function FieldError({ error }) {
 /**
  * Contact email and delivery address.
  *
- * The country list is the store's own regions. Pakistan asks for province and
- * city (the store's Karachi zone is matched on Sindh + Karachi); the United
- * Kingdom asks for a postcode. The rules live in `lib/checkout/address.js` and
- * are enforced again on the server before the cart is updated.
+ * The country list is the store's own regions. Pakistan asks for a city from a
+ * fixed list — Karachi first, then the cities the shop sells to, plus "another
+ * city". The province follows the city (Karachi is Sindh), so the store's
+ * Karachi zone is matched on `SD` + `Karachi` without the buyer having to pick
+ * the province correctly. The United Kingdom asks for a postcode. The rules live
+ * in `lib/checkout/address.js` and are enforced again on the server before the
+ * cart is updated.
  */
 export default function AddressForm({ countries = [], address = null, email = '', hasAddress }) {
   const router = useRouter();
   const [state, formAction, pending] = useActionState(saveAddressAction, {});
 
   const initialCountry = String(address?.country_code ?? countries[0]?.code ?? 'pk').toLowerCase();
+  const savedCity = String(address?.city ?? '');
+  // A saved Pakistani city the list does not know (typed before the list existed)
+  // opens the "another city" field with the saved name, rather than being lost.
+  const savedListedProvince = initialCountry === 'pk' ? provinceForCity(savedCity) : null;
+  const savedUnlistedCity = Boolean(savedCity) && initialCountry === 'pk' && !savedListedProvince;
   const [country, setCountry] = useState(initialCountry);
-  const [province, setProvince] = useState(String(address?.province ?? '').toUpperCase());
-  const [city, setCity] = useState(String(address?.city ?? ''));
+  const [province, setProvince] = useState(
+    savedListedProvince ?? String(address?.province ?? '').toUpperCase(),
+  );
+  const [city, setCity] = useState(savedUnlistedCity ? OTHER_CITY : savedCity);
+  const [cityOther, setCityOther] = useState(savedUnlistedCity ? savedCity : '');
 
   const rule = countryRule(country);
-  const cities = citiesForProvince(province);
   const fieldErrors = state?.fieldErrors ?? {};
+  const listingAnotherCity = city === OTHER_CITY;
 
   useEffect(() => {
     if (state?.ok) router.refresh();
@@ -174,6 +191,7 @@ export default function AddressForm({ countries = [], address = null, email = ''
                 setCountry(event.target.value);
                 setProvince('');
                 setCity('');
+                setCityOther('');
               }}
               aria-invalid={Boolean(fieldErrors.country_code)}
               required
@@ -189,34 +207,6 @@ export default function AddressForm({ countries = [], address = null, email = ''
 
           {rule.requiresProvince ? (
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="checkout-province">
-                {rule.provinceLabel}
-              </label>
-              <select
-                id="checkout-province"
-                className={styles.select}
-                name="province"
-                value={province}
-                onChange={(event) => {
-                  setProvince(event.target.value);
-                  setCity('');
-                }}
-                aria-invalid={Boolean(fieldErrors.province)}
-                required
-              >
-                <option value="">Choose a province</option>
-                {PK_PROVINCES.map((entry) => (
-                  <option key={entry.code} value={entry.code}>
-                    {entry.name}
-                  </option>
-                ))}
-              </select>
-              <FieldError error={fieldErrors.province} />
-            </div>
-          ) : null}
-
-          {rule.requiresProvince ? (
-            <div className={styles.field}>
               <label className={styles.label} htmlFor="checkout-city">
                 {rule.cityLabel}
               </label>
@@ -225,17 +215,22 @@ export default function AddressForm({ countries = [], address = null, email = ''
                 className={styles.select}
                 name="city"
                 value={city}
-                onChange={(event) => setCity(event.target.value)}
-                disabled={!province}
+                onChange={(event) => {
+                  const chosen = event.target.value;
+                  setCity(chosen);
+                  const listedProvince = provinceForCity(chosen);
+                  if (listedProvince) setProvince(listedProvince);
+                }}
                 aria-invalid={Boolean(fieldErrors.city)}
                 required
               >
-                <option value="">{province ? 'Choose a city' : 'Choose a province first'}</option>
-                {cities.map((entry) => (
-                  <option key={entry} value={entry}>
-                    {entry}
+                <option value="">Choose a city</option>
+                {PK_CITIES.map((entry) => (
+                  <option key={entry.city} value={entry.city}>
+                    {entry.city}
                   </option>
                 ))}
+                <option value={OTHER_CITY}>Another city in Pakistan</option>
               </select>
               <FieldError error={fieldErrors.city} />
             </div>
@@ -256,6 +251,54 @@ export default function AddressForm({ countries = [], address = null, email = ''
               <FieldError error={fieldErrors.city} />
             </div>
           )}
+
+          {rule.requiresProvince && listingAnotherCity ? (
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="checkout-city-other">
+                City
+              </label>
+              <input
+                id="checkout-city-other"
+                className={styles.input}
+                name="city_other"
+                autoComplete="address-level2"
+                value={cityOther}
+                onChange={(event) => setCityOther(event.target.value)}
+                aria-invalid={Boolean(fieldErrors.city)}
+                required
+              />
+              <FieldError error={fieldErrors.city} />
+            </div>
+          ) : null}
+
+          {rule.requiresProvince ? (
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="checkout-province">
+                {rule.provinceLabel}
+              </label>
+              <select
+                id="checkout-province"
+                className={styles.select}
+                name="province"
+                value={province}
+                onChange={(event) => setProvince(event.target.value)}
+                disabled={!listingAnotherCity}
+                aria-invalid={Boolean(fieldErrors.province)}
+                required={listingAnotherCity}
+              >
+                <option value="">Choose a province</option>
+                {PK_PROVINCES.map((entry) => (
+                  <option key={entry.code} value={entry.code}>
+                    {entry.name}
+                  </option>
+                ))}
+              </select>
+              {listingAnotherCity ? null : (
+                <input type="hidden" name="province" value={province} />
+              )}
+              <FieldError error={fieldErrors.province} />
+            </div>
+          ) : null}
 
           <div className={styles.field}>
             <label className={styles.label} htmlFor="checkout-postcode">
