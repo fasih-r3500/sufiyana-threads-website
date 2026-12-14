@@ -190,25 +190,14 @@ describe('the home-grid card image follows the metadata banner', () => {
     assert.equal(art.src, `${MEDIA}/collection-banner-WC26.jpg`);
   });
 
-  test('a banner whose shape is unknown keeps the artwork rather than guessing a shape', () => {
-    // AC26 ships artwork, so an unmeasurable banner falls back to it instead of laying the
-    // image out at some other collection's frame.
-    const withArtwork = collectionCardArt({
-      id: 'AC26',
-      name: 'Autumn Collection 2026',
-      banner: `${MEDIA}/collection-banner-unknown.jpg`,
-      bannerSize: null,
-    });
-    assert.equal(withArtwork.src, '/collection-banner-AC26.png');
-
-    // WC26 has no artwork, so an unmeasurable banner leaves it without a card, as before.
-    const withoutArtwork = collectionCardArt({
-      id: 'WC26',
-      name: 'Winter Collection 2026',
-      banner: `${MEDIA}/collection-banner-unknown.jpg`,
-      bannerSize: null,
-    });
-    assert.equal(withoutArtwork, null);
+  test('a banner card always declares the shared 1367 x 2048 portrait frame', () => {
+    // The grid crops every card to the 1367:2048 frame of the repository's own artwork files.
+    for (const bannerSize of [undefined, null, { width: 2400, height: 900 }]) {
+      const art = collectionCardArt({ ...WC26, bannerSize });
+      assert.equal(art.src, WC26.banner);
+      assert.equal(art.width, 1367);
+      assert.equal(art.height, 2048);
+    }
   });
 
   test('without a banner the existing artwork is untouched', () => {
@@ -250,20 +239,18 @@ describe('the collection page banner declares the banner\'s own shape', () => {
     assert.ok(art.width > art.height);
   });
 
-  test('the page banner and the home card declare the same shape', () => {
-    const page = collectionBannerArt(WC26);
-    const card = collectionCardArt(WC26);
-    assert.equal(page.width * card.height, card.width * page.height);
-  });
-
   test('no metadata banner means no page banner, even with shipped artwork', () => {
     assert.equal(collectionBannerArt({ id: 'AC26', name: 'Autumn Collection 2026', banner: null }), null);
     assert.equal(collectionBannerArt(null), null);
   });
 
-  test('a banner whose shape is unknown renders no banner instead of a guessed one', () => {
-    assert.equal(collectionBannerArt({ ...WC26, bannerSize: null }), null);
-    assert.equal(collectionBannerArt({ ...WC26, bannerSize: undefined }), null);
+  test('a banner without a measured size is declared at the default 1367 x 2048 portrait', () => {
+    for (const bannerSize of [undefined, null]) {
+      const art = collectionBannerArt({ ...WC26, bannerSize });
+      assert.equal(art.src, WC26.banner);
+      assert.equal(art.width, 1367);
+      assert.equal(art.height, 2048);
+    }
   });
 });
 
