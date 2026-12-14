@@ -242,6 +242,20 @@ describe('checkout address rules per country', () => {
     assert.equal(otherWithoutProvince.ok, false);
     assert.match(otherWithoutProvince.errors.province, /province/i);
 
+    // Typing a listed city under "Another city" saves the listed spelling and
+    // its province, so the store's `SD` + `Karachi` zone still matches.
+    for (const [typed, typedProvince] of [['karachi', 'SD'], [' Karāchi ', 'PB'], ['KARACHI', '']]) {
+      const typedKarachi = validateCheckoutAddress({
+        ...pkAddress,
+        city: OTHER_CITY,
+        city_other: typed,
+        province: typedProvince,
+      });
+      assert.equal(typedKarachi.ok, true, typed);
+      assert.equal(typedKarachi.address.city, 'Karachi', typed);
+      assert.equal(typedKarachi.address.province, 'SD', typed);
+    }
+
     assert.equal(cityFromInput({ city: OTHER_CITY, city_other: ' Thatta ' }), 'Thatta');
     assert.equal(cityFromInput({ city: 'Karachi', city_other: '' }), 'Karachi');
   });
