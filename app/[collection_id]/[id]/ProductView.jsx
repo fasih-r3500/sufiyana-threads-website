@@ -114,6 +114,9 @@ export default function ProductView({ product, reviews = [], rating = null }) {
   }, [selectedImage]);
 
   const path = productPath(product);
+  // The size chart from store metadata (the product's own, else its collection's), already
+  // validated in lib/store.js. Null means the product keeps the storefront's default guide.
+  const sizeChart = product.sizeChart ?? null;
   const saleBadge = product.discount != null ? `SALE \u00a0 ${product.discount}% OFF` : null;
   const images = product.images.length > 0 ? product.images : ['/suit.png'];
 
@@ -314,30 +317,65 @@ export default function ProductView({ product, reviews = [], rating = null }) {
 
             <details className={styles.guide}>
               <summary>Size guide</summary>
-              <div className={styles.tableWrapper}>
-                <table>
-                  <caption>Garment measurements in inches</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Measurement</th>
-                      <th scope="col">Small</th>
-                      <th scope="col">Medium</th>
-                      <th scope="col">Large</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {SIZE_GUIDE_ROWS.map((row) => (
-                      <tr key={row[0]}>
-                        <th scope="row">{row[0]}</th>
-                        <td>{row[1]}</td>
-                        <td>{row[2]}</td>
-                        <td>{row[3]}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p>Shirt length varies by design.</p>
+              {sizeChart ? (
+                <>
+                  <div className={styles.tableWrapper}>
+                    <table>
+                      {sizeChart.caption ? <caption>{sizeChart.caption}</caption> : null}
+                      <thead>
+                        <tr>
+                          <th scope="col">Measurement</th>
+                          {sizeChart.sizes.map((size, index) => (
+                            <th key={`${size}-${index}`} scope="col">
+                              {size}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {sizeChart.rows.map((row, rowIndex) => (
+                          <tr key={`${row.label}-${rowIndex}`}>
+                            <th scope="row">{row.label}</th>
+                            {row.values.map((value, valueIndex) => (
+                              <td key={valueIndex}>{value}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {/* The caption is printed verbatim above; the unit is stated on its own so
+                      the measurements cannot be read in the wrong unit. */}
+                  {sizeChart.unit ? <p>All measurements in {sizeChart.unit}.</p> : null}
+                </>
+              ) : (
+                <>
+                  <div className={styles.tableWrapper}>
+                    <table>
+                      <caption>Garment measurements in inches</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Measurement</th>
+                          <th scope="col">Small</th>
+                          <th scope="col">Medium</th>
+                          <th scope="col">Large</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {SIZE_GUIDE_ROWS.map((row) => (
+                          <tr key={row[0]}>
+                            <th scope="row">{row[0]}</th>
+                            <td>{row[1]}</td>
+                            <td>{row[2]}</td>
+                            <td>{row[3]}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p>Shirt length varies by design.</p>
+                </>
+              )}
             </details>
           </div>
 

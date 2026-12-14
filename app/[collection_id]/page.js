@@ -36,7 +36,13 @@ export async function generateMetadata({ params }) {
       title: `${collection.name} | ${SITE_NAME}`,
       description,
       url: `/${collection.id}`,
-      images: collection.products[0]?.thumbnail ? [collection.products[0].thumbnail] : undefined,
+      // The collection's own banner leads when it has one; the first product's photo is the
+      // unchanged fallback.
+      images: collection.banner
+        ? [collection.banner]
+        : collection.products[0]?.thumbnail
+          ? [collection.products[0].thumbnail]
+          : undefined,
     },
   };
 }

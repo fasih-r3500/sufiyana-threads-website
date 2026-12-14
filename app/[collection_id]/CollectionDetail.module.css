@@ -1,5 +1,13 @@
 .saleBanner{margin-bottom:1.75rem;padding:1.1rem;background:#b02025;color:#fff;text-align:center;font-size:clamp(1.25rem,3vw,2rem);font-weight:700;letter-spacing:.05em}
 
+/* The collection's own banner image (Medusa collection metadata). It sits where the live
+   shop shows its collection hero: above the title and the product controls. */
+.banner{width:100%;margin-bottom:1.75rem;overflow:hidden;border-radius:var(--sufiyana-radius-card);background:var(--sufiyana-line)}
+
+.bannerImage{display:block;width:100%;height:auto;max-height:40rem;object-fit:contain}
+
+@media(max-width:768px){.bannerImage{max-height:none}}
+
 .page{max-width:1280px;margin:0 auto;padding:2.5rem 2rem 5.5rem;font-family:var(--font-poppins),sans-serif}
 
 .section{width:100%;max-width:1280px;min-height:60vh;margin:0 auto;overflow-x:hidden!important}
