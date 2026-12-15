@@ -4,7 +4,11 @@ import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import ProductCard from '@/components/ProductCard/ProductCard';
-import { SALE_BANNER_TEXT, collectionBannerArt } from '@/lib/collections';
+import {
+  SALE_BANNER_TEXT,
+  collectionBannerArt,
+  collectionBannerSizes,
+} from '@/lib/collections';
 import styles from './CollectionDetail.module.css';
 
 const CATEGORIES = ['All', '3-PIECE-SUIT', '2-PIECE-SUIT'];
@@ -48,7 +52,8 @@ export default function CollectionBrowser({ collection }) {
     <div className={styles.section}>
       {/* The collection's own banner from Medusa metadata, when it has one. The collection
           title stays the page heading below; a collection without a banner renders exactly
-          as it did before. */}
+          as it did before. The declared size is the banner's own, and the width hint is the
+          width it is actually painted at (see lib/collections.js). */}
       {banner ? (
         <div className={styles.banner}>
           <Image
@@ -56,7 +61,7 @@ export default function CollectionBrowser({ collection }) {
             alt={banner.alt}
             width={banner.width}
             height={banner.height}
-            sizes="(max-width: 720px) 100vw, 1220px"
+            sizes={collectionBannerSizes(banner)}
             className={styles.bannerImage}
             preload
           />

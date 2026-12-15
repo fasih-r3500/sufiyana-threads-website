@@ -82,6 +82,7 @@ lib/
   money.js                  price formatters (client-safe)
   collections.js            collection artwork, order and sale banner
   collection-extras.js      collection banner + size chart from store metadata (validated)
+  banner-dimensions.js      a banner's own shape (measured once) and the image width hints
   display.js                storefront display rules (see below)
   media.js                  rewrites stored media URLs onto the media host
   site.js, whatsapp.js      site constants, WhatsApp deep links
@@ -107,6 +108,21 @@ lib/
   option is the Karachi lane. Card payment is not offered.
 - If the store stops answering after a catalog has loaded, the last good catalog keeps being
   served while it is refreshed in the background.
+- On the collection page a banner is declared at **its own** shape: it is measured once per
+  banner URL from the image's own header bytes and the result is kept for the life of the
+  process. No metadata key is read for the size. A banner that cannot be measured is declared
+  at the default 1367 x 2048 portrait (the frame of the repository's own collection artwork),
+  and one server-side log line names its URL. The home grid never measures a banner.
+- The two surfaces that show a banner have one rule each, so neither guesses:
+  - **Collection page** — the banner is shown at its measured natural shape, portrait,
+    landscape or square, contained in the hero box and never cropped.
+  - **Home grid** — every card is framed to the one shared 1367:2048 portrait crop
+    (`object-fit: cover`) and declares that frame, so the cards keep one height and the sale ribbon always sits on
+    the same block. A landscape banner is cropped there rather than stretching the grid; a
+    card that collapsed to a landscape banner's own height would be hidden under the ribbon.
+- Image `sizes` hints follow the box each image is really painted into — a portrait banner
+  contained in the 40rem hero box is not asked for at the full content width, and a home-grid
+  card is asked for at one card's width for the number of cards rendered.
 
 ## Phase 2 gate
 

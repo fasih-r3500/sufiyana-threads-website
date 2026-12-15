@@ -3,7 +3,12 @@ import Link from 'next/link';
 import Reveal from '@/components/Reveal/Reveal';
 import SectionHeading from '@/components/SectionHeading/SectionHeading';
 import { getCollections } from '@/lib/catalog';
-import { SALE_BANNER_TEXT, collectionCardArt, orderedCollections } from '@/lib/collections';
+import {
+  SALE_BANNER_TEXT,
+  collectionCardArt,
+  collectionCardSizes,
+  orderedCollections,
+} from '@/lib/collections';
 import styles from './Collections.module.css';
 
 export default async function Collections({ heading = 'Collections', eyebrow = 'Discover' }) {
@@ -14,6 +19,9 @@ export default async function Collections({ heading = 'Collections', eyebrow = '
     .filter((card) => card.art);
 
   if (cards.length === 0) return null;
+
+  // The cards share the row, so the width hint is one card's real width for this many cards.
+  const sizes = collectionCardSizes(cards.length);
 
   return (
     <section id="collections" className={styles.section}>
@@ -31,7 +39,7 @@ export default async function Collections({ heading = 'Collections', eyebrow = '
                 alt={art.alt}
                 width={art.width}
                 height={art.height}
-                sizes="(max-width: 720px) 100vw, 33vw"
+                sizes={sizes}
                 className={styles.image}
                 {...(art.blurDataURL
                   ? { placeholder: 'blur', blurDataURL: art.blurDataURL }
