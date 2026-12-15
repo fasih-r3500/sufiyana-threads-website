@@ -123,6 +123,11 @@
   font-weight: 600;
 }
 
+/* A notice that sits above a list of choices, so the two are not flush. */
+.optionsNotice {
+  margin: 0 0 1.1rem;
+}
+
 .linkButton {
   display: inline-flex;
   align-items: center;

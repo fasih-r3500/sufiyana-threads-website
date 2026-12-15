@@ -80,7 +80,8 @@ export default async function CheckoutPage() {
   }
 
   const { cart, view, address, countries, hasAddress, options, optionsError } = state;
-  const { selectedOption, staleShippingOption, paymentMethods, methodsError, regionError } = state;
+  const { selectedOption, staleShippingOption, paymentMethods, cashOnDeliveryNotice } = state;
+  const { methodsError, regionError } = state;
   const currency = view.currencyCode;
 
   const helpHref = whatsappEnabled
@@ -207,6 +208,7 @@ export default async function CheckoutPage() {
             ) : selectedOption && !selectedOption.quotedOnRequest ? (
               <PaymentForm
                 methods={paymentMethods}
+                cashOnDeliveryNotice={cashOnDeliveryNotice}
                 currencyCode={currency}
                 total={view.total}
               />
