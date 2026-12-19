@@ -6,23 +6,46 @@ import Link from 'next/link';
 import { productPath } from '@/lib/display';
 import { formatPkr } from '@/lib/money';
 import { NEUTRAL_BLUR } from '@/lib/blur';
+import { addItemAction } from '@/lib/checkout/actions';
+import {
+  addCardItemToCart,
+  cardAddButtonState,
+  cardSizeChoices,
+  initialCardSize,
+  variantIdForCardSize,
+} from '@/lib/card-cart';
 import styles from './ProductCard.module.css';
 
 /**
  * Storefront product card: sale badge, sold-out / made-to-order state, hover
- * switch to the second image where the payload carries one.
+ * switch to the second image where the payload carries one, and the quick
+ * add-to-cart control (hover or focus on pointer devices, always visible on
+ * touch screens) with a size choice for multi-size pieces.
  */
 export default function ProductCard({ product, priority = false, eager = false }) {
   const [primaryLoaded, setPrimaryLoaded] = useState(false);
   const [secondaryLoaded, setSecondaryLoaded] = useState(false);
+  const sizeChoices = cardSizeChoices(product);
+  const [selectedSize, setSelectedSize] = useState(() => initialCardSize(product, sizeChoices));
+  const [cartStatus, setCartStatus] = useState({ type: 'idle', message: '' });
+  const [choicesOpen, setChoicesOpen] = useState(false);
   const primaryRef = useRef(null);
   const secondaryRef = useRef(null);
+  const sizeListRef = useRef(null);
 
   // A cached image can finish loading before hydration, so `onLoad` never fires.
   useEffect(() => {
     if (primaryRef.current?.complete) setPrimaryLoaded(true);
     if (secondaryRef.current?.complete) setSecondaryLoaded(true);
   }, []);
+
+  // Choosing by button moves focus to a size target first, which also opens the
+  // size row on touch screens where it starts hidden.
+  useEffect(() => {
+    if (!choicesOpen) return;
+    const first = sizeListRef.current?.querySelector('button:not(:disabled)');
+    first?.focus();
+  }, [choicesOpen]);
 
   const href = productPath(product);
   const secondaryImage = product.images[1] ?? null;
@@ -32,10 +55,51 @@ export default function ProductCard({ product, priority = false, eager = false }
     : product.madeToOrder && product.stock <= 0
       ? 'Made to order'
       : null;
+  const showSizeChoices = sizeChoices.length > 1 && !product.soldOut;
+  const variantId = variantIdForCardSize(sizeChoices, selectedSize);
+  const buttonState = cardAddButtonState({
+    product,
+    choices: sizeChoices,
+    selectedSize,
+    status: cartStatus.type,
+  });
+
+  const buttonAriaLabel =
+    buttonState.label === 'Add to cart'
+      ? `Add ${product.title} to cart`
+      : buttonState.label === 'Adding…'
+        ? `Adding ${product.title} to cart`
+        : `${product.title} ${buttonState.label.toLowerCase()}`;
+
+  const chooseSize = (size) => {
+    setSelectedSize(size);
+    setCartStatus((current) =>
+      current.type === 'idle' || current.type === 'adding'
+        ? current
+        : { type: 'idle', message: '' },
+    );
+  };
+
+  const addToCart = async () => {
+    if (buttonState.disabled || cartStatus.type === 'adding') return;
+    if (!variantId) {
+      setChoicesOpen(true);
+      setCartStatus({ type: 'hint', message: 'Choose a size.' });
+      return;
+    }
+
+    setCartStatus({ type: 'adding', message: '' });
+    const result = await addCardItemToCart({
+      variantId,
+      addItem: addItemAction,
+      openCart: () => window.dispatchEvent(new CustomEvent('cart:open')),
+    });
+    setCartStatus({ type: result.status, message: result.message });
+  };
 
   return (
     <article
-      className={`${styles.card} ${secondaryImage && secondaryLoaded ? styles.secondaryReady : ''}`}
+      className={`${styles.card} ${secondaryImage && secondaryLoaded ? styles.secondaryReady : ''} ${availability ? styles.cardWithStatusBadge : ''}`}
     >
       <div className={styles.imageWrap}>
         <Link href={href} className={styles.mediaLink} aria-label={product.title} prefetch={false}>
@@ -75,7 +139,57 @@ export default function ProductCard({ product, priority = false, eager = false }
           {availability ? <span className={styles.customOrderBadge}>{availability}</span> : null}
         </Link>
 
-        {/* Add-to-cart button: owned by the cart phase, which ships it with a working cart. */}
+        <div
+          className={`${styles.cardActions} ${cartStatus.type === 'error' ? styles.cardActionsPinned : ''}`}
+        >
+          {showSizeChoices ? (
+            <div
+              ref={sizeListRef}
+              className={`${styles.sizeChoices} ${choicesOpen ? styles.sizeChoicesOpen : ''}`}
+              role="group"
+              aria-label={`Sizes for ${product.title}`}
+            >
+              {sizeChoices.map((choice) => (
+                <button
+                  key={choice.size}
+                  type="button"
+                  className={`${styles.sizeChip} ${selectedSize === choice.size ? styles.sizeChipSelected : ''}`}
+                  onClick={() => chooseSize(choice.size)}
+                  disabled={!choice.variantId || cartStatus.type === 'adding'}
+                  aria-pressed={selectedSize === choice.size}
+                  aria-label={`${choice.size}${choice.variantId ? '' : ' unavailable'}`}
+                >
+                  {choice.size}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          <button
+            type="button"
+            className={styles.addButton}
+            onClick={addToCart}
+            disabled={buttonState.disabled}
+            aria-label={buttonAriaLabel}
+          >
+            {buttonState.label}
+          </button>
+
+          {cartStatus.message ? (
+            <p
+              className={`${styles.cartMessage} ${
+                cartStatus.type === 'error'
+                  ? styles.cartError
+                  : cartStatus.type === 'hint'
+                    ? styles.cartHint
+                    : styles.cartSuccess
+              }`}
+              role={cartStatus.type === 'error' ? 'alert' : 'status'}
+            >
+              {cartStatus.message}
+            </p>
+          ) : null}
+        </div>
       </div>
 
       <Link href={href} className={styles.cardLink} prefetch={false}>
