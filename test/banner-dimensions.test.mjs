@@ -266,19 +266,20 @@ describe('the width hint follows the width the banner is painted at', () => {
     assert.match(collectionBannerSizes({ width: 1367, height: 2048 }), /^\(max-width: 768px\) calc\(100vw - 2\.5rem\)/);
   });
 
-  test('a card asks for one card width, not a third of the viewport', () => {
-    const six = collectionCardSizes(6);
-    const five = collectionCardSizes(5);
+  test('a card asks for one card width in the three-column row, not a fraction of the viewport', () => {
+    const hint = collectionCardSizes();
 
-    // Six cards in the 1216px content width: (1216 - 5*20) / 6 = 186px, far below 33vw.
-    assert.match(six, /\(min-width: 1280px\) 186px/);
-    assert.match(five, /\(min-width: 1280px\) 227px/);
-    assert.match(six, /\(max-width: 640px\) calc\(100vw - 20px\)/);
-    assert.match(six, /\(max-width: 1024px\) calc\(\(100vw - 84px\) \/ 2\)/);
+    // Three cards in the 1216px content width: (1216 - 2*20) / 3 = 392px.
+    assert.match(hint, /\(min-width: 1280px\) 392px/);
+    assert.match(hint, /\(max-width: 640px\) calc\(100vw - 20px\)/);
+    assert.match(hint, /calc\(\(100vw - 104px\) \/ 3\)$/);
+    assert.equal(hint.split(', ').length, 3);
   });
 
-  test('a nonsense card count still produces one usable hint', () => {
-    assert.match(collectionCardSizes(0), /\(min-width: 1280px\) 1216px/);
-    assert.match(collectionCardSizes(undefined), /\(min-width: 1280px\) 1216px/);
+  test('the hint does not depend on how many collection cards render', () => {
+    const hint = collectionCardSizes();
+    for (const count of [1, 5, 6, 0, undefined]) {
+      assert.equal(collectionCardSizes(count), hint);
+    }
   });
 });

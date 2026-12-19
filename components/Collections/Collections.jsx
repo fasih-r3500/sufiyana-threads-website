@@ -19,8 +19,8 @@ export default async function Collections({ heading = 'Collections', eyebrow = '
 
   if (cards.length === 0) return null;
 
-  // The cards share the row, so the width hint is one card's real width for this many cards.
-  const sizes = collectionCardSizes(cards.length);
+  // Every row holds three cards, so the width hint is one card's real width in that row.
+  const sizes = collectionCardSizes();
 
   return (
     <section id="collections" className={styles.section}>
