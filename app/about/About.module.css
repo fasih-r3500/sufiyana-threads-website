@@ -7,6 +7,9 @@
 .videoVeil{position:absolute;inset:0;background:linear-gradient(90deg,#18130f 3%,#18130ff0 28%,#18130f80,#18130f6b),linear-gradient(180deg,#18130f33,#18130f8a)}
 
 .grain{position:absolute;inset:0;opacity:.22;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");pointer-events:none}
+.ambienceControl{position:fixed;left:1.25rem;bottom:calc(1.25rem + env(safe-area-inset-bottom,0px));z-index:3;min-height:2.5rem;padding:.45rem 1rem;border:1px solid rgba(245,240,230,.55);border-radius:2rem;background:#18130fcc;color:#f5f0e6;font-family:var(--font-poppins),sans-serif;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:border-color .2s ease,background-color .2s ease}
+.ambienceControl:hover{border-color:var(--sufiyana-gold-soft);background:#18130ff2}
+.ambienceControl:focus-visible{outline:2px solid var(--sufiyana-gold-soft);outline-offset:3px}
 
 .story{position:relative;z-index:2;margin-top:-100svh}
 
@@ -144,10 +147,11 @@
 
 @media(prefers-reduced-motion:reduce){.scrollCue{animation:none}
 
-.video{display:none}
-
 .visual{background:linear-gradient(180deg,#18130f33,#18130fbf),url(/videos/sufiyana-origins-poster.jpg) center / cover no-repeat}
 
 .chapterCard,.heroLead{backdrop-filter:none;-webkit-backdrop-filter:none}
 
+.ambienceControl{transition:none}
+
 }
+@media(max-width:680px){.ambienceControl{left:.75rem;bottom:calc(.75rem + env(safe-area-inset-bottom,0px))}}

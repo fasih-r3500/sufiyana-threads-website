@@ -210,21 +210,36 @@ use it, but the byte totals are lighter than a live-store build (0.43 MB against
 What changed, and why:
 
 - **Hero film is 12 s and re-encoded** into 720p / 720-wide H.264 and VP9 variants
-  (8.53 MB → 1.04 MB desktop, 0.54 MB mobile). It starts programmatically (`play()`) when the
-  connection and the visitor's motion preference allow it, and stays a still poster under
-  data-saver, 2g/slow-2g or reduced motion. If the visitor turns reduced motion on mid-visit,
-  playback pauses.
-- **The About film is re-encoded like the hero**: 6,305,624 B → 4,257,126 B (720-tall H.264),
-  2,600,175 B (720-tall WebM) and a 360-wide pair for phones (1,962,735 B MP4 / 1,465,226 B WebM)
-  with a media query, poster kept, and playback started only when the connection allows it.
+  (8.53 MB → 1.04 MB desktop, 0.54 MB mobile). Each film renders one concrete `<video src>`
+  chosen in JavaScript by viewport and `canPlayType` (`lib/video-source.js`); no `<source>`
+  tags remain, so a browser never fetches a second format or size. Phones, slow or save-data
+  connections and reduced motion get the poster with an accessible play control. A fast
+  desktop starts the film after load plus idle, or on the first interaction, with one request.
+  If the visitor turns reduced motion on mid-visit, an automatic film pauses.
+- **The About film uses the same single-source policy**: 6,305,624 B → 4,257,126 B (720-tall
+  H.264), 2,600,175 B (720-tall WebM) and a 360-wide pair for phones (1,962,735 B MP4 /
+  1,465,226 B WebM), chosen once rather than by media-query sources.
 - **The product page's craft banner has its own clip** (3 s, 240 px, 62 KB) instead of loading
-  the hero film in a 120 px thumbnail; its pause button follows the video's real state.
+  the hero film in a 120 px thumbnail; it is click-to-play on every device, and its toggle
+  button follows the video's real state.
 - **Posters are re-encoded** (272 KB → 168 KB) and the hero poster is preloaded with
   `fetchpriority="high"`.
 - **Fonts are self-hosted** as woff2 in `public/fonts`, so no request leaves the browser for
   `fonts.gstatic.com`. Manrope (400–800) and Cormorant Garamond (400/600/700) keep one
   `@font-face` per declared weight, all pointing at the same deduplicated file, so a page downloads
-  it once instead of once per weight it renders.
+  it once instead of once per weight it renders. Metric-matched local fallback faces in
+  `app/fonts.css` use `size-adjust`, `ascent-override`, `descent-override` and
+  `line-gap-override` for all four families, so text does not reflow when the woff2 swaps in.
+- **Home and shop paint complete.** Neither route has a streaming `loading.js` fallback, so
+  the prerendered HTML already holds the product content and the footer sits below it. If a
+  fallback is ever rendered, `StoreConnecting` fills at least `100svh`. The consent banner and
+  WhatsApp button sit in their own fixed layers, so mounting the banner or loading fonts moves
+  neither.
+- **Navigation links do not prefetch RSC payloads** where the content is already below or the
+  link is shared chrome: Header nav and logo, Footer menu, Hero and SeasonEndSlide links,
+  LatestReviews links, the product collection back-link and the empty-bag shop link all set
+  `prefetch={false}`. In Next 16 a single route prefetch fans out into separate segment
+  requests, so these two remaining defaults kept the initial page at 5 to 9 extra fetches.
 - **Card images** keep lazy loading, and only a page whose grid is the first content (a
   collection listing) preloads its first card, and the second card (the mobile first row) is
   eager. Grid links no longer prefetch RSC payloads for every card (that alone was 38 extra

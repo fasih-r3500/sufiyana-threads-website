@@ -75,7 +75,7 @@ export default function LatestReviews({ reviews = [] }) {
           {reviews.map((review) => (
             <article key={review.id} className={cardStyles.card}>
               {review.href ? (
-                <Link href={review.href} className={cardStyles.imageLink}>
+                <Link href={review.href} className={cardStyles.imageLink} prefetch={false}>
                   {review.image ? (
                     <Image
                       src={review.image}
@@ -99,7 +99,7 @@ export default function LatestReviews({ reviews = [] }) {
                   <span> · {review.date}</span>
                 </p>
                 {review.href ? (
-                  <Link href={review.href} className={cardStyles.product}>
+                  <Link href={review.href} className={cardStyles.product} prefetch={false}>
                     View {review.productSku} →
                   </Link>
                 ) : null}

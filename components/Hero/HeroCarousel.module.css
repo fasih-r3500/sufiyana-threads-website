@@ -73,6 +73,43 @@
   background:linear-gradient(to bottom,#00000070,#0000004d 38%,#000000b8);
   pointer-events:none
 }
+.filmControl {
+  position:absolute;
+  left:1.25rem;
+  bottom:1.25rem;
+  z-index:2;
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  min-height:2.5rem;
+  padding:.45rem .9rem;
+  border:1px solid rgba(245,240,230,.55);
+  border-radius:2rem;
+  background:#00000066;
+  color:#f5f0e6;
+  font-family:var(--font-poppins),sans-serif;
+  font-size:.72rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  cursor:pointer;
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  transition:border-color .2s ease,background-color .2s ease
+}
+.filmControl:hover {
+  border-color:#d4af6a;
+  background:#0000009e
+}
+.filmControl:focus-visible {
+  outline:2px solid #d4af6a;
+  outline-offset:3px
+}
+@media (max-width:700px) {
+  .filmControl {
+    left:.75rem;
+    bottom:1rem
+  }
+}
 .summerSection .controls {
   border-color:#d4af6a6b
 }

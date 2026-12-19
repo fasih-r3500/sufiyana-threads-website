@@ -132,7 +132,7 @@ export default function CartDrawer({ open, onClose }) {
           {!loading && !cart?.hasItems ? (
             <div className={styles.empty}>
               <p className={styles.notice}>Your bag is empty.</p>
-              <Link href="/shop" className={styles.primaryLink} onClick={onClose}>
+              <Link href="/shop" className={styles.primaryLink} onClick={onClose} prefetch={false}>
                 Browse the shop
               </Link>
             </div>

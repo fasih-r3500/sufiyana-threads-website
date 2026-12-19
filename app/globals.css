@@ -10,10 +10,10 @@
    radii, shadows and font stacks.
    --------------------------------------------------------------------------- */
 :root {
-  --font-poppins: "Poppins", sans-serif;
-  --font-manrope: "Manrope", sans-serif;
-  --font-parisienne: "Parisienne", cursive;
-  --font-cormorant: "Cormorant Garamond", Georgia, serif;
+  --font-poppins: "Poppins", "Poppins Fallback", sans-serif;
+  --font-manrope: "Manrope", "Manrope Fallback", sans-serif;
+  --font-parisienne: "Parisienne", "Parisienne Fallback", cursive;
+  --font-cormorant: "Cormorant Garamond", "Cormorant Garamond Fallback", Georgia, serif;
 
   --sufiyana-gold: #997c3c;
   --sufiyana-gold-soft: #d4af6a;
@@ -47,8 +47,8 @@
   --input: 36 24% 82%;
   --ring: 39 45% 43%;
 
-  --app-font-sans: "Poppins", sans-serif;
-  --app-font-serif: "Cormorant Garamond", Georgia, serif;
+  --app-font-sans: "Poppins", "Poppins Fallback", sans-serif;
+  --app-font-serif: "Cormorant Garamond", "Cormorant Garamond Fallback", Georgia, serif;
   --app-font-mono: Menlo, monospace;
   --radius: 0.35rem;
 

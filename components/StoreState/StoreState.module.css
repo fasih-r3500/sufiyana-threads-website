@@ -1,4 +1,8 @@
 .wrap {
+  /* A fallback, if ever rendered, fills the viewport so the footer cannot paint
+     in view above it and then jump when the content arrives. */
+  min-height: 100svh;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
