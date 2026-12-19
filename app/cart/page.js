@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
 import Link from 'next/link';
 import { removeItemAction, updateQuantityAction } from '@/lib/checkout/actions';
 import { readCartState } from '@/lib/checkout/cart-service';
@@ -105,7 +105,7 @@ export default async function CartPage() {
             <article key={item.id} className={styles.item}>
               <div className={styles.thumb}>
                 {item.thumbnail ? (
-                  <Image
+                  <ResponsiveImage
                     src={item.thumbnail}
                     alt={item.title}
                     fill

@@ -96,7 +96,7 @@ export default function Header() {
 
           <div className={styles.logoWrap}>
             <Link href="/" onClick={closeMenu} className={styles.logoLink} prefetch={false}>
-              <Image src="/logo.png" alt="Sufiyana Threads" width={180} height={50} preload />
+              <Image src="/logo.png" alt="Sufiyana Threads" width={180} height={50} />
             </Link>
           </div>
 

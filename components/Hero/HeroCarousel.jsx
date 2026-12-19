@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
 import useDeferredVideo from '@/components/Motion/useDeferredVideo';
 import { NEUTRAL_BLUR } from '@/lib/blur';
 import SeasonEndSlide from './SeasonEndSlide';
@@ -45,7 +45,7 @@ const PlayIcon = () => (
   </svg>
 );
 
-const HERO_POSTER = '/videos/main-brand-hero-poster.jpg';
+const HERO_POSTER = '/videos/main-brand-hero-poster.webp';
 
 const BRAND_SOURCES = [
   { src: '/videos/hero-720w.webm', type: 'video/webm', media: 'mobile' },
@@ -70,15 +70,16 @@ function BrandFilmSlide({ total, title }) {
       <div className={styles.background} aria-hidden="true">
         {/* The poster is the LCP candidate: a real, preloaded image paints it
             fast, and the film paints over it when it starts. */}
-        <Image
+        <ResponsiveImage
           src={HERO_POSTER}
           alt=""
           fill
           sizes="100vw"
           className={styles.backgroundImage}
+          localDerivatives
           preload
+          loading="eager"
           fetchPriority="high"
-          placeholder="blur"
           blurDataURL={NEUTRAL_BLUR}
         />
         <video

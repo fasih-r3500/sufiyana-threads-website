@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Image from 'next/image';
+import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
 import Link from 'next/link';
 import ProductCard from '@/components/ProductCard/ProductCard';
 import {
@@ -56,14 +56,16 @@ export default function CollectionBrowser({ collection }) {
           width it is actually painted at (see lib/collections.js). */}
       {banner ? (
         <div className={styles.banner}>
-          <Image
+          <ResponsiveImage
             src={banner.src}
             alt={banner.alt}
             width={banner.width}
             height={banner.height}
             sizes={collectionBannerSizes(banner)}
             className={styles.bannerImage}
-            preload
+            localDerivatives
+            loading="eager"
+            fetchPriority="auto"
           />
         </div>
       ) : null}

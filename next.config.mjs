@@ -1,9 +1,10 @@
 /**
  * Next.js configuration.
  *
- * Catalog images are absolute URLs served from object storage (R2). The image
- * optimiser only fetches remote images from the media host (NEXT_PUBLIC_MEDIA_BASE_URL,
- * defaulting to the Cloudflare-backed media domain); no other remote host is allowed.
+ * Catalog images are served directly from the media host's pre-built derivatives through
+ * ResponsiveImage, so next/image now handles only local logos and sample assets. The
+ * optimiser's width list is reduced to the same five derivative widths so any remaining
+ * image requests match them; remote patterns stay for the media host fallback.
  */
 
 // Single configurable media base; everything (image allow-list, URL rewriting)
@@ -25,13 +26,16 @@ const configured = patternFor(mediaBase);
 const nextConfig = {
   images: {
     remotePatterns: configured ? [configured] : [],
-    // WebP first, AVIF enabled behind it. Measured on this machine: a cold AVIF
-    // encode of one product image took 2.4 s against 0.27 s for WebP, and the
-    // first visitor to each size pays that. The AVIF files are ~25% smaller, so
-    // it stays available to clients that only accept AVIF, but WebP wins the tie
-    // because server latency hurts the LCP far more than 25% of a 30 KB image.
+    // Local logos and sample assets still use next/image; catalog photos serve
+    // pre-built AVIF and WebP derivatives straight from the media host.
     formats: ['image/webp', 'image/avif'],
     minimumCacheTTL: 60 * 60 * 24,
+    qualities: [75],
+    // All responsive catalog widths come pre-built in R2; the remaining local
+    // next/image uses are limited to those same five widths (320 and 480 stay in
+    // imageSizes because Next expects imageSizes smaller than deviceSizes).
+    deviceSizes: [800, 1200, 1600],
+    imageSizes: [320, 480],
   },
   async headers() {
     return [
@@ -43,6 +47,12 @@ const nextConfig = {
       },
       {
         source: '/fonts/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, must-revalidate' }],
+      },
+      {
+        // Local banner and poster derivatives are pre-built but not content-hashed,
+        // so cache for a day and revalidate like the films and fonts.
+        source: '/derived/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, must-revalidate' }],
       },
     ];
