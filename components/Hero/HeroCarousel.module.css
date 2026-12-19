@@ -110,6 +110,18 @@
     bottom:1rem
   }
 }
+@media (max-width:640px), (hover: none) and (pointer: coarse) {
+  .filmControl {
+    top:.75rem;
+    bottom:auto;
+    left:.75rem
+  }
+}
+@media (max-width:640px) and (min-height:500px) {
+  .filmControl {
+    top:4.5rem
+  }
+}
 .summerSection .controls {
   border-color:#d4af6a6b
 }

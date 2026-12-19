@@ -54,6 +54,7 @@ export default function useDeferredVideo({ candidates, auto = true }) {
   const [playing, setPlaying] = useState(false);
   const [autoFailed, setAutoFailed] = useState(false);
   const [unplayable, setUnplayable] = useState(false);
+  const [userEngaged, setUserEngaged] = useState(false);
   const sourceChosenRef = useRef(false);
   const userStartedRef = useRef(false);
   const userPausedRef = useRef(false);
@@ -64,9 +65,12 @@ export default function useDeferredVideo({ candidates, auto = true }) {
   );
   const getSnapshot = useCallback(() => (auto ? readAutoPolicy() : false), [auto]);
   const autoAllowed = useSyncExternalStore(subscribe, getSnapshot, () => false);
+  // Once the visitor has used the play control, keep it visible even if the
+  // policy later allows autoplay again (rotation or connection change), so a
+  // playing or paused film never loses its only pause and play control.
   const mode = unplayable
     ? 'unavailable'
-    : auto && autoAllowed && !autoFailed
+    : auto && autoAllowed && !autoFailed && !userEngaged
       ? 'auto'
       : 'manual';
 
@@ -176,11 +180,13 @@ export default function useDeferredVideo({ candidates, auto = true }) {
   const play = useCallback(() => {
     userStartedRef.current = true;
     userPausedRef.current = false;
+    setUserEngaged(true);
     start();
   }, [start]);
 
   const pause = useCallback(() => {
     userPausedRef.current = true;
+    setUserEngaged(true);
     videoRef.current?.pause();
   }, []);
 

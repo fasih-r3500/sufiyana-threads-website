@@ -155,3 +155,4 @@
 
 }
 @media(max-width:680px){.ambienceControl{left:.75rem;bottom:calc(.75rem + env(safe-area-inset-bottom,0px))}}
+@media(max-width:640px),(hover:none) and (pointer:coarse){.ambienceControl{left:.75rem;top:calc(4.75rem + env(safe-area-inset-top,0px));bottom:auto}}

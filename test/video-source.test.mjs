@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-const { chooseVideoSource, shouldAutoplayVideo } = await import('../lib/video-source.js');
+const { MOBILE_MEDIA_QUERY, chooseVideoSource, shouldAutoplayVideo } = await import(
+  '../lib/video-source.js'
+);
 
 // The storefront films each ship as a mobile/desktop pair of WebM and MP4
 // encodes; the component asks these pure rules which single file to use.
@@ -15,6 +17,15 @@ const BRAND_CANDIDATES = [
 const webmOnly = (type) => type === 'video/webm';
 const mp4Only = (type) => type === 'video/mp4';
 const everything = () => true;
+
+describe('MOBILE_MEDIA_QUERY', () => {
+  test('landscape phones match through coarse pointer and no hover', () => {
+    assert.equal(
+      MOBILE_MEDIA_QUERY,
+      '(max-width: 768px), (hover: none) and (pointer: coarse)',
+    );
+  });
+});
 
 describe('chooseVideoSource', () => {
   test('mobile picks the mobile WebM encode when the browser supports it', () => {
