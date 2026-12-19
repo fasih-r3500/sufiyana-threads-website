@@ -37,11 +37,11 @@
    cart button anchored in the image's bottom-right corner, with size chips and any
    status message stacked above it so the button stays put. When the card has an
    availability badge the controls sit above it instead of covering its text. */
-.cardActions{position:absolute;right:.9rem;bottom:.9rem;right:clamp(.75rem,6.8cqw,1.35rem);bottom:clamp(.75rem,6.8cqw,1.35rem);z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:.4rem;max-width:calc(100% - 1.5rem);max-height:calc(100% - 1.5rem);padding:2px;overflow-x:hidden;overflow-y:auto;opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.cardActions{position:absolute;right:.65rem;bottom:.65rem;right:calc(clamp(.75rem,6.8cqw,1.35rem) - 4px);bottom:calc(clamp(.75rem,6.8cqw,1.35rem) - 4px);z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:.4rem;max-width:calc(100% - 1.5rem);max-height:calc(100% - 1.5rem);padding:6px;overflow-x:hidden;overflow-y:auto;opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
 
 .card:hover .cardActions,.card:focus-within .cardActions,.cardActionsPinned{opacity:1;transform:translateY(0);pointer-events:auto}
 
-.cardWithStatusBadge .cardActions{bottom:2.65rem;max-height:calc(100% - 3.25rem)}
+.cardWithStatusBadge .cardActions{bottom:calc(2.65rem - 4px);max-height:calc(100% - 3.25rem)}
 
 .sizeChoices{order:-2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.3rem;max-width:100%}
 
