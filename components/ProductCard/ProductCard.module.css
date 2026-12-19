@@ -4,7 +4,7 @@
 
 .mediaLink{position:absolute;inset:0;display:block;color:inherit;text-decoration:none}
 
-.imageWrap{position:relative;width:100%;aspect-ratio:4 / 5;overflow:hidden;background:var(--sufiyana-sand);border-radius:var(--sufiyana-radius-card)}
+.imageWrap{position:relative;width:100%;aspect-ratio:4 / 5;overflow:hidden;background:var(--sufiyana-sand);border-radius:var(--sufiyana-radius-card);container-type:inline-size}
 
 .image{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center 38%;opacity:0;transition:opacity .35s ease,transform .5s ease}
 
@@ -33,17 +33,19 @@
 .customOrderBadge{position:absolute;right:.75rem;bottom:.75rem;left:.75rem;z-index:2;padding:.35rem .5rem;background:#2b241ce0;color:var(--sufiyana-gold-soft);font-size:.6rem;font-weight:600;letter-spacing:.1em;text-align:center}
 
 /* Quick add: hover/focus reveals the controls on a pointer device; a touch screen
-   always shows the button so the same action needs no hover. When the card has an
+   always shows the button so the same action needs no hover. The control is a circular
+   cart button anchored in the image's bottom-right corner, with size chips and any
+   status message stacked above it so the button stays put. When the card has an
    availability badge the controls sit above it instead of covering its text. */
-.cardActions{position:absolute;right:.6rem;bottom:.6rem;left:.6rem;z-index:3;display:flex;flex-direction:column;gap:.35rem;max-height:calc(100% - .75rem);padding:.4rem;overflow-y:auto;border:1px solid #e8e0d4e6;border-radius:var(--sufiyana-radius-control);background:#fffdf9f2;box-shadow:0 6px 18px #2b241c24;opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.cardActions{position:absolute;right:.9rem;bottom:.9rem;right:clamp(.75rem,6.8cqw,1.35rem);bottom:clamp(.75rem,6.8cqw,1.35rem);z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:.4rem;max-width:calc(100% - 1.5rem);max-height:calc(100% - 1.5rem);padding:2px;overflow-x:hidden;overflow-y:auto;opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
 
 .card:hover .cardActions,.card:focus-within .cardActions,.cardActionsPinned{opacity:1;transform:translateY(0);pointer-events:auto}
 
 .cardWithStatusBadge .cardActions{bottom:2.65rem;max-height:calc(100% - 3.25rem)}
 
-.sizeChoices{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem}
+.sizeChoices{order:-2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.3rem;max-width:100%}
 
-.sizeChip{flex:1 1 auto;min-width:2rem;min-height:1.9rem;padding:.25rem .5rem;border:1px solid #e4e4e7;border-radius:6px;background:#fff;color:#09090b;font-family:var(--font-poppins),sans-serif;font-size:.72rem;font-weight:500;line-height:1;cursor:pointer;transition:border-color .15s ease,background-color .15s ease,color .15s ease}
+.sizeChip{flex:1 1 auto;min-width:2rem;min-height:1.9rem;padding:.25rem .5rem;border:1px solid #e4e4e7;border-radius:6px;background:#fff;color:#09090b;font-family:var(--font-poppins),sans-serif;font-size:.72rem;font-weight:500;line-height:1;cursor:pointer;box-shadow:0 2px 6px #2b241c26;transition:border-color .15s ease,background-color .15s ease,color .15s ease}
 
 .sizeChip:hover:not(:disabled){border-color:#09090b}
 
@@ -51,13 +53,19 @@
 
 .sizeChip:disabled{opacity:.4;cursor:not-allowed}
 
-.addButton{width:100%;min-height:2.1rem;padding:.4rem .5rem;border:1.5px solid var(--sufiyana-gold);border-radius:6px;background:var(--sufiyana-gold);color:#fff;font-family:var(--font-poppins),sans-serif;font-size:.68rem;font-weight:600;letter-spacing:.07em;line-height:1.2;text-transform:uppercase;cursor:pointer;transition:background-color .2s ease,color .2s ease,opacity .2s ease}
+/* The disc is the button background; the icon keeps the reference proportions inside
+   a 64-unit disc (cart centred, plus badge at the icon's top-right). */
+.addButton{flex:0 0 auto;display:grid;width:3.25rem;width:clamp(2.75rem,23.4cqw,4.125rem);height:auto;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:#faf8f1;color:#0a0a0a;box-shadow:0 3px 10px #0000002e;cursor:pointer;place-items:center;transition:background-color .2s ease,box-shadow .2s ease,opacity .2s ease}
 
-.addButton:hover:not(:disabled){background:#fff;color:var(--sufiyana-gold)}
+.addButton:hover:not(:disabled){background:#fff;box-shadow:0 5px 14px #00000038}
 
-.addButton:disabled{opacity:.6;cursor:not-allowed}
+.addButton:active:not(:disabled){background:#f3eee5}
 
-.cartMessage{margin:0;font-size:.64rem;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+.addButton:disabled{opacity:.55;cursor:not-allowed;box-shadow:0 2px 8px #00000024}
+
+.addIcon{display:block;width:100%;height:100%}
+
+.cartMessage{order:-1;max-width:min(13rem,100%);margin:0;padding:.35rem .5rem;border:1px solid #e8e0d4e6;border-radius:var(--sufiyana-radius-control);background:#fffdf9f2;box-shadow:0 4px 12px #2b241c24;font-size:.64rem;line-height:1.3;text-align:right;overflow-wrap:anywhere}
 
 .cartSuccess{color:#0e6b3a}
 
@@ -73,7 +81,7 @@
 
 .sizeChip{flex:0 0 auto;min-width:2.75rem;min-height:2.75rem;font-size:.78rem}
 
-.addButton{min-height:2.75rem;font-size:.72rem}
+.addButton{min-width:2.75rem;min-height:2.75rem}
 
 }
 
@@ -82,5 +90,7 @@
 .imageSecondary{display:none}
 
 .cardActions{transition:none;transform:none}
+
+.addButton{transition:none}
 
 }

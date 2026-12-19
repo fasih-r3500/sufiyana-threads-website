@@ -182,8 +182,27 @@ export default function ProductCard({ product, priority = false, eager = false }
             onClick={addToCart}
             disabled={buttonState.disabled}
             aria-label={buttonAriaLabel}
+            aria-busy={cartStatus.type === 'adding' || undefined}
           >
-            {buttonState.label}
+            <svg
+              className={styles.addIcon}
+              viewBox="0 0 64 64"
+              fill="none"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M20 21.3h2.4l3.3 13.9q.35 1.2 1.6 1.2h11.7q1.25 0 1.6-1.15l3.8-9.15H23.5"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="29.05" cy="41.1" r="2.25" fill="currentColor" />
+              <circle cx="39.63" cy="41.1" r="2.25" fill="currentColor" />
+              <circle cx="44.8" cy="17.75" r="8.9" fill="currentColor" />
+              <path d="M40.9 17.75h7.8M44.8 13.85v7.8" stroke="#fff" strokeWidth="2" />
+            </svg>
           </button>
 
           {cartStatus.message ? (
