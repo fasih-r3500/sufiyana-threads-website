@@ -106,7 +106,6 @@ export default function ProductView({ product, reviews = [], rating = null }) {
   const [bagState, setBagState] = useState({ status: 'idle', message: '' });
   const [reviewsOpen, setReviewsOpen] = useState(false);
   const [mainLoaded, setMainLoaded] = useState(false);
-  const [mainRatio, setMainRatio] = useState(null);
   const mainImage = useRef(null);
   // The craft clip is click-to-play on every connection and device.
   const {
@@ -122,12 +121,7 @@ export default function ProductView({ product, reviews = [], rating = null }) {
   useEffect(() => {
     const node = mainImage.current;
     if (!node) return;
-    if (node.complete) {
-      setMainLoaded(true);
-      if (node.naturalWidth && node.naturalHeight) {
-        setMainRatio({ w: node.naturalWidth, h: node.naturalHeight });
-      }
-    }
+    if (node.complete) setMainLoaded(true);
   }, [selectedImage]);
 
   const path = productPath(product);
@@ -193,10 +187,9 @@ export default function ProductView({ product, reviews = [], rating = null }) {
           ) : null}
 
           <div className={styles.mainImageArea}>
-            <div
-              className={styles.mainImage}
-              style={mainRatio ? { aspectRatio: `${mainRatio.w} / ${mainRatio.h}` } : undefined}
-            >
+            {/* The frame stays at its CSS 4/5 ratio: resizing it to the loaded image
+                moves the thumbnails below it and shows as a layout shift on phones. */}
+            <div className={styles.mainImage}>
               {saleBadge ? <span className={styles.imageSaleBadge}>{saleBadge}</span> : null}
               <Image
                 ref={mainImage}
@@ -205,13 +198,7 @@ export default function ProductView({ product, reviews = [], rating = null }) {
                 fill
                 sizes="(max-width: 768px) calc(100vw - 2.5rem), 550px"
                 className={`${styles.mainImg} ${mainLoaded ? styles.mainImgLoaded : ''}`}
-                onLoad={(event) => {
-                  setMainLoaded(true);
-                  const node = event.currentTarget;
-                  if (node.naturalWidth && node.naturalHeight) {
-                    setMainRatio({ w: node.naturalWidth, h: node.naturalHeight });
-                  }
-                }}
+                onLoad={() => setMainLoaded(true)}
                 preload
               />
             </div>
