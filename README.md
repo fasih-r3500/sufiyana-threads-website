@@ -64,7 +64,7 @@ app/
   [collection_id]/[id]/     product detail (gallery, sizes, size chart, stock state, add to bag, reviews)
   robots.js, sitemap.js     SEO
 components/                 one folder per UI component, with its CSS Module
-  CartDrawer/               the bag drawer opened by the header and by "Add to bag"
+  CartDrawer/               the bag drawer opened by the header and by add-to-bag and card quick-add actions
 data/fixtures/              offline sample catalog
 lib/
   store.js                  read-only store API client (Pakistan region, retries, graceful failure)
@@ -272,8 +272,11 @@ reached only from Server Components and Server Actions.
 
 What the flow does:
 
-- **Add to bag and quantity changes** on the product page, in the drawer and on `/cart`.
-  Requested quantities are clamped to 1–10 and updated through the store's line-item routes.
+- **Add to bag and quantity changes** on the product page, on every product card, in the
+  drawer and on `/cart`. A card's quick-add control appears on hover or keyboard focus on a
+  pointer device and is always visible on touch screens; a product with more than one size
+  offers its sizes first and sends the chosen variant. Requested quantities are clamped to
+  1–10 and updated through the store's line-item routes.
 - **Address** on `/checkout`: the country choices are the store's regions. Pakistan asks for
   a **city from a fixed list** — Karachi first, then the cities the shop sells to, then
   "another city in Pakistan" with a province — and the province follows the city (Karachi is
