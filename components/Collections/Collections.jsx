@@ -7,14 +7,13 @@ import {
   SALE_BANNER_TEXT,
   collectionCardArt,
   collectionCardSizes,
-  orderedCollections,
 } from '@/lib/collections';
 import styles from './Collections.module.css';
 
 export default async function Collections({ heading = 'Collections', eyebrow = 'Discover' }) {
   // A banner from collection metadata (the importer writes it) joins the collections whose
   // artwork ships in this repository; neither present means the collection is not a card.
-  const cards = orderedCollections(await getCollections())
+  const cards = (await getCollections())
     .map((collection) => ({ collection, art: collectionCardArt(collection) }))
     .filter((card) => card.art);
 
