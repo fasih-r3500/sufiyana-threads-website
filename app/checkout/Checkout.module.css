@@ -180,7 +180,9 @@
   content: 'Close';
 }
 
+/* Starts on its own line beneath the saved address instead of running into its country. */
 .savedAddress {
+  display: block;
   margin: 0.25rem 0 0;
   color: var(--sufiyana-ink-muted);
   font-size: 0.8rem;

@@ -18,7 +18,7 @@ import {
   shippingOptionView,
 } from '../lib/checkout/lanes.js';
 import { checkoutCountries, defaultRegion, regionForCountry } from '../lib/checkout/regions.js';
-import { placeOrderFlow } from '../lib/checkout/flow.js';
+import { placeOrderFlow, saveAddressFlow } from '../lib/checkout/flow.js';
 import {
   isCashOnDelivery,
   orderReference,
@@ -676,6 +676,80 @@ describe('placeOrderFlow against a mocked store client', () => {
     assert.equal(result.ok, false);
     assert.equal(result.code, 'cart_missing');
     assert.equal(result.message, CHECKOUT_MESSAGES.cartEmpty);
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/* Saving the address across a country change                                 */
+/* -------------------------------------------------------------------------- */
+
+describe('saving the checkout address', () => {
+  const regionCountry = { reg_pk: 'pk', reg_uk: 'gb' };
+
+  /**
+   * A store client whose update-cart call follows the store's own rule: when
+   * the cart moves to a region that covers one country, the shipping address
+   * becomes only that country code, whatever address the same call carried
+   * (Medusa core-flows update-cart workflow).
+   */
+  function storeCart({ cart }) {
+    const stored = structuredClone(cart);
+    const calls = [];
+
+    return {
+      calls,
+      stored,
+      getCart: async (cartId) => {
+        calls.push(['getCart', cartId]);
+        return structuredClone(stored);
+      },
+      updateCart: async (cartId, patch) => {
+        calls.push(['updateCart', cartId, patch]);
+        const regionIsNew = Boolean(patch.region_id && patch.region_id !== stored.region_id);
+        Object.assign(stored, structuredClone(patch));
+        if (regionIsNew && regionCountry[stored.region_id]) {
+          stored.shipping_address = { country_code: regionCountry[stored.region_id] };
+        }
+        return structuredClone(stored);
+      },
+    };
+  }
+
+  test('a country change keeps the full new address instead of only the country code', async () => {
+    const client = storeCart({ cart: cartFor(validateCheckoutAddress(pkAddress).address) });
+    const address = validateCheckoutAddress(ukAddress).address;
+
+    await saveAddressFlow({
+      client,
+      cartId: 'cart_1',
+      regionId: 'reg_uk',
+      email: 'james@example.com',
+      address,
+    });
+
+    assert.equal(client.stored.region_id, 'reg_uk');
+    assert.deepEqual(client.stored.shipping_address, address);
+    assert.deepEqual(client.stored.billing_address, address);
+
+    const updates = client.calls.filter(([name]) => name === 'updateCart');
+    assert.equal(updates.length, 2);
+    assert.deepEqual(updates[0][2], { region_id: 'reg_uk' });
+  });
+
+  test('an address in the cart\'s current region is saved in one update', async () => {
+    const client = storeCart({ cart: cartFor(validateCheckoutAddress(pkAddress).address) });
+    const address = validateCheckoutAddress(lahoreAddress).address;
+
+    await saveAddressFlow({
+      client,
+      cartId: 'cart_1',
+      regionId: 'reg_pk',
+      email: 'ayesha@example.com',
+      address,
+    });
+
+    assert.deepEqual(client.stored.shipping_address, address);
+    assert.equal(client.calls.filter(([name]) => name === 'updateCart').length, 1);
   });
 });
 
