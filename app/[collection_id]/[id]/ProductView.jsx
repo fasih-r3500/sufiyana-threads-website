@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
 import Link from 'next/link';
 import Markdown from 'react-markdown';
@@ -191,18 +192,31 @@ export default function ProductView({ product, reviews = [], rating = null }) {
                 moves the thumbnails below it and shows as a layout shift on phones. */}
             <div className={styles.mainImage}>
               {saleBadge ? <span className={styles.imageSaleBadge}>{saleBadge}</span> : null}
-              <ResponsiveImage
-                ref={mainImage}
-                src={images[selectedImage]}
-                alt={product.title}
-                fill
-                sizes="(max-width: 768px) calc(100vw - 2.5rem), 550px"
-                className={`${styles.mainImg} ${mainLoaded ? styles.mainImgLoaded : ''}`}
-                onLoad={() => setMainLoaded(true)}
-                preload
-                loading="eager"
-                fetchPriority="high"
-              />
+              {images[selectedImage] === '/suit.png' ? (
+                <Image
+                  ref={mainImage}
+                  src="/suit.png"
+                  alt={product.title}
+                  fill
+                  sizes="(max-width: 768px) calc(100vw - 2.5rem), 550px"
+                  className={`${styles.mainImg} ${mainLoaded ? styles.mainImgLoaded : ''}`}
+                  onLoad={() => setMainLoaded(true)}
+                  preload
+                />
+              ) : (
+                <ResponsiveImage
+                  ref={mainImage}
+                  src={images[selectedImage]}
+                  alt={product.title}
+                  fill
+                  sizes="(max-width: 768px) calc(100vw - 2.5rem), 550px"
+                  className={`${styles.mainImg} ${mainLoaded ? styles.mainImgLoaded : ''}`}
+                  onLoad={() => setMainLoaded(true)}
+                  preload
+                  loading="eager"
+                  fetchPriority="high"
+                />
+              )}
             </div>
           </div>
         </div>

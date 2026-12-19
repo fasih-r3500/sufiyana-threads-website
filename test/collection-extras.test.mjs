@@ -48,7 +48,7 @@ describe('collection banner metadata is untrusted input', () => {
     );
   });
 
-  test('any other host is rejected so next/image can never be handed a broken source', () => {
+  test('any other host is rejected so a broken banner source is never rendered', () => {
     assert.equal(parseBannerImage('https://cdn.example.com/banner.jpg'), null);
     assert.equal(parseBannerImage('https://sufiyanathreads.com/collection-banner-WC26.jpg'), null);
   });

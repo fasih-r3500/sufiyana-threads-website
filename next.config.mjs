@@ -2,9 +2,10 @@
  * Next.js configuration.
  *
  * Catalog images are served directly from the media host's pre-built derivatives through
- * ResponsiveImage, so next/image now handles only local logos and sample assets. The
- * optimiser's width list is reduced to the same five derivative widths so any remaining
- * image requests match them; remote patterns stay for the media host fallback.
+ * ResponsiveImage, so next/image now handles only local site artwork: the header and footer
+ * logos, the About logo and the product fallback image. The optimiser's width list is reduced
+ * to the same five derivative widths so any remaining image requests match them; remote
+ * patterns stay for the media host fallback.
  */
 
 // Single configurable media base; everything (image allow-list, URL rewriting)
@@ -26,7 +27,7 @@ const configured = patternFor(mediaBase);
 const nextConfig = {
   images: {
     remotePatterns: configured ? [configured] : [],
-    // Local logos and sample assets still use next/image; catalog photos serve
+    // Local logos and the product fallback still use next/image; catalog photos serve
     // pre-built AVIF and WebP derivatives straight from the media host.
     formats: ['image/webp', 'image/avif'],
     minimumCacheTTL: 60 * 60 * 24,

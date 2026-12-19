@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
+import Image from 'next/image';
 import Reveal from '@/components/Reveal/Reveal';
 import AboutAmbience from './AboutAmbience';
 import styles from './About.module.css';
@@ -189,7 +189,7 @@ export default function AboutPage() {
 
         <section className={styles.finale} aria-labelledby="finale-title">
           <Reveal className={styles.finaleReveal}>
-            <ResponsiveImage
+            <Image
               src="/logo-transparent.png"
               alt="Sufiyana Threads"
               width={180}

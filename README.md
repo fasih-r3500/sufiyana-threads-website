@@ -259,8 +259,8 @@ What changed, and why:
   and raw hero poster are removed. `ResponsiveImage` maps both local banner paths and remote
   metadata banners at the five widths.
 - **Catalog pages are ISR** (`revalidate = 60`) and known collections/products are
-  prerendered, so HTML can be cached for a minute; `/videos` and `/fonts` are served with a
-  one-day `max-age` and `must-revalidate` (not `immutable` — the names are not hashed).
+  prerendered, so HTML can be cached for a minute; `/videos`, `/fonts` and `/derived` are
+  served with a one-day `max-age` and `must-revalidate` (not `immutable`, since the names are not hashed).
 - **Collections are real Medusa collections, with one membership rule.** The catalog loader
   reads `GET /store/collections`, and `belongsToCollection` decides membership by the
   product's Medusa collection id alone (`collectionIdOf` takes `metadata.collection_id`, then
@@ -278,8 +278,10 @@ What changed, and why:
   pre-built `derived/w<width>/<path>.avif` or `.webp` objects, served directly from Cloudflare
   with a one-year immutable cache and no Vercel optimizer transform. Set
   `NEXT_PUBLIC_MEDIA_BASE_URL` to change the host; the rewrite is a no-op when a URL is
-  already on the media host. `next/image` remains only for local logos and sample assets, with
-  `images.qualities`, `deviceSizes` and `imageSizes` limited to the five derivative widths.
+  already on the media host. `next/image` remains only for local site artwork (the header,
+  footer and About logos and the product fallback image); sample artwork renders as a plain
+  image. `images.qualities`, `deviceSizes` and `imageSizes` stay limited to the five derivative
+  widths.
 
 ## Customer reviews
 

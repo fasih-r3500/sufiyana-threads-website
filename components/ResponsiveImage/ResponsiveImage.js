@@ -1,6 +1,6 @@
 'use client';
 
-import { createElement as h, forwardRef, Fragment, useState } from 'react';
+import { createElement as h, forwardRef, Fragment, useEffect, useState } from 'react';
 import {
   DERIVATIVE_WIDTHS,
   derivedLocalUrl,
@@ -68,7 +68,13 @@ const ResponsiveImage = forwardRef(function ResponsiveImage(
   },
   ref,
 ) {
-  const [failed, setFailed] = useState(false);
+  // Track which source failed so a changed src starts fresh instead of staying on
+  // the original URL for the rest of the mount.
+  const [failedSrc, setFailedSrc] = useState(null);
+  useEffect(() => {
+    setFailedSrc(null);
+  }, [src]);
+  const failed = failedSrc !== null && failedSrc === src;
   const { avif, webp } = failed ? { avif: null, webp: null } : responsiveSources(src, localDerivatives);
   const effectiveLoading = loading ?? (preload ? 'eager' : 'lazy');
 
@@ -102,7 +108,7 @@ const ResponsiveImage = forwardRef(function ResponsiveImage(
     onLoad,
     onError: (event) => {
       if (!failed && avif && webp) {
-        setFailed(true);
+        setFailedSrc(src);
       }
       onError?.(event);
     },
