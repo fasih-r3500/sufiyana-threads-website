@@ -87,7 +87,7 @@ export default function Header() {
         <nav className={styles.nav}>
           <div className={styles.desktopLinks}>
             {NAV_LINKS.map((link) => (
-              <Link key={link.href} href={link.href} className={styles.navLink}>
+              <Link key={link.href} href={link.href} className={styles.navLink} prefetch={false}>
                 {link.label}
                 <span className={styles.underline} />
               </Link>
@@ -95,7 +95,7 @@ export default function Header() {
           </div>
 
           <div className={styles.logoWrap}>
-            <Link href="/" onClick={closeMenu} className={styles.logoLink}>
+            <Link href="/" onClick={closeMenu} className={styles.logoLink} prefetch={false}>
               <Image src="/logo.png" alt="Sufiyana Threads" width={180} height={50} preload />
             </Link>
           </div>
@@ -131,7 +131,7 @@ export default function Header() {
 
       <aside className={`${styles.drawer} ${menuOpen ? styles.drawerOpen : ''}`}>
         <div className={styles.drawerHeader}>
-          <Link href="/" onClick={closeMenu} className={styles.logoLink}>
+          <Link href="/" onClick={closeMenu} className={styles.logoLink} prefetch={false}>
             <Image src="/logo.png" alt="Sufiyana Threads" width={100} height={34} />
           </Link>
           <button type="button" onClick={closeMenu} aria-label="Close menu" className={styles.iconBtn}>
@@ -146,6 +146,7 @@ export default function Header() {
               href={link.href}
               onClick={closeMenu}
               className={`${styles.drawerLink} ${menuOpen ? styles.drawerLinkVisible : ''}`}
+              prefetch={false}
               style={{ transitionDelay: menuOpen ? `${i * 50}ms` : '0ms' }}
             >
               {link.label}

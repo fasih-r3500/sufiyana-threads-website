@@ -338,7 +338,7 @@
 
 .banner{position:relative;display:flex;align-items:center;min-height:4.6rem;overflow:hidden;border:1px solid var(--sufiyana-line);border-left:2px solid var(--sufiyana-gold);border-radius:var(--sufiyana-radius-control);background:var(--sufiyana-sand);isolation:isolate}
 
-.media{position:absolute;top:0;right:0;bottom:0;width:58%;z-index:-1;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.55) 38%,#000 78%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.55) 38%,#000 78%)}
+.media{position:absolute;top:0;right:0;bottom:0;width:58%;z-index:-1;cursor:pointer;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.55) 38%,#000 78%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.55) 38%,#000 78%)}
 
 .poster,.video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;filter:saturate(.85) sepia(.12)}
 

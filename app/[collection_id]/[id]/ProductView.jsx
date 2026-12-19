@@ -8,7 +8,7 @@ import { collectionPath, productPath } from '@/lib/display';
 import { formatPkr } from '@/lib/money';
 import { SITE_URL } from '@/lib/site';
 import { whatsappEnabled, whatsappUrl } from '@/lib/whatsapp';
-import { useAutoplayVideo } from '@/components/Motion/useAutoplayAllowed';
+import useDeferredVideo from '@/components/Motion/useDeferredVideo';
 import { addItemAction } from '@/lib/checkout/actions';
 import styles from './ProductDetail.module.css';
 import reviewStyles from '@/components/LatestReviews/ReviewCards.module.css';
@@ -91,6 +91,11 @@ const TRUST = [
   },
 ];
 
+const CRAFT_SOURCES = [
+  { src: '/videos/craft-handwork.webm', type: 'video/webm' },
+  { src: '/videos/craft-handwork.mp4', type: 'video/mp4' },
+];
+
 export default function ProductView({ product, reviews = [], rating = null }) {
   const [selectedImage, setSelectedImage] = useState(0);
   // A one-size piece has exactly one variant: preselect it so the bag button works.
@@ -100,23 +105,23 @@ export default function ProductView({ product, reviews = [], rating = null }) {
   const [quantity, setQuantity] = useState(1);
   const [bagState, setBagState] = useState({ status: 'idle', message: '' });
   const [reviewsOpen, setReviewsOpen] = useState(false);
-  const [craftPlaying, setCraftPlaying] = useState(false);
   const [mainLoaded, setMainLoaded] = useState(false);
-  const [mainRatio, setMainRatio] = useState(null);
-  const craftVideo = useRef(null);
   const mainImage = useRef(null);
-  useAutoplayVideo(craftVideo);
+  // The craft clip is click-to-play on every connection and device.
+  const {
+    videoRef: craftVideoRef,
+    src: craftSrc,
+    playing: craftPlaying,
+    toggle: toggleCraftVideo,
+    onPlay: onCraftPlay,
+    onPause: onCraftPause,
+  } = useDeferredVideo({ candidates: CRAFT_SOURCES, auto: false });
 
   // A cached image may finish before hydration, so `onLoad` alone is not enough.
   useEffect(() => {
     const node = mainImage.current;
     if (!node) return;
-    if (node.complete) {
-      setMainLoaded(true);
-      if (node.naturalWidth && node.naturalHeight) {
-        setMainRatio({ w: node.naturalWidth, h: node.naturalHeight });
-      }
-    }
+    if (node.complete) setMainLoaded(true);
   }, [selectedImage]);
 
   const path = productPath(product);
@@ -125,16 +130,6 @@ export default function ProductView({ product, reviews = [], rating = null }) {
   const sizeChart = product.sizeChart ?? null;
   const saleBadge = product.discount != null ? `SALE \u00a0 ${product.discount}% OFF` : null;
   const images = product.images.length > 0 ? product.images : ['/suit.png'];
-
-  const toggleCraftVideo = () => {
-    const node = craftVideo.current;
-    if (!node) return;
-    if (node.paused) {
-      node.play()?.catch(() => {});
-    } else {
-      node.pause();
-    }
-  };
 
   // Only what the review route reports: no seeded or imported rating is shown.
   const reviewCount = rating?.count ?? reviews.length;
@@ -164,7 +159,7 @@ export default function ProductView({ product, reviews = [], rating = null }) {
 
   return (
     <div className={styles.page}>
-      <Link href={collectionPath(product)} className={styles.collection}>
+      <Link href={collectionPath(product)} className={styles.collection} prefetch={false}>
         ← To {product.collectionDisplayName || product.collectionName || 'Shop'}
       </Link>
 
@@ -192,10 +187,9 @@ export default function ProductView({ product, reviews = [], rating = null }) {
           ) : null}
 
           <div className={styles.mainImageArea}>
-            <div
-              className={styles.mainImage}
-              style={mainRatio ? { aspectRatio: `${mainRatio.w} / ${mainRatio.h}` } : undefined}
-            >
+            {/* The frame stays at its CSS 4/5 ratio: resizing it to the loaded image
+                moves the thumbnails below it and shows as a layout shift on phones. */}
+            <div className={styles.mainImage}>
               {saleBadge ? <span className={styles.imageSaleBadge}>{saleBadge}</span> : null}
               <Image
                 ref={mainImage}
@@ -204,13 +198,7 @@ export default function ProductView({ product, reviews = [], rating = null }) {
                 fill
                 sizes="(max-width: 768px) calc(100vw - 2.5rem), 550px"
                 className={`${styles.mainImg} ${mainLoaded ? styles.mainImgLoaded : ''}`}
-                onLoad={(event) => {
-                  setMainLoaded(true);
-                  const node = event.currentTarget;
-                  if (node.naturalWidth && node.naturalHeight) {
-                    setMainRatio({ w: node.naturalWidth, h: node.naturalHeight });
-                  }
-                }}
+                onLoad={() => setMainLoaded(true)}
                 preload
               />
             </div>
@@ -223,23 +211,26 @@ export default function ProductView({ product, reviews = [], rating = null }) {
           <h1 className={styles.name}>{product.title}</h1>
 
           <div className={styles.banner} data-testid="banner-product-craft">
-            <div className={styles.media} aria-hidden="true">
+            <div
+              className={styles.media}
+              aria-hidden="true"
+              onClick={toggleCraftVideo}
+              data-testid="craft-video-media"
+            >
               {/* A 3-second, 240 px close-up cut for this banner: the 12 s hero
                   film was 83-85% of this page's bytes. */}
               <video
-                ref={craftVideo}
+                ref={craftVideoRef}
                 className={styles.video}
-                onPlay={() => setCraftPlaying(true)}
-                onPause={() => setCraftPlaying(false)}
+                src={craftSrc ?? undefined}
+                onPlay={onCraftPlay}
+                onPause={onCraftPause}
                 loop
                 muted
                 playsInline
                 preload="none"
                 poster="/videos/craft-handwork-poster.jpg"
-              >
-                <source src="/videos/craft-handwork.webm" type="video/webm" />
-                <source src="/videos/craft-handwork.mp4" type="video/mp4" />
-              </video>
+              />
             </div>
             <div className={styles.copy}>
               <p className={styles.headline}>100% Handmade Artisanal Clothing</p>

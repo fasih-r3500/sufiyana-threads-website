@@ -36,7 +36,7 @@ export default function SeasonEndSlide({ pieces = [] }) {
           village workshops. Once they are gone, they are gone.
         </p>
         <div className={styles.actions}>
-          <Link href="/SC26" className={styles.primary} data-testid="button-shop-summer-sale">
+          <Link href="/SC26" className={styles.primary} prefetch={false} data-testid="button-shop-summer-sale">
             Shop Season End Sale
           </Link>
           <span className={styles.count}>Selected styles, available now</span>

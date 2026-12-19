@@ -108,6 +108,7 @@ export default function AboutPage() {
         videoClassName={styles.video}
         veilClassName={styles.videoVeil}
         grainClassName={styles.grain}
+        controlClassName={styles.ambienceControl}
       />
 
       <article className={styles.story}>

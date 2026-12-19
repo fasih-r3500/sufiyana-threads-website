@@ -35,7 +35,7 @@ export default function Footer() {
           <ul className={styles.list}>
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className={styles.link}>
+                <Link href={link.href} className={styles.link} prefetch={false}>
                   {link.label}
                 </Link>
               </li>
