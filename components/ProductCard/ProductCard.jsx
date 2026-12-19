@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
 import Link from 'next/link';
 import { productPath } from '@/lib/display';
 import { formatPkr } from '@/lib/money';
@@ -25,6 +25,7 @@ import styles from './ProductCard.module.css';
 export default function ProductCard({ product, priority = false, eager = false }) {
   const [primaryLoaded, setPrimaryLoaded] = useState(false);
   const [secondaryLoaded, setSecondaryLoaded] = useState(false);
+  const [secondaryRequested, setSecondaryRequested] = useState(false);
   const sizeChoices = cardSizeChoices(product);
   const [selectedSize, setSelectedSize] = useState(() => initialCardSize(product, sizeChoices));
   const [cartStatus, setCartStatus] = useState({ type: 'idle', message: '' });
@@ -36,8 +37,17 @@ export default function ProductCard({ product, priority = false, eager = false }
   // A cached image can finish loading before hydration, so `onLoad` never fires.
   useEffect(() => {
     if (primaryRef.current?.complete) setPrimaryLoaded(true);
-    if (secondaryRef.current?.complete) setSecondaryLoaded(true);
   }, []);
+
+  const secondaryImage = product.images[1] ?? null;
+
+  // The hover image is requested only on devices with a hover pointer, when the
+  // card is first pointed at or focused; touch screens never fetch it.
+  const requestSecondary = () => {
+    if (!secondaryImage) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    setSecondaryRequested(true);
+  };
 
   // Choosing by button moves focus to a size target first, which also opens the
   // size row on touch screens where it starts hidden.
@@ -48,7 +58,6 @@ export default function ProductCard({ product, priority = false, eager = false }
   }, [choicesOpen]);
 
   const href = productPath(product);
-  const secondaryImage = product.images[1] ?? null;
   const badge = product.discount != null ? `SALE \u00a0 ${product.discount}% OFF` : null;
   const availability = product.soldOut
     ? 'Sold out'
@@ -100,11 +109,13 @@ export default function ProductCard({ product, priority = false, eager = false }
   return (
     <article
       className={`${styles.card} ${secondaryImage && secondaryLoaded ? styles.secondaryReady : ''} ${availability ? styles.cardWithStatusBadge : ''}`}
+      onPointerEnter={requestSecondary}
+      onFocus={requestSecondary}
     >
       <div className={styles.imageWrap}>
         <Link href={href} className={styles.mediaLink} aria-label={product.title} prefetch={false}>
           {product.thumbnail ? (
-            <Image
+            <ResponsiveImage
               ref={primaryRef}
               src={product.thumbnail}
               alt={product.title}
@@ -112,19 +123,17 @@ export default function ProductCard({ product, priority = false, eager = false }
               sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw"
               className={`${styles.image} ${styles.imagePrimary} ${primaryLoaded ? styles.imageLoaded : ''}`}
               onLoad={() => setPrimaryLoaded(true)}
-              placeholder="blur"
               blurDataURL={NEUTRAL_BLUR}
-              // Only the first row of a collection is prioritised; everything
-              // below the fold stays lazy.
-              // One preloaded image per page (the first card); the rest of the
-              // first row is eager without competing for the connect.
+              // Only the first card of a collection grid is prioritised; the
+              // second card is eager at auto priority, and everything below
+              // the fold stays lazy.
               preload={priority}
               loading={priority || eager ? 'eager' : 'lazy'}
-              fetchPriority={priority || eager ? 'high' : 'auto'}
+              fetchPriority={priority ? 'high' : 'auto'}
             />
           ) : null}
-          {secondaryImage ? (
-            <Image
+          {secondaryImage && secondaryRequested ? (
+            <ResponsiveImage
               ref={secondaryRef}
               src={secondaryImage}
               alt=""
@@ -132,6 +141,8 @@ export default function ProductCard({ product, priority = false, eager = false }
               sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw"
               aria-hidden="true"
               className={`${styles.image} ${styles.imageSecondary} ${secondaryLoaded ? styles.imageLoaded : ''}`}
+              loading="eager"
+              fetchPriority="auto"
               onLoad={() => setSecondaryLoaded(true)}
             />
           ) : null}

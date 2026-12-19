@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import Image from 'next/image';
+import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
 import Link from 'next/link';
 import SectionHeading from '@/components/SectionHeading/SectionHeading';
 import styles from './LatestReviews.module.css';
@@ -77,7 +77,7 @@ export default function LatestReviews({ reviews = [] }) {
               {review.href ? (
                 <Link href={review.href} className={cardStyles.imageLink} prefetch={false}>
                   {review.image ? (
-                    <Image
+                    <ResponsiveImage
                       src={review.image}
                       alt={review.productSku}
                       width={480}

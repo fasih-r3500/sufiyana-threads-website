@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
 import Link from 'next/link';
 import Reveal from '@/components/Reveal/Reveal';
 import SectionHeading from '@/components/SectionHeading/SectionHeading';
@@ -33,16 +33,15 @@ export default async function Collections({ heading = 'Collections', eyebrow = '
               {collection.onSale ? (
                 <div className={styles.saleBanner}>{SALE_BANNER_TEXT}</div>
               ) : null}
-              <Image
+              <ResponsiveImage
                 src={art.src}
                 alt={art.alt}
                 width={art.width}
                 height={art.height}
                 sizes={sizes}
                 className={styles.image}
-                {...(art.blurDataURL
-                  ? { placeholder: 'blur', blurDataURL: art.blurDataURL }
-                  : {})}
+                localDerivatives
+                {...(art.blurDataURL ? { blurDataURL: art.blurDataURL } : {})}
               />
               <div className={styles.overlay} />
               <div className={styles.cardContent}>

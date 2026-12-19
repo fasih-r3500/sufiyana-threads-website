@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import Image from 'next/image';
+import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
 import Link from 'next/link';
 import {
   getCartDrawerAction,
@@ -145,7 +145,7 @@ export default function CartDrawer({ open, onClose }) {
                   <li key={item.id} className={styles.item}>
                     <div className={styles.thumb}>
                       {item.thumbnail ? (
-                        <Image
+                        <ResponsiveImage
                           src={item.thumbnail}
                           alt={item.title}
                           fill

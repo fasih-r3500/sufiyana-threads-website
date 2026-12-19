@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
 import Link from 'next/link';
 import { productPath } from '@/lib/display';
 import { formatRs } from '@/lib/money';
@@ -56,12 +56,13 @@ export default function SeasonEndSlide({ pieces = [] }) {
             >
               <div className={styles.photo}>
                 {piece.thumbnail ? (
-                  <Image
+                  <ResponsiveImage
                     src={piece.thumbnail}
                     alt={piece.title}
                     fill
                     sizes="(max-width: 640px) 34vw, (max-width: 1024px) 24vw, 20vw"
                     preload={index === 0}
+                    fetchPriority={index === 0 ? 'high' : 'auto'}
                   />
                 ) : null}
                 {piece.discount != null ? (

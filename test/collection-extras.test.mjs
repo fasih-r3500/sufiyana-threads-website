@@ -48,7 +48,7 @@ describe('collection banner metadata is untrusted input', () => {
     );
   });
 
-  test('any other host is rejected so next/image can never be handed a broken source', () => {
+  test('any other host is rejected so a broken banner source is never rendered', () => {
     assert.equal(parseBannerImage('https://cdn.example.com/banner.jpg'), null);
     assert.equal(parseBannerImage('https://sufiyanathreads.com/collection-banner-WC26.jpg'), null);
   });
@@ -203,7 +203,7 @@ describe('the home-grid card image follows the metadata banner', () => {
   test('without a banner the existing artwork is untouched', () => {
     const art = collectionCardArt({ id: 'AC26', name: 'Autumn Collection 2026', banner: null });
 
-    assert.equal(art.src, '/collection-banner-AC26.png');
+    assert.equal(art.src, '/collection-banner-AC26.webp');
     assert.equal(art.alt, 'Autumn Collection 2026');
     assert.ok(art.blurDataURL);
   });

@@ -44,7 +44,7 @@ Names and dummy values live in `.env.example`; never commit a real value.
 | `NEXT_PUBLIC_SITE_URL` | Absolute site URL for canonical links, sitemap, robots |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | WhatsApp Business number (digits only); unset hides every WhatsApp affordance |
 | `NEXT_PUBLIC_META_PIXEL_ID` | Meta Pixel id; unset loads no pixel, and the pixel only starts after marketing consent |
-| `NEXT_PUBLIC_MEDIA_BASE_URL` | Media host in front of the R2 bucket (default `https://media.sufiyanathreads.com`); stored `*.r2.dev` URLs are rewritten to it, and it is the only remote host `next/image` may fetch |
+| `NEXT_PUBLIC_MEDIA_BASE_URL` | Media host in front of the R2 bucket (default `https://media.sufiyanathreads.com`); stored `*.r2.dev` URLs are rewritten to it, and pre-built `derived/w<width>/…` image URLs are built from it |
 | `MEDUSA_BACKEND_URL` | Store API base URL |
 | `MEDUSA_PUBLISHABLE_KEY` | Store publishable key (server-side only — no `NEXT_PUBLIC_` prefix) |
 
@@ -64,6 +64,7 @@ app/
   [collection_id]/[id]/     product detail (gallery, sizes, size chart, stock state, add to bag, reviews)
   robots.js, sitemap.js     SEO
 components/                 one folder per UI component, with its CSS Module
+  ResponsiveImage/           picture element for AVIF/WebP derivatives with original fallback
   CartDrawer/               the bag drawer opened by the header and by add-to-bag and card quick-add actions
 data/fixtures/              offline sample catalog
 lib/
@@ -84,7 +85,7 @@ lib/
   collection-extras.js      collection banner + size chart from store metadata (validated)
   banner-dimensions.js      a banner's own shape (measured once) and the image width hints
   display.js                storefront display rules (see below)
-  media.js                  rewrites stored media URLs onto the media host
+  media.js                  rewrites stored media URLs onto the media host and maps them to pre-built derivatives
   site.js, whatsapp.js      site constants, WhatsApp deep links
 ```
 
@@ -123,6 +124,14 @@ lib/
 - Image `sizes` hints follow the box each image is really painted into — a portrait banner
   contained in the 40rem hero box is not asked for at the full content width, and a home-grid
   card is asked for at one card's width for the number of cards rendered.
+- Catalog images are served through `ResponsiveImage` as a `<picture>`: the AVIF source and
+  WebP image srcset list the pre-built derivatives at 320, 480, 800, 1200 and 1600 pixels on
+  the media host (`derived/w<width>/<original path>.avif|.webp`), preserving mixed-case paths
+  and encoding spaces. A source that cannot be mapped (local sample artwork or a logo) renders
+  as a plain image, and a failed derivative request falls back once to the original URL.
+  Product cards request the hover image only on hover-capable devices at pointerenter or
+  focus; the first card on a collection page preloads with high priority and the second is
+  eager at auto priority.
 
 ## Phase 2 gate
 
@@ -222,8 +231,8 @@ What changed, and why:
 - **The product page's craft banner has its own clip** (3 s, 240 px, 62 KB) instead of loading
   the hero film in a 120 px thumbnail; it is click-to-play on every device, and its toggle
   button follows the video's real state.
-- **Posters are re-encoded** (272 KB → 168 KB) and the hero poster is preloaded with
-  `fetchpriority="high"`.
+- **Posters are pre-encoded to AVIF and WebP**; the home hero poster is preloaded as its AVIF
+  srcset with `fetchpriority="high"`, and the Header logo no longer inserts a preload link.
 - **Fonts are self-hosted** as woff2 in `public/fonts`, so no request leaves the browser for
   `fonts.gstatic.com`. Manrope (400–800) and Cormorant Garamond (400/600/700) keep one
   `@font-face` per declared weight, all pointing at the same deduplicated file, so a page downloads
@@ -240,13 +249,18 @@ What changed, and why:
   LatestReviews links, the product collection back-link and the empty-bag shop link all set
   `prefetch={false}`. In Next 16 a single route prefetch fans out into separate segment
   requests, so these two remaining defaults kept the initial page at 5 to 9 extra fetches.
-- **Card images** keep lazy loading, and only a page whose grid is the first content (a
-  collection listing) preloads its first card, and the second card (the mobile first row) is
-  eager. Grid links no longer prefetch RSC payloads for every card (that alone was 38 extra
-  requests on a collection page).
+- **Card images** use the media host's pre-built AVIF and WebP derivatives instead of the
+  Vercel optimizer. They keep lazy loading; a collection listing preloads its first card with
+  high priority, its second card is eager at auto priority, and grid links no longer prefetch
+  RSC payloads for every card (that alone was 38 extra requests on a collection page). The
+  ProductCard hover image is fetched only on hover-capable devices on pointerenter or focus.
+- **Local collection banners** ship as pre-encoded AVIF and WebP files under
+  `public/derived/w<width>/` with full-size WebP fallbacks in `public/`; the raw banner originals
+  and raw hero poster are removed. `ResponsiveImage` maps both local banner paths and remote
+  metadata banners at the five widths.
 - **Catalog pages are ISR** (`revalidate = 60`) and known collections/products are
-  prerendered, so HTML can be cached for a minute; `/videos` and `/fonts` are served with a
-  one-day `max-age` and `must-revalidate` (not `immutable` — the names are not hashed).
+  prerendered, so HTML can be cached for a minute; `/videos`, `/fonts` and `/derived` are
+  served with a one-day `max-age` and `must-revalidate` (not `immutable`, since the names are not hashed).
 - **Collections are real Medusa collections, with one membership rule.** The catalog loader
   reads `GET /store/collections`, and `belongsToCollection` decides membership by the
   product's Medusa collection id alone (`collectionIdOf` takes `metadata.collection_id`, then
@@ -260,8 +274,14 @@ What changed, and why:
   `lib/display.js`), where it resolves by SKU alone.
 - **Media comes from `https://media.sufiyanathreads.com`** (Cloudflare in front of the R2
   bucket). The store still stores `*.r2.dev` URLs; `lib/media.js` rewrites the host on the way
-  out, so the CDN is used without touching store data. Set `NEXT_PUBLIC_MEDIA_BASE_URL` to
-  change it; the rewrite is a no-op when a URL is already on the media host.
+  out, so the CDN is used without touching store data. Catalog images then resolve to the
+  pre-built `derived/w<width>/<path>.avif` or `.webp` objects, served directly from Cloudflare
+  with a one-year immutable cache and no Vercel optimizer transform. Set
+  `NEXT_PUBLIC_MEDIA_BASE_URL` to change the host; the rewrite is a no-op when a URL is
+  already on the media host. `next/image` remains only for local site artwork (the header,
+  footer and About logos and the product fallback image); sample artwork renders as a plain
+  image. `images.qualities`, `deviceSizes` and `imageSizes` stay limited to the five derivative
+  widths.
 
 ## Customer reviews
 
