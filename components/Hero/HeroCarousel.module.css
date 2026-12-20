@@ -197,16 +197,23 @@
   }
 }
 
+/* The fixed WhatsApp prompt and circle reach into the lower band up to 768px wide and can
+   sit over the centered hero controls (widest overlap ends around 735px). Hold the text
+   and the controls above that band with the same 26px gap between them, so the chat prompt
+   never covers the controls or takes their taps at any width up to 768px. */
+@media (max-width: 768px) {
+  .text {
+    bottom: calc(130px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .controls {
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media (max-width: 640px) {
   .photoImage {
     object-position: center top;
-  }
-
-  /* The fixed WhatsApp prompt and circle fill the bottom 4.1rem of the viewport plus the
-     safe area; hold the text and the controls above that band with the same 26px gap
-     between them, so the chat prompt never covers the controls or takes their taps. */
-  .text {
-    bottom: calc(130px + env(safe-area-inset-bottom, 0px));
   }
 
   .tag {
@@ -221,10 +228,6 @@
 
   .line {
     font-size: 14px;
-  }
-
-  .controls {
-    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
   }
 }
 
