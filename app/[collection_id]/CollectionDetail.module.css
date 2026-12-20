@@ -1,14 +1,28 @@
 .saleBanner{margin-bottom:1.75rem;padding:1.1rem;background:#b02025;color:#fff;text-align:center;font-size:clamp(1.25rem,3vw,2rem);font-weight:700;letter-spacing:.05em}
 
-/* The collection's own banner image (Medusa collection metadata). It sits where the live
-   shop shows its collection hero: above the title and the product controls. */
-.banner{width:100%;margin-bottom:1.75rem;overflow:hidden;border-radius:var(--sufiyana-radius-card);background:var(--sufiyana-line)}
+/* One full-width photo banner (wide metadata photo or the shipped crop): 480px on desktop,
+   440px on phone, cropped to cover from the centre, with the name, breadcrumb and facts over it. */
+.banner{position:relative;width:100%;height:480px;overflow:hidden;background:#2b241c}
 
-.bannerImage{display:block;width:100%;height:auto;max-height:40rem;object-fit:contain}
+.bannerImage{display:block;width:100%;height:100%;object-fit:cover;object-position:center center}
 
-@media(max-width:768px){.bannerImage{max-height:none}}
+.bannerShade{position:absolute;left:0;right:0;bottom:0;height:72%;background:linear-gradient(rgba(21,17,12,0),rgba(21,17,12,.68));pointer-events:none}
 
-.page{max-width:1280px;margin:0 auto;padding:2.5rem 2rem 5.5rem;font-family:var(--font-poppins),sans-serif}
+.bannerText{position:absolute;left:0;right:0;bottom:40px;display:flex;flex-direction:column;align-items:center;padding:0 24px;color:#fff;text-align:center}
+
+.breadcrumb{margin:0;color:rgba(255,255,255,.75);font:400 13px/1.45 var(--font-poppins),sans-serif;letter-spacing:0}
+
+.bannerName{margin:10px 0 0;color:#fff;font-family:var(--font-marcellus);font-size:52px;font-weight:400;line-height:1.05;letter-spacing:0}
+
+.tagRow{margin:14px 0 4px}
+
+.tag{display:inline-block;background:#b02025;color:#fff;font:600 18px/1 var(--font-poppins),sans-serif;letter-spacing:.03em;padding:10px 18px}
+
+.bannerLine{margin:8px 0 0;color:rgba(255,255,255,.88);font:400 15px/1.45 var(--font-poppins),sans-serif}
+
+.body{padding:1.75rem 2rem 0}
+
+.page{max-width:1280px;margin:0 auto;padding:0 0 5.5rem;font-family:var(--font-poppins),sans-serif}
 
 .section{width:100%;max-width:1280px;min-height:60vh;margin:0 auto;overflow-x:hidden!important}
 
@@ -48,7 +62,9 @@
 
 }
 
-@media(max-width:768px){.page{padding:2rem 1.25rem 4.5rem}
+@media(max-width:768px){.page{padding:0 0 4.5rem}
+
+.body{padding:1.25rem 1.25rem 0}
 
 .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 
@@ -59,6 +75,16 @@
 .categories{gap:1.25rem;order:1;width:100%;overflow-x:auto;justify-content:flex-start;padding-bottom:.25rem}
 
 .sortContainer{justify-content:center;order:2;width:100%}
+
+}
+
+@media(max-width:640px){.banner{height:440px}
+
+.bannerText{bottom:26px}
+
+.bannerName{font-size:36px}
+
+.tag{padding:8px 14px;font-size:14px}
 
 }
 

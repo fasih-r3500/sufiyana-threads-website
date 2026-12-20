@@ -5,7 +5,12 @@ import { describe, test } from 'node:test';
 const { parseBannerImage, parseSizeChart, resolveSizeChart } = await import(
   '../lib/collection-extras.js'
 );
-const { collectionBannerArt, collectionCardArt } = await import('../lib/collections.js');
+const {
+  collectionBannerArt,
+  collectionCardArt,
+  collectionPhonePhoto,
+  collectionWidePhoto,
+} = await import('../lib/collections.js');
 const { catalogFromStore, collectionsPath, COLLECTION_FIELDS } = await import('../lib/store.js');
 
 const fixture = JSON.parse(
@@ -214,43 +219,87 @@ describe('the home-grid card image follows the metadata banner', () => {
   });
 });
 
-describe('the collection page banner declares the banner\'s own shape', () => {
+describe('the collection page banner uses the wide photo, one photo across the top', () => {
   // The WC26 banner the importer publishes (media host) measures 1367 x 2048: a portrait.
   const WC26 = {
     id: 'WC26',
     name: 'Winter Collection 2026',
     banner: `${MEDIA}/collection-banner-WC26.jpg`,
+    wideBanner: null,
+    phoneBanner: null,
     bannerSize: { width: 1367, height: 2048 },
   };
 
-  test('the page banner declares the published portrait size', () => {
+  test('a known collection without new metadata shows its shipped wide crop', () => {
     const art = collectionBannerArt(WC26);
-    assert.equal(art.src, WC26.banner);
-    assert.equal(art.alt, 'Winter Collection 2026');
-    assert.equal(art.width, 1367);
-    assert.equal(art.height, 2048);
+    assert.equal(art.src, '/hero/wide-WC26.jpg');
+    assert.equal(art.alt, '');
+    assert.equal(art.width, undefined);
+    assert.equal(art.height, undefined);
   });
 
-  test('a landscape banner is declared landscape, not squeezed into a portrait', () => {
-    const art = collectionBannerArt({ ...WC26, bannerSize: { width: 2400, height: 900 } });
-
-    assert.equal(art.width, 2400);
-    assert.equal(art.height, 900);
-    assert.ok(art.width > art.height);
+  test('a wide photo URL in metadata wins over the shipped crop and the old banner_image', () => {
+    const wide = `${MEDIA}/hero/winter-wide.jpg`;
+    const art = collectionBannerArt({ ...WC26, wideBanner: wide });
+    assert.equal(art.src, wide);
+    assert.equal(collectionWidePhoto({ ...WC26, wideBanner: wide }), wide);
   });
 
-  test('no metadata banner means no page banner, even with shipped artwork', () => {
-    assert.equal(collectionBannerArt({ id: 'AC26', name: 'Autumn Collection 2026', banner: null }), null);
+  test('a phone photo URL in metadata wins for the phone hero, falling back to the wide photo', () => {
+    const phone = `${MEDIA}/hero/winter-phone.jpg`;
+    const wide = `${MEDIA}/hero/winter-wide.jpg`;
+    assert.equal(collectionPhonePhoto({ ...WC26, wideBanner: wide, phoneBanner: phone }), phone);
+    assert.equal(collectionPhonePhoto({ id: 'NEW1', wideBanner: wide }), wide);
+    assert.equal(collectionPhonePhoto(WC26), '/hero/phone-WC26.jpg');
+  });
+
+  test('a collection outside the shipped six falls back to its old banner_image', () => {
+    const art = collectionBannerArt({
+      id: 'NEW1',
+      name: 'New Collection',
+      banner: `${MEDIA}/collection-banner-NEW1.jpg`,
+    });
+    assert.equal(art.src, `${MEDIA}/collection-banner-NEW1.jpg`);
+    assert.equal(art.alt, '');
+  });
+
+  test('no photo at all means no banner', () => {
+    assert.equal(collectionBannerArt({ id: 'NEW1', name: 'New Collection', banner: null }), null);
     assert.equal(collectionBannerArt(null), null);
   });
 
-  test('a banner without a measured size is declared at the default 1367 x 2048 portrait', () => {
-    for (const bannerSize of [undefined, null]) {
-      const art = collectionBannerArt({ ...WC26, bannerSize });
-      assert.equal(art.src, WC26.banner);
-      assert.equal(art.width, 1367);
-      assert.equal(art.height, 2048);
-    }
+  test('today\'s banner_image stays untouched and the new metadata keys reach the catalog', () => {
+    const payload = structuredClone(fixture);
+    const sc26 = payload.collections.find((entry) => entry.handle === 'sc26');
+    sc26.metadata = {
+      ...(sc26.metadata ?? {}),
+      collection_id: 'SC26',
+      banner_image: `${MEDIA}/collection-banner-WC26.jpg`,
+      banner_wide_image: `${MEDIA}/hero/sale-wide.jpg`,
+      banner_phone_image: `${MEDIA}/hero/sale-phone.jpg`,
+    };
+    const view = catalogFromStore(payload).collections.find((entry) => entry.id === 'SC26');
+
+    assert.equal(view.banner, `${MEDIA}/collection-banner-WC26.jpg`);
+    assert.equal(view.wideBanner, `${MEDIA}/hero/sale-wide.jpg`);
+    assert.equal(view.phoneBanner, `${MEDIA}/hero/sale-phone.jpg`);
+  });
+
+  test('a malformed wide or phone metadata value is rejected without touching banner_image', () => {
+    const payload = structuredClone(fixture);
+    const sc26 = payload.collections.find((entry) => entry.handle === 'sc26');
+    sc26.metadata = {
+      ...(sc26.metadata ?? {}),
+      collection_id: 'SC26',
+      banner_image: `${MEDIA}/collection-banner-WC26.jpg`,
+      banner_wide_image: 'https://cdn.example.com/hero/wide.jpg',
+      banner_phone_image: 'http://media.sufiyanathreads.com/hero/phone.jpg',
+    };
+    const view = catalogFromStore(payload).collections.find((entry) => entry.id === 'SC26');
+
+    assert.equal(view.banner, `${MEDIA}/collection-banner-WC26.jpg`);
+    assert.equal(view.wideBanner, null);
+    assert.equal(view.phoneBanner, null);
   });
 });
 

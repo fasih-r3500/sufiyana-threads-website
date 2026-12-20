@@ -67,7 +67,7 @@ No names, emails, phone numbers, addresses, payment details or order notes are s
 ```
 app/
   layout.js                 header, footer, floating UI, metadata, fonts
-  (home)/page.js            home: hero carousel, featured, new arrivals, collections, products, reviews
+  (home)/page.js            home: three-slide photo hero, featured, new arrivals, collections, products, reviews
   shop/                     collections + all products
   about/                    the brand story
   contact/                  contact details + message form
@@ -95,9 +95,11 @@ lib/
     session.js              the cart and order cookies (HttpOnly)
     cart-view.js, order-view.js  store objects -> the shapes the pages render
   money.js                  price formatters (client-safe)
-  collections.js            collection artwork, order and sale banner
-  collection-extras.js      collection banner + size chart from store metadata (validated)
-  banner-dimensions.js      a banner's own shape (measured once) and the image width hints
+  collections.js            collection photo sources, artwork, order and sale tag
+  collection-banner.js      collection banner copy: kinds, piece count and lowest prices from products
+  hero.js                   the three home hero slides in fixed order and the sale slide price
+  collection-extras.js      collection size chart from store metadata (validated)
+  banner-dimensions.js      legacy banner measurement helper and the image width hints
   display.js                storefront display rules (see below)
   media.js                  rewrites stored media URLs onto the media host and maps them to pre-built derivatives
   meta/                     Meta Pixel and Conversions API payloads, consent, client and server senders
@@ -124,24 +126,36 @@ lib/
   Karachi, and the selected delivery option is the Karachi lane. Card payment is not offered.
 - If the store stops answering after a catalog has loaded, the last good catalog keeps being
   served while it is refreshed in the background.
-- On the collection page a banner is declared at **its own** shape: it is measured once per
-  banner URL from the image's own header bytes and the result is kept for the life of the
-  process. No metadata key is read for the size. A banner that cannot be measured is declared
-  at the default 1367 x 2048 portrait (the frame of the repository's own collection artwork),
-  and one server-side log line names its URL. The home grid never measures a banner.
-- The two surfaces that show a banner have one rule each, so neither guesses:
-  - **Collection page** — the banner is shown at its measured natural shape, portrait,
-    landscape or square, contained in the hero box and never cropped.
-  - **Home grid** — every card is framed to the one shared 1367:2048 portrait crop
-    (`object-fit: cover`) and declares that frame, so the cards keep one height and the sale ribbon always sits on
-    the same block. The grid lays out three cards per row from 641px up (six collections form
-    two rows of three) and stacks one card per row below 640px. A landscape banner is cropped
-    there rather than stretching the grid; a card that collapsed to a landscape banner's own
-    height would be hidden under the ribbon.
-- Image `sizes` hints follow the box each image is really painted into: a portrait banner
-  contained in the 40rem hero box is not asked for at the full content width, and a home-grid
-  card is asked for at one card's width in its three-column row (below 640px the stacked card
-  asks for the viewport width less its side margins).
+- Collection photos come from Medusa collection metadata, with shipped crop photos as
+  defaults:
+  - `banner_image` remains the home-grid poster and is left untouched.
+  - `banner_wide_image` (validated https URL on the media host) is the wide photo for the
+    one-photo collection banner and the desktop home hero slide; when absent those surfaces
+    use the shipped crop under `public/hero/` (`wide-<ID>.jpg`).
+  - `banner_phone_image` (same validation) is the phone home hero photo; when absent the
+    three slide collections use the shipped `public/hero/phone-<ID>.jpg`, then the wide photo.
+- The two surfaces that show a collection photo have one rule each:
+  - **Collection page**: one full-width photo at 480 px on desktop and 440 px on phone,
+    cropped to cover from the centre, with the breadcrumb, name, sale tag (sale collection
+    only) and facts overlaid near the bottom. The name appears once; there is no repeated
+    heading. Kinds, piece count and lowest prices are computed from the collection's Medusa
+    products, never stored as copy in code.
+  - **Home grid**: every card is framed to the one shared 1367:2048 portrait crop
+    (`object-fit: cover`) from `banner_image` and declares that frame, so the cards keep one
+    height and the sale ribbon always sits on the same block. The grid lays out three cards
+    per row from 641px up (six collections form two rows of three) and stacks one card per
+    row below 640px. A landscape poster is cropped there rather than stretching the grid.
+- The home hero shows three full-bleed photo slides in code order: Winter Collection 2026
+  (`/WC26`), Season End Sale (`/SC26`, with the red "Up to 50% off" tag and lowest sale
+  price from Medusa) and Autumn Collection 2026 (`/AC26`). Each slide fills the viewport
+  height on desktop and phones (`100dvh` when supported, with `100svh` and `100vh` fallbacks),
+  keeps seven-second autoplay, arrows and slide dots in a white row at the bottom. On the home page only the header sits transparent over the hero with a white
+  logo, links and icons; on phones the burger menu sits on the left, the logo is centered
+  and the cart is on the right. No film is loaded on the home hero, and the first slide
+  photo preloads with high fetch priority.
+- Image `sizes` hints follow the box each image is really painted into. The full-width
+  collection banner and home hero ask for the viewport width; a home-grid card asks for one
+  card's width for the number of cards rendered.
 - Catalog images are served through `ResponsiveImage` as a `<picture>`: the AVIF source and
   WebP image srcset list the pre-built derivatives at 320, 480, 800, 1200 and 1600 pixels on
   the media host (`derived/w<width>/<original path>.avif|.webp`), preserving mixed-case paths
@@ -236,6 +250,8 @@ use it, but the byte totals are lighter than a live-store build (0.43 MB against
 
 What changed, and why:
 
+- **Home hero note:** the home hero now loads three photo slides through `ResponsiveImage`
+  with no film. The video byte figures below measure the earlier film hero that it replaced.
 - **Hero film is 12 s and re-encoded** into 720p / 720-wide H.264 and VP9 variants
   (8.53 MB → 1.04 MB desktop, 0.54 MB mobile). Each film renders one concrete `<video src>`
   chosen in JavaScript by viewport and `canPlayType` (`lib/video-source.js`); no `<source>`
@@ -249,21 +265,24 @@ What changed, and why:
 - **The product page's craft banner has its own clip** (3 s, 240 px, 62 KB) instead of loading
   the hero film in a 120 px thumbnail; it is click-to-play on every device, and its toggle
   button follows the video's real state.
-- **Posters are pre-encoded to AVIF and WebP**; the home hero poster is preloaded as its AVIF
-  srcset with `fetchpriority="high"`, and the Header logo no longer inserts a preload link.
+- **Photos and posters are pre-encoded to AVIF and WebP**; the first home hero slide photo is
+  preloaded as its AVIF srcset with `fetchpriority="high"`, and the Header logo no longer
+  inserts a preload link.
 - **Fonts are self-hosted** as woff2 in `public/fonts`, so no request leaves the browser for
   `fonts.gstatic.com`. Manrope (400–800) and Cormorant Garamond (400/600/700) keep one
   `@font-face` per declared weight, all pointing at the same deduplicated file, so a page downloads
-  it once instead of once per weight it renders. Metric-matched local fallback faces in
-  `app/fonts.css` use `size-adjust`, `ascent-override`, `descent-override` and
-  `line-gap-override` for all four families, so text does not reflow when the woff2 swaps in.
+  it once instead of once per weight it renders. Marcellus (400, one 14 KB file) is used for
+  the home hero and collection banner headings only; Poppins stays for the body text and
+  controls. Metric-matched local fallback faces in `app/fonts.css` use `size-adjust`,
+  `ascent-override`, `descent-override` and `line-gap-override` for the existing families, so
+  text does not reflow when the woff2 swaps in.
 - **Home and shop paint complete.** Neither route has a streaming `loading.js` fallback, so
   the prerendered HTML already holds the product content and the footer sits below it. If a
   fallback is ever rendered, `StoreConnecting` fills at least `100svh`. The consent banner and
   WhatsApp button sit in their own fixed layers, so mounting the banner or loading fonts moves
   neither.
 - **Navigation links do not prefetch RSC payloads** where the content is already below or the
-  link is shared chrome: Header nav and logo, Footer menu, Hero and SeasonEndSlide links,
+  link is shared chrome: Header nav and logo, Footer menu, Hero carousel links,
   LatestReviews links, the product collection back-link and the empty-bag shop link all set
   `prefetch={false}`. In Next 16 a single route prefetch fans out into separate segment
   requests, so these two remaining defaults kept the initial page at 5 to 9 extra fetches.
@@ -272,10 +291,10 @@ What changed, and why:
   high priority, its second card is eager at auto priority, and grid links no longer prefetch
   RSC payloads for every card (that alone was 38 extra requests on a collection page). The
   ProductCard hover image is fetched only on hover-capable devices on pointerenter or focus.
-- **Local collection banners** ship as pre-encoded AVIF and WebP files under
-  `public/derived/w<width>/` with full-size WebP fallbacks in `public/`; the raw banner originals
-  and raw hero poster are removed. `ResponsiveImage` maps both local banner paths and remote
-  metadata banners at the five widths.
+- **Local collection banners and hero crops** ship as pre-encoded AVIF and WebP files under
+  `public/derived/w<width>/` with full-size JPEG fallbacks under `public/hero/` and the
+  earlier banner WebPs in `public/`. `ResponsiveImage` maps both local paths and remote
+  metadata images at the five widths; the hero and banner photos use these derivatives.
 - **Catalog pages are ISR** (`revalidate = 60`) and known collections/products are
   prerendered, so HTML can be cached for a minute; `/videos`, `/fonts` and `/derived` are
   served with a one-day `max-age` and `must-revalidate` (not `immutable`, since the names are not hashed).

@@ -83,7 +83,9 @@ export default function Header() {
 
   return (
     <>
-      <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}>
+      <header
+        className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}
+      >
         <nav className={styles.nav}>
           <div className={styles.desktopLinks}>
             {NAV_LINKS.map((link) => (
@@ -96,20 +98,21 @@ export default function Header() {
 
           <div className={styles.logoWrap}>
             <Link href="/" onClick={closeMenu} className={styles.logoLink} prefetch={false}>
-              <Image src="/logo.png" alt="Sufiyana Threads" width={180} height={50} />
+              <span className={styles.logoDefault}>
+                <Image src="/logo.png" alt="Sufiyana Threads" width={180} height={50} />
+              </span>
+              <span className={styles.logoHome}>
+                <Image
+                  src="/logo-transparent.png"
+                  alt="Sufiyana Threads"
+                  width={180}
+                  height={50}
+                />
+              </span>
             </Link>
           </div>
 
           <div className={styles.rightIcons}>
-            <button
-              type="button"
-              aria-label="Open bag"
-              className={styles.iconBtn}
-              onClick={() => setCartOpen(true)}
-            >
-              <CartIcon />
-            </button>
-
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
@@ -118,6 +121,15 @@ export default function Header() {
               className={`${styles.iconBtn} ${styles.mobileOnly}`}
             >
               {menuOpen ? <CloseIcon /> : <HamburgerIcon />}
+            </button>
+
+            <button
+              type="button"
+              aria-label="Open bag"
+              className={styles.iconBtn}
+              onClick={() => setCartOpen(true)}
+            >
+              <CartIcon />
             </button>
           </div>
         </nav>

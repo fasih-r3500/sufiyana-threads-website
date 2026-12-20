@@ -60,6 +60,8 @@ const ResponsiveImage = forwardRef(function ResponsiveImage(
     fetchPriority,
     preload = false,
     localDerivatives = false,
+    artSources,
+    defaultMedia,
     blurDataURL,
     onLoad,
     onError,
@@ -68,15 +70,34 @@ const ResponsiveImage = forwardRef(function ResponsiveImage(
   },
   ref,
 ) {
-  // Track which source failed so a changed src starts fresh instead of staying on
+  const artKey = Array.isArray(artSources)
+    ? artSources
+        .map((entry) => `${entry?.media ?? ''}:${entry?.src ?? ''}:${entry?.localDerivatives ? 1 : 0}`)
+        .join('|')
+    : '';
+  const failureKey = `${src}|${artKey}`;
+
+  // Track which source set failed so a changed src starts fresh instead of staying on
   // the original URL for the rest of the mount.
-  const [failedSrc, setFailedSrc] = useState(null);
+  const [failedKey, setFailedKey] = useState(null);
   useEffect(() => {
-    setFailedSrc(null);
-  }, [src]);
-  const failed = failedSrc !== null && failedSrc === src;
+    setFailedKey(null);
+  }, [failureKey]);
+  const failed = failedKey === failureKey;
   const { avif, webp } = failed ? { avif: null, webp: null } : responsiveSources(src, localDerivatives);
   const effectiveLoading = loading ?? (preload ? 'eager' : 'lazy');
+
+  const artEntries = [];
+  if (!failed && Array.isArray(artSources)) {
+    for (const entry of artSources) {
+      if (!entry?.src || !entry?.media) continue;
+      const local = entry.localDerivatives ?? localDerivatives;
+      const sources = responsiveSources(entry.src, local);
+      if (sources.avif && sources.webp) {
+        artEntries.push({ ...entry, sources });
+      }
+    }
+  }
 
   const imgStyle = {
     ...(fill ? FILL_STYLE : null),
@@ -107,8 +128,8 @@ const ResponsiveImage = forwardRef(function ResponsiveImage(
     style: hasStyle ? imgStyle : undefined,
     onLoad,
     onError: (event) => {
-      if (!failed && avif && webp) {
-        setFailedSrc(src);
+      if (!failed && (avif && webp || artEntries.length > 0)) {
+        setFailedKey(failureKey);
       }
       onError?.(event);
     },
@@ -116,29 +137,69 @@ const ResponsiveImage = forwardRef(function ResponsiveImage(
   });
 
   const responsive = Boolean(avif && webp);
-  const preloadLink =
+
+  const preloadLinks =
     preload && !failed
-      ? h('link', {
-          key: 'preload',
-          rel: 'preload',
-          as: 'image',
-          ...(responsive
-            ? { type: 'image/avif', imageSrcSet: avif, imageSizes: sizes }
-            : { href: src }),
-          fetchPriority: fetchPriority ?? 'high',
-        })
-      : null;
+      ? artEntries
+          .map((entry) =>
+            h('link', {
+              key: `preload-${entry.media}-${entry.src}`,
+              rel: 'preload',
+              as: 'image',
+              media: entry.media,
+              type: 'image/avif',
+              imageSrcSet: entry.sources.avif,
+              imageSizes: entry.sizes ?? sizes,
+              fetchPriority: fetchPriority ?? 'high',
+            }),
+          )
+      : [];
+  if (preload && !failed) {
+    preloadLinks.push(
+      h('link', {
+        key: 'preload-default',
+        rel: 'preload',
+        as: 'image',
+        ...(defaultMedia ? { media: defaultMedia } : null),
+        ...(responsive
+          ? { type: 'image/avif', imageSrcSet: avif, imageSizes: sizes }
+          : { href: src }),
+        fetchPriority: fetchPriority ?? 'high',
+      }),
+    );
+  }
 
   // The picture wrapper also keeps React from auto-inserting its own eager
-  // image preload; the preload link above is the one intentional request.
+  // image preload; the preload links above are the intentional requests.
+  const artSourceElements = [];
+  for (const entry of artEntries) {
+    artSourceElements.push(
+      h('source', {
+        key: `art-avif-${entry.media}-${entry.src}`,
+        media: entry.media,
+        type: 'image/avif',
+        srcSet: entry.sources.avif,
+        sizes: entry.sizes ?? sizes,
+      }),
+      h('source', {
+        key: `art-webp-${entry.media}-${entry.src}`,
+        media: entry.media,
+        type: 'image/webp',
+        srcSet: entry.sources.webp,
+        sizes: entry.sizes ?? sizes,
+      }),
+    );
+  }
+
   return h(
     Fragment,
     null,
-    preloadLink,
+    preloadLinks,
     h(
       'picture',
       { style: { display: 'contents' } },
-      responsive ? h('source', { type: 'image/avif', srcSet: avif, sizes }) : null,
+      ...artSourceElements,
+      responsive ? h('source', { key: 'default-avif', type: 'image/avif', srcSet: avif, sizes }) : null,
       image,
     ),
   );

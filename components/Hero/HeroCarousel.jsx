@@ -1,289 +1,120 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
-import useDeferredVideo from '@/components/Motion/useDeferredVideo';
-import { NEUTRAL_BLUR } from '@/lib/blur';
-import SeasonEndSlide from './SeasonEndSlide';
 import styles from './HeroCarousel.module.css';
 
 const AUTOPLAY_MS = 7000;
 
-const PauseIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="15"
-    height="15"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <rect x="14" y="3" width="5" height="18" rx="1" />
-    <rect x="5" y="3" width="5" height="18" rx="1" />
-  </svg>
-);
-
-const PlayIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="15"
-    height="15"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <polygon points="6 3 20 12 6 21 6 3" />
-  </svg>
-);
-
-const HERO_POSTER = '/videos/main-brand-hero-poster.webp';
-
-const BRAND_SOURCES = [
-  { src: '/videos/hero-720w.webm', type: 'video/webm', media: 'mobile' },
-  { src: '/videos/hero-720w.mp4', type: 'video/mp4', media: 'mobile' },
-  { src: '/videos/hero-720.webm', type: 'video/webm', media: 'desktop' },
-  { src: '/videos/hero-720.mp4', type: 'video/mp4', media: 'desktop' },
-];
-
-const MODEST_SOURCES = [{ src: '/videos/modest-hero-montage.mp4', type: 'video/mp4' }];
-
-function BrandFilmSlide({ total, title }) {
-  const { videoRef, src, mode, playing, toggle, onPlay, onPause } = useDeferredVideo({
-    candidates: BRAND_SOURCES,
-  });
-
-  return (
-    <div
-      className={`${styles.slide} ${styles.video}`}
-      aria-roledescription="slide"
-      aria-label={`1 of ${total}: ${title}`}
-    >
-      <div className={styles.background} aria-hidden="true">
-        {/* The poster is the LCP candidate: a real, preloaded image paints it
-            fast, and the film paints over it when it starts. */}
-        <ResponsiveImage
-          src={HERO_POSTER}
-          alt=""
-          fill
-          sizes="100vw"
-          className={styles.backgroundImage}
-          localDerivatives
-          preload
-          loading="eager"
-          fetchPriority="high"
-          blurDataURL={NEUTRAL_BLUR}
-        />
-        <video
-          ref={videoRef}
-          className={styles.backgroundImage}
-          src={src ?? undefined}
-          onPlay={onPlay}
-          onPause={onPause}
-          loop
-          muted
-          playsInline
-          preload="none"
-        />
-      </div>
-      <div className={styles.shade} aria-hidden="true" />
-      {mode === 'manual' ? (
-        <button
-          type="button"
-          className={styles.filmControl}
-          aria-label={playing ? 'Pause brand film' : 'Play brand film'}
-          title={playing ? 'Pause brand film' : 'Play brand film'}
-          onClick={toggle}
-          data-testid="button-brand-film-toggle"
-        >
-          {playing ? <PauseIcon /> : <PlayIcon />}
-          <span>{playing ? 'Pause film' : 'Play film'}</span>
-        </button>
-      ) : null}
-      <div className={styles.content}>
-        <span className={styles.eyebrow}>Handcrafted in Pakistan</span>
-        <h1 className={styles.heading}>
-          <span>Every Stitch</span>
-          <span>
-            <br />
-            Tells a Story
-          </span>
-        </h1>
-        <p className={styles.tagline}>
-          Hand embroidery by skilled women artisans in village communities, made with care, one
-          piece at a time.
-        </p>
-        <div className={styles.buttons}>
-          <Link href="/shop" className={styles.btnPrimary} prefetch={false}>
-            Explore Handcrafted Pieces
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ModestFilmSlide({ total, title }) {
-  const { videoRef, src, mode, playing, toggle, onPlay, onPause } = useDeferredVideo({
-    candidates: MODEST_SOURCES,
-  });
-
-  return (
-    <div
-      className={`${styles.slide} ${styles.panels} ${styles.modest}`}
-      aria-roledescription="slide"
-      aria-label={`3 of ${total}: ${title}`}
-    >
-      <div className={styles.background} aria-hidden="true">
-        <div className={styles.panels}>
-          <div className={styles.frame}>
-            <video
-              ref={videoRef}
-              src={src ?? undefined}
-              onPlay={onPlay}
-              onPause={onPause}
-              loop
-              muted
-              playsInline
-              preload="none"
-              poster="/videos/modest-hero-montage-poster.jpg"
-            />
-          </div>
-        </div>
-      </div>
-      <div className={styles.shade} aria-hidden="true" />
-      {mode === 'manual' ? (
-        <button
-          type="button"
-          className={styles.filmControl}
-          aria-label={playing ? 'Pause Modest Collection film' : 'Play Modest Collection film'}
-          title={playing ? 'Pause Modest Collection film' : 'Play Modest Collection film'}
-          onClick={toggle}
-          data-testid="button-modest-film-toggle"
-        >
-          {playing ? <PauseIcon /> : <PlayIcon />}
-          <span>{playing ? 'Pause film' : 'Play film'}</span>
-        </button>
-      ) : null}
-      <div className={styles.content}>
-        <span className={styles.eyebrow}>Introducing</span>
-        <h1 className={styles.heading}>
-          <span>The Modest</span>
-          <span>
-            <br />
-            Collection
-          </span>
-        </h1>
-        <p className={styles.tagline}>
-          Handmade hijabs and abayas, detailed with delicate embroidery and crafted for everyday
-          elegance.
-        </p>
-        <div className={styles.buttons}>
-          <Link href="/MD" className={styles.btnPrimary} prefetch={false}>
-            Shop Modest
-          </Link>
-          <Link href="/shop" className={styles.btnSecondary} prefetch={false}>
-            Browse All Styles
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /**
- * Home hero carousel: three slides (brand film, Season End Sale, Modest
- * Collection), autoplaying with dot / arrow / pause controls, matching the live
- * storefront.
+ * Home hero: three full-bleed collection photo slides with the carousel's
+ * seven-second autoplay, arrows and slide dots in a white row along the bottom
+ * of the photo. Slide words are code; photos and the sale price come from the
+ * store through the server-built slide data.
  */
-export default function HeroCarousel({ salePieces = [] }) {
+export default function HeroCarousel({ slides = [] }) {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [animate, setAnimate] = useState(false);
 
-  const slideTitles = useMemo(
-    () => ['Every Stitch Tells a Story', 'Up to 50% OFF', 'The Modest Collection'],
-    [],
-  );
-
-  const total = slideTitles.length;
+  const total = slides.length;
+  const current = Math.min(index, Math.max(0, total - 1));
 
   const go = useCallback(
     (next) => {
-      setIndex(((next % total) + total) % total);
+      if (total < 2) return;
+      const normalized = ((next % total) + total) % total;
+      if (normalized === current) return;
+      setIndex(normalized);
+      setAnimate(true);
     },
-    [total],
+    [current, total],
   );
 
   useEffect(() => {
-    if (paused) return undefined;
-    const timer = window.setTimeout(() => go(index + 1), AUTOPLAY_MS);
+    if (total < 2) return undefined;
+    const timer = window.setTimeout(() => go(current + 1), AUTOPLAY_MS);
     return () => window.clearTimeout(timer);
-  }, [index, paused, go]);
+  }, [current, go, total]);
 
-  const isSummer = index === 1;
+  if (total === 0) return null;
+
+  const slide = slides[current];
+  const firstSlidePhoto = current === 0 && !animate;
+  const phoneSource =
+    slide.phoneSrc && slide.phoneSrc !== slide.wideSrc
+      ? [{ src: slide.phoneSrc, media: '(max-width: 640px)' }]
+      : undefined;
 
   return (
     <section
-      className={`${styles.section} ${isSummer ? styles.summerSection : ''}`}
+      className={styles.section}
       aria-label="Featured collections"
       aria-roledescription="carousel"
     >
-      {index === 0 ? <BrandFilmSlide total={total} title={slideTitles[0]} /> : null}
-
-      {index === 1 ? (
-        <div className={styles.slide} aria-roledescription="slide" aria-label={`2 of ${total}: ${slideTitles[1]}`}>
-          <SeasonEndSlide pieces={salePieces} />
+      <div
+        key={current}
+        className={`${styles.slide} ${animate ? styles.entering : ''}`}
+        aria-roledescription="slide"
+        aria-label={`${current + 1} of ${total}: ${slide.heading}`}
+      >
+        <div className={styles.photo}>
+          <ResponsiveImage
+            src={slide.wideSrc}
+            artSources={phoneSource}
+            defaultMedia={phoneSource ? '(min-width: 641px)' : undefined}
+            alt=""
+            fill
+            sizes="100vw"
+            className={styles.photoImage}
+            localDerivatives
+            preload={firstSlidePhoto}
+            loading="eager"
+            fetchPriority={firstSlidePhoto ? 'high' : 'auto'}
+          />
         </div>
-      ) : null}
+        <div className={styles.topShade} aria-hidden="true" />
+        <div className={styles.bottomShade} aria-hidden="true" />
 
-      {index === 2 ? <ModestFilmSlide total={total} title={slideTitles[2]} /> : null}
-
-      <div className={styles.controls} role="group" aria-label="Carousel controls">
-        <button
-          className={styles.arrow}
-          type="button"
-          aria-label="Previous slide"
-          onClick={() => go(index - 1)}
-        >
-          ‹
-        </button>
-        <div className={styles.dots} role="group" aria-label="Choose a slide">
-          {slideTitles.map((title, i) => (
-            <button
-              key={title}
-              className={`${styles.dot} ${i === index ? styles.activeDot : ''}`}
-              type="button"
-              aria-label={`Go to slide ${i + 1}: ${title}`}
-              aria-current={i === index ? 'true' : undefined}
-              onClick={() => go(i)}
-            />
-          ))}
+        <div className={styles.text}>
+          {slide.tag ? <span className={styles.tag}>{slide.tag}</span> : null}
+          <h1 className={styles.heading}>{slide.heading}</h1>
+          <p className={styles.line}>{slide.line}</p>
+          <Link href={slide.href} className={styles.cta} prefetch={false}>
+            {slide.cta}
+          </Link>
         </div>
-        <button
-          className={styles.arrow}
-          type="button"
-          aria-label="Next slide"
-          onClick={() => go(index + 1)}
-        >
-          ›
-        </button>
-        <button
-          className={styles.pauseButton}
-          type="button"
-          aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}
-          title={paused ? 'Play slideshow' : 'Pause slideshow'}
-          onClick={() => setPaused((value) => !value)}
-        >
-          {paused ? <PlayIcon /> : <PauseIcon />}
-        </button>
+
+        <div className={styles.controls} role="group" aria-label="Carousel controls">
+          <button
+            className={styles.arrow}
+            type="button"
+            aria-label="Previous slide"
+            onClick={() => go(current - 1)}
+          >
+            ‹
+          </button>
+          <div className={styles.dots} role="group" aria-label="Choose a slide">
+            {slides.map((entry, i) => (
+              <button
+                key={entry.id}
+                className={`${styles.dot} ${i === current ? styles.activeDot : ''}`}
+                type="button"
+                aria-label={`Go to slide ${i + 1}: ${entry.heading}`}
+                aria-current={i === current ? 'true' : undefined}
+                onClick={() => go(i)}
+              />
+            ))}
+          </div>
+          <button
+            className={styles.arrow}
+            type="button"
+            aria-label="Next slide"
+            onClick={() => go(current + 1)}
+          >
+            ›
+          </button>
+        </div>
       </div>
     </section>
   );

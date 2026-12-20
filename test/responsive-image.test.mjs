@@ -155,4 +155,28 @@ describe('ResponsiveImage picture markup', () => {
     assert.ok(sources.avif.includes('.avif 320w'));
     assert.ok(sources.webp.includes('.webp 1600w'));
   });
+
+  test('art-directed sources render matching media sources and preload links', () => {
+    const html = render({
+      src: '/hero/wide-WC26.jpg',
+      alt: '',
+      sizes: '100vw',
+      fill: true,
+      localDerivatives: true,
+      preload: true,
+      fetchPriority: 'high',
+      artSources: [{ src: '/hero/phone-WC26.jpg', media: '(max-width: 640px)' }],
+      defaultMedia: '(min-width: 641px)',
+    });
+
+    assert.equal((html.match(/<link /g) ?? []).length, 2);
+    assert.match(html, /<link[^>]*media="\(max-width: 640px\)"[^>]*type="image\/avif"/);
+    assert.match(html, /<link[^>]*media="\(max-width: 640px\)"[^>]*imageSrcSet="[^"]*\/derived\/w320\/hero\/phone-WC26\.avif 320w/);
+    assert.match(html, /<link[^>]*media="\(min-width: 641px\)"[^>]*imageSrcSet="[^"]*\/derived\/w320\/hero\/wide-WC26\.avif 320w/);
+    assert.match(html, /<source[^>]*media="\(max-width: 640px\)"[^>]*type="image\/avif"/);
+    assert.match(html, /<source[^>]*media="\(max-width: 640px\)"[^>]*type="image\/webp"/);
+    assert.ok(html.includes('/derived/w1600/hero/phone-WC26.webp 1600w'));
+    assert.ok(html.includes('/derived/w1600/hero/wide-WC26.avif 1600w'));
+    assert.ok(html.includes('src="/hero/wide-WC26.jpg"'));
+  });
 });
