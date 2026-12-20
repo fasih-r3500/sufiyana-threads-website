@@ -272,9 +272,13 @@ body {
 .spacer {
   height:64px
 }
+/* Phones put the burger menu at the left edge, the logo centered and the cart at the
+   right edge. The menu button precedes the cart in the DOM so the visual order and tab
+   order agree. */
 @media(max-width:768px) {
   .nav {
-    padding:0 .75rem 0 1rem
+    position:relative;
+    padding:0 .75rem
   }
   .desktopLinks,.desktopOnly {
     display:none
@@ -283,8 +287,15 @@ body {
     display:flex
   }
   .logoWrap {
-    flex:1;
-    justify-content:flex-start
+    flex:none;
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    justify-content:center
+  }
+  .rightIcons {
+    justify-content:space-between
   }
   .drawer {
     display:flex

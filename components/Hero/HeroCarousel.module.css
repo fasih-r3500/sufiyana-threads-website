@@ -2,7 +2,11 @@
   position: relative;
   isolation: isolate;
   width: 100%;
-  height: 720px;
+  /* Full viewport hero: the dynamic viewport unit tracks mobile browser chrome, with svh
+     and vh fallbacks for browsers that lack dvh. */
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
   overflow: hidden;
   background: #2b241c;
 }
@@ -194,10 +198,6 @@
 }
 
 @media (max-width: 640px) {
-  .section {
-    height: 700px;
-  }
-
   .photoImage {
     object-position: center top;
   }

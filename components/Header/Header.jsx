@@ -115,21 +115,21 @@ export default function Header() {
           <div className={styles.rightIcons}>
             <button
               type="button"
-              aria-label="Open bag"
-              className={styles.iconBtn}
-              onClick={() => setCartOpen(true)}
-            >
-              <CartIcon />
-            </button>
-
-            <button
-              type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-label="Toggle menu"
               aria-expanded={menuOpen}
               className={`${styles.iconBtn} ${styles.mobileOnly}`}
             >
               {menuOpen ? <CloseIcon /> : <HamburgerIcon />}
+            </button>
+
+            <button
+              type="button"
+              aria-label="Open bag"
+              className={styles.iconBtn}
+              onClick={() => setCartOpen(true)}
+            >
+              <CartIcon />
             </button>
           </div>
         </nav>
