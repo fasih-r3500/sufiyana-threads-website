@@ -1,4 +1,4 @@
-.section{width:100%;max-width:1280px;margin:0 auto;padding:3.25rem 2rem 5.5rem;overflow-x:hidden!important}
+.section{width:100%;max-width:1280px;margin:0 auto;padding:var(--sufiyana-section-gap) 2rem;overflow-x:hidden!important}
 
 .categories{display:flex;align-items:center;justify-content:center;gap:2.25rem;margin-bottom:2.75rem}
 
@@ -32,7 +32,7 @@
 
 }
 
-@media(max-width:480px){.section{padding:1.5rem 1.25rem 3rem}
+@media(max-width:480px){.section{padding:var(--sufiyana-section-gap) 1.25rem}
 
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}
 

@@ -1,4 +1,4 @@
-.section{width:100%;padding:5rem 2rem 2.5rem;max-width:1280px;margin:0 auto}
+.section{width:100%;padding:var(--sufiyana-section-gap) 2rem 0;max-width:1280px;margin:0 auto}
 
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
 
@@ -28,7 +28,7 @@
 
 @media(max-width:1024px){.cardContent{padding-bottom:20px}}
 
-@media(max-width:640px){.section{padding:3rem 0 1.5rem}
+@media(max-width:640px){.section{padding:var(--sufiyana-section-gap) 0 0}
 
 .grid{display:block}
 
