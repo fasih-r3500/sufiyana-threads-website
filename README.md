@@ -120,17 +120,15 @@ lib/
   - **Home grid** — from 641px up the grid lays out three cards per row (six collections form
     two rows of three). When exactly six cards render, the grid height is limited to the
     viewport height below the sticky header, capped at the natural two-row portrait height for
-    the current column width (two cards at 1367:2048 plus the gap) with a 29rem floor so
-    every collection name stays clear of the ribbon and card edge; on normal 800px-and-taller
-    screens all six cards fit on screen, while shorter windows scroll instead of shrinking the
-    cards further. Every card fills its grid cell and its image crops to cover
-    (`object-fit: cover`); the sale card's crop is aligned so its banner headline clears the
-    ribbon and only the script line at the bottom crops on shorter cards. Other card counts
-    keep natural row heights. Below 640px the grid stacks one card per row, each framed to the
-    shared 1367:2048 portrait crop so the cards keep one height and the sale ribbon always
-    sits on the same block. A landscape banner is cropped there rather than stretching the
-    grid; a card that collapsed to a landscape banner's own height would be hidden under the
-    ribbon.
+    the current column width (two cards at 1367:2048 plus the gap) with a 22rem floor so rows
+    stay readable on short landscape screens where the section scrolls; on normal desktop and
+    tablet screens all six cards fit on screen. Every card fills its grid cell and its image
+    crops to cover (`object-fit: cover`), and the sale card's crop shifts up so its banner
+    headline stays below the ribbon. Other card counts keep natural row heights. Below 640px
+    the grid stacks one card per row, each framed to the shared 1367:2048 portrait crop so the
+    cards keep one height and the sale ribbon always sits on the same block. A landscape
+    banner is cropped there rather than stretching the grid; a card that collapsed to a
+    landscape banner's own height would be hidden under the ribbon.
 - Image `sizes` hints follow the box each image is really painted into: a portrait banner
   contained in the 40rem hero box is not asked for at the full content width, and a home-grid
   card is asked for at one card's width in its three-column row (below 640px the stacked card
