@@ -156,19 +156,6 @@
   background: #fff;
 }
 
-.pauseButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 0 0 10px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #fff;
-  cursor: pointer;
-  opacity: .85;
-}
-
 .entering .photoImage {
   animation: hero-photo-in .7s ease both;
 }

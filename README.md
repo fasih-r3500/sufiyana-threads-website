@@ -149,8 +149,7 @@ lib/
   (`/WC26`), Season End Sale (`/SC26`, with the red "Up to 50% off" tag and lowest sale
   price from Medusa) and Autumn Collection 2026 (`/AC26`). Each slide fills the viewport
   height on desktop and phones (`100dvh` when supported, with `100svh` and `100vh` fallbacks),
-  keeps seven-second autoplay, arrows, slide dots and a pause button in a white row at the
-  bottom. On the home page only the header sits transparent over the hero with a white
+  keeps seven-second autoplay, arrows and slide dots in a white row at the bottom. On the home page only the header sits transparent over the hero with a white
   logo, links and icons; on phones the burger menu sits on the left, the logo is centered
   and the cart is on the right. No film is loaded on the home hero, and the first slide
   photo preloads with high fetch priority.

@@ -7,51 +7,15 @@ import styles from './HeroCarousel.module.css';
 
 const AUTOPLAY_MS = 7000;
 
-const PauseIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="13"
-    height="13"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <rect x="14" y="3" width="5" height="18" rx="1" />
-    <rect x="5" y="3" width="5" height="18" rx="1" />
-  </svg>
-);
-
-const PlayIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="13"
-    height="13"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <polygon points="6 3 20 12 6 21 6 3" />
-  </svg>
-);
-
 /**
  * Home hero: three full-bleed collection photo slides with the carousel's
- * seven-second autoplay, arrows, slide dots and pause control in a white row
- * along the bottom of the photo. Slide words are code; photos and the sale
- * price come from the store through the server-built slide data.
+ * seven-second autoplay, arrows and slide dots in a white row along the bottom
+ * of the photo. Slide words are code; photos and the sale price come from the
+ * store through the server-built slide data.
  */
 export default function HeroCarousel({ slides = [] }) {
   const [index, setIndex] = useState(0);
   const [animate, setAnimate] = useState(false);
-  const [paused, setPaused] = useState(false);
 
   const total = slides.length;
   const current = Math.min(index, Math.max(0, total - 1));
@@ -68,10 +32,10 @@ export default function HeroCarousel({ slides = [] }) {
   );
 
   useEffect(() => {
-    if (paused || total < 2) return undefined;
+    if (total < 2) return undefined;
     const timer = window.setTimeout(() => go(current + 1), AUTOPLAY_MS);
     return () => window.clearTimeout(timer);
-  }, [current, paused, go, total]);
+  }, [current, go, total]);
 
   if (total === 0) return null;
 
@@ -149,15 +113,6 @@ export default function HeroCarousel({ slides = [] }) {
             onClick={() => go(current + 1)}
           >
             ›
-          </button>
-          <button
-            className={styles.pauseButton}
-            type="button"
-            aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}
-            title={paused ? 'Play slideshow' : 'Pause slideshow'}
-            onClick={() => setPaused((value) => !value)}
-          >
-            {paused ? <PlayIcon /> : <PauseIcon />}
           </button>
         </div>
       </div>
