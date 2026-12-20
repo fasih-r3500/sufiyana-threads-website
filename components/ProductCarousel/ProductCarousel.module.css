@@ -1,4 +1,4 @@
-.section{width:100%;max-width:1280px;margin:0 auto;padding:5rem 2rem 2.5rem;overflow:hidden}
+.section{width:100%;max-width:1280px;margin:0 auto;padding:var(--sufiyana-section-gap) 2rem 0;overflow:hidden}
 
 .carouselHeader{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;margin-bottom:1.25rem}
 
@@ -32,7 +32,7 @@
 
 }
 
-@media(max-width:700px){.section{padding:3.5rem 1.25rem 1.5rem}
+@media(max-width:700px){.section{padding:var(--sufiyana-section-gap) 1.25rem 0}
 
 .carouselHeader{align-items:flex-end}
 
