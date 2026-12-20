@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { whatsappEnabled, whatsappUrl } from '@/lib/whatsapp';
 import { trackContact } from '@/lib/meta/client';
 import styles from './WhatsAppFloat.module.css';
@@ -13,9 +13,8 @@ const WhatsAppIcon = () => (
 
 const GREETING = "Hello Sufiyana Threads! I'm browsing your store and have a question.";
 
-/** The live button alternates its prompt every 4.5s (and holds still for reduced motion). */
+/** Each peek cycle shows one prompt; reduced motion keeps the first prompt still. */
 const PROMPTS = ['Talk to our team', 'Talk to a brand ambassador'];
-const PROMPT_INTERVAL_MS = 4500;
 
 /**
  * Floating WhatsApp button. Renders only when NEXT_PUBLIC_WHATSAPP_NUMBER is
@@ -24,17 +23,9 @@ const PROMPT_INTERVAL_MS = 4500;
 export default function WhatsAppFloat() {
   const [promptIndex, setPromptIndex] = useState(0);
 
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const timer = window.setInterval(
-      () => setPromptIndex((index) => (index + 1) % PROMPTS.length),
-      PROMPT_INTERVAL_MS,
-    );
-    return () => window.clearInterval(timer);
-  }, []);
-
   if (!whatsappEnabled) return null;
 
+  // The animation boundary lands while the line is hidden, so the message swaps unseen.
   return (
     <a
       href={whatsappUrl(GREETING)}
@@ -45,7 +36,11 @@ export default function WhatsAppFloat() {
       title="Chat with us on WhatsApp"
       onClick={() => trackContact('floating_whatsapp')}
     >
-      <span className={styles.prompt} aria-hidden="true">
+      <span
+        className={styles.prompt}
+        aria-hidden="true"
+        onAnimationIteration={() => setPromptIndex((index) => (index + 1) % PROMPTS.length)}
+      >
         {PROMPTS[promptIndex]}
       </span>
       <span className={styles.circle}>
