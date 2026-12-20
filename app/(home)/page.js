@@ -55,7 +55,7 @@ export default async function HomePage() {
   const heroSlides = buildHeroSlides(collections, products);
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-home>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}

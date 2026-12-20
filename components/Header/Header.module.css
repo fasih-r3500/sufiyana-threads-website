@@ -19,8 +19,9 @@ body {
   box-shadow:0 5px 22px #3e2c1817
 }
 /* On the home page only, the header sits over the full-photo hero: see-through, absolute at
-   the top, with the logo inverted and white links and icons. Other pages keep the solid bar. */
-.home {
+   the top, with the transparent logo inverted and white links and icons. The home page wrapper
+   carries data-home, so CSS decides before hydration and no client pathname is consulted. */
+:global(body:has([data-home])) .header {
   position:absolute;
   background:transparent;
   border-bottom:0;
@@ -28,24 +29,45 @@ body {
   -webkit-backdrop-filter:none;
   backdrop-filter:none
 }
-.home .navLink {
+:global(body:has([data-home])) .header.scrolled {
+  border-bottom:0;
+  box-shadow:none
+}
+:global(body:has([data-home])) .header .navLink {
   color:#fff
 }
-.home .navLink:hover {
+:global(body:has([data-home])) .header .navLink:hover {
   color:#fff
 }
-.home .underline {
+:global(body:has([data-home])) .header .underline {
   background-color:#fff
 }
-.home .iconBtn {
+:global(body:has([data-home])) .header .iconBtn {
   color:#fff
 }
-.home .iconBtn:hover {
+:global(body:has([data-home])) .header .iconBtn:hover {
   background-color:rgba(255,255,255,.14);
   color:#fff
 }
-.home .logoLink img {
+:global(body:has([data-home])) .header .logoLink img {
   filter:brightness(0) invert(1)
+}
+:global(body:has([data-home])) .spacer {
+  display:none
+}
+.logoDefault,
+.logoHome {
+  display:flex;
+  align-items:center
+}
+.logoHome {
+  display:none
+}
+:global(body:has([data-home])) .logoDefault {
+  display:none
+}
+:global(body:has([data-home])) .logoHome {
+  display:flex
 }
 .nav {
   width:100%;

@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { NAV_LINKS } from '@/lib/site';
 import CartDrawer from '@/components/CartDrawer/CartDrawer';
 import styles from './Header.module.css';
@@ -55,8 +54,6 @@ const CloseIcon = () => (
 );
 
 export default function Header() {
-  const pathname = usePathname();
-  const onHome = pathname === '/';
   const [menuOpen, setMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -87,9 +84,7 @@ export default function Header() {
   return (
     <>
       <header
-        className={`${styles.header} ${onHome ? styles.home : ''} ${
-          !onHome && scrolled ? styles.scrolled : ''
-        }`}
+        className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}
       >
         <nav className={styles.nav}>
           <div className={styles.desktopLinks}>
@@ -103,12 +98,17 @@ export default function Header() {
 
           <div className={styles.logoWrap}>
             <Link href="/" onClick={closeMenu} className={styles.logoLink} prefetch={false}>
-              <Image
-                src={onHome ? '/logo-transparent.png' : '/logo.png'}
-                alt="Sufiyana Threads"
-                width={180}
-                height={50}
-              />
+              <span className={styles.logoDefault}>
+                <Image src="/logo.png" alt="Sufiyana Threads" width={180} height={50} />
+              </span>
+              <span className={styles.logoHome}>
+                <Image
+                  src="/logo-transparent.png"
+                  alt="Sufiyana Threads"
+                  width={180}
+                  height={50}
+                />
+              </span>
             </Link>
           </div>
 
@@ -171,7 +171,7 @@ export default function Header() {
         </div>
       </aside>
 
-      {onHome ? null : <div className={styles.spacer} />}
+      <div className={styles.spacer} />
 
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
     </>
