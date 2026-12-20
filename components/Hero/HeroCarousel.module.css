@@ -202,8 +202,11 @@
     object-position: center top;
   }
 
+  /* The fixed WhatsApp prompt and circle fill the bottom 4.1rem of the viewport plus the
+     safe area; hold the text and the controls above that band with the same 26px gap
+     between them, so the chat prompt never covers the controls or takes their taps. */
   .text {
-    bottom: 74px;
+    bottom: calc(130px + env(safe-area-inset-bottom, 0px));
   }
 
   .tag {
@@ -221,7 +224,7 @@
   }
 
   .controls {
-    bottom: 22px;
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
   }
 }
 
