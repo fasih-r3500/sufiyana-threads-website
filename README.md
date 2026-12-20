@@ -134,11 +134,14 @@ lib/
     landscape or square, contained in the hero box and never cropped.
   - **Home grid** — every card is framed to the one shared 1367:2048 portrait crop
     (`object-fit: cover`) and declares that frame, so the cards keep one height and the sale ribbon always sits on
-    the same block. A landscape banner is cropped there rather than stretching the grid; a
-    card that collapsed to a landscape banner's own height would be hidden under the ribbon.
-- Image `sizes` hints follow the box each image is really painted into — a portrait banner
+    the same block. The grid lays out three cards per row from 641px up (six collections form
+    two rows of three) and stacks one card per row below 640px. A landscape banner is cropped
+    there rather than stretching the grid; a card that collapsed to a landscape banner's own
+    height would be hidden under the ribbon.
+- Image `sizes` hints follow the box each image is really painted into: a portrait banner
   contained in the 40rem hero box is not asked for at the full content width, and a home-grid
-  card is asked for at one card's width for the number of cards rendered.
+  card is asked for at one card's width in its three-column row (below 640px the stacked card
+  asks for the viewport width less its side margins).
 - Catalog images are served through `ResponsiveImage` as a `<picture>`: the AVIF source and
   WebP image srcset list the pre-built derivatives at 320, 480, 800, 1200 and 1600 pixels on
   the media host (`derived/w<width>/<original path>.avif|.webp`), preserving mixed-case paths
