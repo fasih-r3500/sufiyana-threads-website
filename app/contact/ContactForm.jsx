@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { CONTACT_EMAIL } from '@/lib/site';
+import { trackContact } from '@/lib/meta/client';
 import styles from './Contact.module.css';
 
 /**
@@ -16,6 +17,7 @@ export default function ContactForm() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    trackContact('contact_form');
     const subject = encodeURIComponent(`Website inquiry from ${name}`);
     const body = encodeURIComponent(`${message}\n\nFrom: ${name} (${email})`);
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;

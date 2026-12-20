@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { whatsappEnabled, whatsappUrl } from '@/lib/whatsapp';
+import { trackContact } from '@/lib/meta/client';
 import styles from './WhatsAppFloat.module.css';
 
 const WhatsAppIcon = () => (
@@ -42,6 +43,7 @@ export default function WhatsAppFloat() {
       className={styles.float}
       aria-label="Chat with us on WhatsApp"
       title="Chat with us on WhatsApp"
+      onClick={() => trackContact('floating_whatsapp')}
     >
       <span className={styles.prompt} aria-hidden="true">
         {PROMPTS[promptIndex]}

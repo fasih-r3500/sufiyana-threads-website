@@ -1,6 +1,12 @@
 import Link from 'next/link';
 import { readConfirmationState } from '@/lib/checkout/cart-service';
-import { isCashOnDelivery, orderWhatsAppMessage } from '@/lib/checkout/order-view';
+import {
+  isCashOnDelivery,
+  orderMetaEligibility,
+  orderWhatsAppMessage,
+} from '@/lib/checkout/order-view';
+import PurchaseTracker from '@/components/MetaPixel/PurchaseTracker';
+import TrackedContactLink from '@/components/MetaPixel/TrackedContactLink';
 import { formatMoney } from '@/lib/money';
 import { whatsappEnabled, whatsappUrl } from '@/lib/whatsapp';
 import styles from './Confirmation.module.css';
@@ -84,6 +90,12 @@ export default async function ConfirmationPage() {
   const instructionLines = Array.isArray(instructions?.lines) ? instructions.lines : [];
   const cashOnDelivery = isCashOnDelivery({ order, method, instructions });
   const isBankTransfer = !cashOnDelivery;
+  const metaEligibility = orderMetaEligibility({ order, method, instructions });
+  const metaItems = view.items.map((item) => ({
+    sku: item.productSku || item.sku,
+    quantity: item.quantity,
+    unitPrice: item.unitPrice,
+  }));
   const steps = Array.isArray(method?.steps) && method.steps.length > 0
     ? method.steps
     : FALLBACK_STEPS;
@@ -98,6 +110,13 @@ export default async function ConfirmationPage() {
 
   return (
     <main className={styles.page}>
+      <PurchaseTracker
+        orderId={order.id}
+        items={metaItems}
+        value={view.total}
+        currency={view.currencyCode.toUpperCase()}
+        eligible={metaEligibility.eligible}
+      />
       <header className={styles.header}>
         <p className={styles.eyebrow}>Order confirmed</p>
         <h1 className={styles.heading}>Thank you — your order is placed</h1>
@@ -154,14 +173,15 @@ export default async function ConfirmationPage() {
             ) : null}
 
             {waHref ? (
-              <a
+              <TrackedContactLink
+                placement="order_confirmation_whatsapp"
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.whatsapp}
               >
                 {isBankTransfer ? 'Send your transfer on WhatsApp' : 'Confirm delivery on WhatsApp'}
-              </a>
+              </TrackedContactLink>
             ) : null}
           </section>
 

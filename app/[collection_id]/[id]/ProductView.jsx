@@ -11,6 +11,9 @@ import { SITE_URL } from '@/lib/site';
 import { whatsappEnabled, whatsappUrl } from '@/lib/whatsapp';
 import useDeferredVideo from '@/components/Motion/useDeferredVideo';
 import { addItemAction } from '@/lib/checkout/actions';
+import { useMarketingConsent } from '@/components/MarketingConsent/useMarketingConsent';
+import { effectiveUnitPrice } from '@/lib/meta/core';
+import { trackAddToCart, trackContact, trackViewContent } from '@/lib/meta/client';
 import styles from './ProductDetail.module.css';
 import reviewStyles from '@/components/LatestReviews/ReviewCards.module.css';
 
@@ -101,6 +104,7 @@ const CRAFT_SOURCES = [
 ];
 
 export default function ProductView({ product, reviews = [], rating = null }) {
+  const consent = useMarketingConsent();
   const [selectedImage, setSelectedImage] = useState(0);
   // A one-size piece has exactly one variant: preselect it so the bag button works.
   const [selectedSize, setSelectedSize] = useState(
@@ -129,9 +133,23 @@ export default function ProductView({ product, reviews = [], rating = null }) {
   }, [selectedImage]);
 
   const path = productPath(product);
+  const metaSku = product.sku;
+  const metaName = product.fullTitle || product.title;
+  const metaCategory = product.category;
+  const metaUnitPrice = effectiveUnitPrice(product.price, product.salePrice);
   // The size chart from store metadata (the product's own, else its collection's), already
   // validated in lib/store.js. Null means the product keeps the storefront's default guide.
   const sizeChart = product.sizeChart ?? null;
+
+  useEffect(() => {
+    if (consent !== 'accepted' || !metaSku) return;
+    trackViewContent({
+      sku: metaSku,
+      name: metaName,
+      category: metaCategory,
+      unitPrice: metaUnitPrice,
+    });
+  }, [consent, metaSku, metaName, metaCategory, metaUnitPrice]);
   const saleBadge = product.discount != null ? `SALE \u00a0 ${product.discount}% OFF` : null;
   const images = product.images.length > 0 ? product.images : ['/suit.png'];
 
@@ -158,6 +176,13 @@ export default function ProductView({ product, reviews = [], rating = null }) {
     }
 
     setBagState({ status: 'added', message: 'Added to your bag.' });
+    trackAddToCart({
+      sku: metaSku,
+      name: metaName,
+      category: metaCategory,
+      quantity,
+      unitPrice: metaUnitPrice,
+    });
     window.dispatchEvent(new CustomEvent('cart:open'));
   };
 
@@ -305,6 +330,7 @@ export default function ProductView({ product, reviews = [], rating = null }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.whatsappCustomLink}
+                  onClick={() => trackContact('product_custom_order_whatsapp')}
                 >
                   Discuss your custom order on WhatsApp →
                 </a>
@@ -485,6 +511,7 @@ export default function ProductView({ product, reviews = [], rating = null }) {
               target="_blank"
               rel="noopener noreferrer"
               className={styles.whatsappAsk}
+              onClick={() => trackContact('product_question_whatsapp')}
             >
               Ask about this piece on WhatsApp
             </a>

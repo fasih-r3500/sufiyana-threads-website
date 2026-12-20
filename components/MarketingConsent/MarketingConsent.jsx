@@ -1,60 +1,42 @@
 'use client';
 
-import { useCallback, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import MetaPixel from '@/components/MetaPixel/MetaPixel';
+import { syncMarketingConsentCookie, writeMarketingConsent } from '@/lib/meta/consent';
+import { useMarketingConsent } from './useMarketingConsent';
 import styles from './MarketingConsent.module.css';
-
-const STORAGE_KEY = 'sufiyana:marketing-consent';
-const CHANGE_EVENT = 'sufiyana:marketing-consent-change';
-
-/** 'granted' | 'denied' | 'undecided' — read straight from storage. */
-function readChoice() {
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    return stored === 'granted' || stored === 'denied' ? stored : 'undecided';
-  } catch {
-    return 'undecided';
-  }
-}
-
-function subscribe(onChange) {
-  window.addEventListener(CHANGE_EVENT, onChange);
-  window.addEventListener('storage', onChange);
-  return () => {
-    window.removeEventListener(CHANGE_EVENT, onChange);
-    window.removeEventListener('storage', onChange);
-  };
-}
 
 /**
  * Marketing-cookie consent banner.
  *
  * The banner, copy and "Customise" panel match the live storefront. The choice
- * lives in local storage and the Meta Pixel is only mounted once marketing
- * consent has been granted, so no marketing request leaves the browser before
- * the visitor agrees.
- *
- * The server snapshot is `pending`, which renders nothing: the banner depends on
- * a stored value that only exists in the browser.
+ * is stored under the previous storefront's key and values (accepted/declined),
+ * with the old new-site key read as a fallback, and a first-party cookie mirrors
+ * it so the server Conversions API can check consent after the response. The
+ * Meta Pixel is only mounted once marketing consent has been granted, so no
+ * marketing request leaves the browser before the visitor agrees.
  */
 export default function MarketingConsent() {
-  const choice = useSyncExternalStore(subscribe, readChoice, () => 'pending');
+  const choice = useMarketingConsent();
+
   const decide = useCallback((value) => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, value);
-    } catch {
-      /* storage can be unavailable; the event below still applies the choice */
-    }
-    window.dispatchEvent(new Event(CHANGE_EVENT));
+    writeMarketingConsent(value);
   }, []);
+
+  // Returning visitors who stored "accepted" in this browser need the cookie
+  // the server checks when an order is placed; unknown clears any stale copy.
+  useEffect(() => {
+    if (choice === 'pending') return;
+    syncMarketingConsentCookie(choice === 'unknown' ? '' : choice);
+  }, [choice]);
 
   if (choice === 'pending') return null;
 
   return (
     <>
-      {choice === 'granted' ? <MetaPixel /> : null}
+      {choice === 'accepted' ? <MetaPixel /> : null}
 
-      {choice === 'undecided' ? <ConsentBanner onDecide={decide} /> : null}
+      {choice === 'unknown' ? <ConsentBanner onDecide={decide} /> : null}
     </>
   );
 }
@@ -91,7 +73,7 @@ function ConsentBanner({ onDecide }) {
         >
           Customise
         </button>
-        <button type="button" className={styles.primaryButton} onClick={() => onDecide('granted')}>
+        <button type="button" className={styles.primaryButton} onClick={() => onDecide('accepted')}>
           Allow cookies
         </button>
       </div>
@@ -120,14 +102,14 @@ function ConsentBanner({ onDecide }) {
               <button
                 type="button"
                 className={styles.secondaryButton}
-                onClick={() => onDecide('denied')}
+                onClick={() => onDecide('declined')}
               >
                 Essential only
               </button>
               <button
                 type="button"
                 className={styles.primaryButton}
-                onClick={() => onDecide('granted')}
+                onClick={() => onDecide('accepted')}
               >
                 Allow cookies
               </button>
