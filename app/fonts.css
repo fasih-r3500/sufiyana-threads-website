@@ -236,6 +236,15 @@
 }
 
 @font-face {
+  font-family: 'Marcellus';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/marcellus-400-normal.woff2) format('woff2');
+}
+
+
+@font-face {
   font-family: 'Poppins';
   font-style: normal;
   font-weight: 300;

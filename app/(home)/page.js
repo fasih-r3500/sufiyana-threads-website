@@ -7,10 +7,12 @@ import StoreUnavailable from '@/components/StoreState/StoreUnavailable';
 import {
   getCatalog,
   getAllProducts,
+  getCollections,
   getFeaturedSaleProducts,
   getLatestReviews,
   getNewArrivals,
 } from '@/lib/catalog';
+import { buildHeroSlides } from '@/lib/hero';
 import { SITE_NAME, SOCIAL_LINKS, SITE_URL } from '@/lib/site';
 import styles from './home.module.css';
 
@@ -48,7 +50,9 @@ export default async function HomePage() {
   const saleProducts = unavailable ? [] : await getFeaturedSaleProducts(8);
   const newArrivals = unavailable ? [] : await getNewArrivals(24);
   const products = unavailable ? [] : await getAllProducts();
+  const collections = unavailable ? [] : await getCollections();
   const reviews = unavailable ? [] : await getLatestReviews(8);
+  const heroSlides = buildHeroSlides(collections, products);
 
   return (
     <div className={styles.page}>
@@ -59,12 +63,12 @@ export default async function HomePage() {
 
       {unavailable ? (
         <>
-          <HeroCarousel salePieces={[]} />
+          <HeroCarousel slides={heroSlides} />
           <StoreUnavailable />
         </>
       ) : (
         <>
-          <HeroCarousel salePieces={saleProducts} />
+          <HeroCarousel slides={heroSlides} />
 
           <ProductCarousel
             products={saleProducts}

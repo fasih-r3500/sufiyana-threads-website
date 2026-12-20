@@ -18,6 +18,35 @@ body {
   border-bottom:none;
   box-shadow:0 5px 22px #3e2c1817
 }
+/* On the home page only, the header sits over the full-photo hero: see-through, absolute at
+   the top, with the logo inverted and white links and icons. Other pages keep the solid bar. */
+.home {
+  position:absolute;
+  background:transparent;
+  border-bottom:0;
+  box-shadow:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none
+}
+.home .navLink {
+  color:#fff
+}
+.home .navLink:hover {
+  color:#fff
+}
+.home .underline {
+  background-color:#fff
+}
+.home .iconBtn {
+  color:#fff
+}
+.home .iconBtn:hover {
+  background-color:rgba(255,255,255,.14);
+  color:#fff
+}
+.home .logoLink img {
+  filter:brightness(0) invert(1)
+}
 .nav {
   width:100%;
   margin:0 auto;
