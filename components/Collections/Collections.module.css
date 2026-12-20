@@ -6,10 +6,10 @@
 
 .card{position:relative;overflow:hidden;border-radius:var(--sufiyana-radius-card);display:block;text-decoration:none;cursor:pointer}
 
-/* One shared portrait frame for every card below 641px, the shape of the collection artwork
-   this repo ships; from 641px the card fills its cell in the viewport-height grid below and
-   the image crops to cover it. The sale ribbon above stays on a consistent block. A landscape
-   banner is cropped here on purpose - the collection page shows it at its natural shape instead. */
+/* One shared portrait frame for every card, the shape of the collection artwork this repo
+   ships: the grid keeps one card height whatever shape a banner from the store has, and the
+   sale ribbon above stays on a consistent block. A landscape banner is cropped here on
+   purpose - the collection page shows it at its natural shape instead. */
 .image{display:block;width:100%;height:auto;aspect-ratio:1367/2048;object-fit:cover;filter:grayscale(0%);transition:filter .4s ease,transform .4s ease}
 
 .saleBanner{position:absolute;top:0;left:0;right:0;z-index:3;padding:.85rem .5rem;background:#b02025;color:#fff;font-family:var(--font-poppins),sans-serif;font-size:clamp(.8rem,1.3vw,1.1rem);font-weight:700;text-align:center;letter-spacing:.05em}
@@ -25,24 +25,6 @@
 .exploreLink{font-family:var(--font-cormorant),Georgia,serif;font-size:clamp(1.25rem,2.4vw,1.65rem);font-weight:500;color:var(--sufiyana-gold-soft);letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #997c3c;padding-bottom:2px;opacity:0;transform:translateY(8px);transition:opacity .3s ease,transform .3s ease}
 
 .card:hover .exploreLink{opacity:1;transform:translateY(0)}
-
-/* Fit both rows and the heading within the viewport height below the sticky header: 19.25rem
-   reserves the header, section padding, heading and a small bottom gap, while 74.625rem is the
-   natural height of two portrait cards and their gap, so tall screens stop growing there. The
-   22rem floor keeps rows readable on short landscape screens, where the section scrolls instead. */
-@media(min-width:641px){.grid{height:min(74.625rem,max(22rem,calc(100svh - 19.25rem)));grid-template-rows:repeat(2,minmax(0,1fr))}
-
-.grid>*{min-height:0;height:100%}
-
-.card{height:100%}
-
-.image{height:100%;aspect-ratio:auto}
-
-/* The sale ribbon covers the top of this card, so shifting the crop up keeps the banner
-   headline below the ribbon once the card is shorter than the portrait frame. */
-.saleBanner+picture .image{object-position:center 43%}
-
-}
 
 @media(max-width:1024px){.cardContent{padding-bottom:20px}}
 
