@@ -26,21 +26,24 @@
 
 .card:hover .exploreLink{opacity:1;transform:translateY(0)}
 
-/* Fit both rows and the heading within the viewport height below the sticky header: 19.25rem
-   reserves the header, section padding, heading and a small bottom gap, while 74.625rem is the
-   natural height of two portrait cards and their gap, so tall screens stop growing there. The
-   22rem floor keeps rows readable on short landscape screens, where the section scrolls instead. */
-@media(min-width:641px){.grid{height:min(74.625rem,max(22rem,calc(100svh - 19.25rem)));grid-template-rows:repeat(2,minmax(0,1fr))}
+/* Fit both rows and the heading within the viewport height below the sticky header for the
+   six-card grid: 19.25rem reserves the header, section padding, heading and a small bottom
+   gap, while the cap keeps two rows at the cards' natural 1367:2048 height for the current
+   column width, so tall screens stop growing there and never crop the artwork sideways. The
+   22rem floor keeps rows readable on short landscape screens, where the section scrolls
+   instead. Only exactly six cards take this fixed two-row grid; other counts keep natural
+   row heights. */
+@media(min-width:641px){.grid:has(> :nth-child(6):last-child){--card-width:calc((min(100vw,1280px) - 6.5rem)/3);height:min(calc(2*var(--card-width)*2048/1367 + 1.25rem),max(22rem,calc(100svh - 19.25rem)));grid-template-rows:repeat(2,minmax(0,1fr))}
 
-.grid>*{min-height:0;height:100%}
+.grid:has(> :nth-child(6):last-child)>*{min-height:0;height:100%}
 
-.card{height:100%}
+.grid:has(> :nth-child(6):last-child) .card{height:100%}
 
-.image{height:100%;aspect-ratio:auto}
+.grid:has(> :nth-child(6):last-child) .image{height:100%;aspect-ratio:auto}
 
 /* The sale ribbon covers the top of this card, so shifting the crop up keeps the banner
    headline below the ribbon once the card is shorter than the portrait frame. */
-.saleBanner+picture .image{object-position:center 43%}
+.grid:has(> :nth-child(6):last-child) .saleBanner+picture .image{object-position:center 43%}
 
 }
 
