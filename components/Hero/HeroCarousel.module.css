@@ -231,6 +231,29 @@
   }
 }
 
+/* Short landscape viewports need compact text so the lifted sale block clears the absolute
+   home header while the controls keep their clearance above the fixed chat prompt. */
+@media (max-width: 768px) and (max-height: 430px) {
+  .tag {
+    margin-bottom: 6px;
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+
+  .heading {
+    font-size: 40px;
+  }
+
+  .line {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+
+  .cta {
+    margin-top: 10px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .entering .photoImage,
   .entering .text {
