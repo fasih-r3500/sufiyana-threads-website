@@ -3,6 +3,7 @@ import { readCheckoutState } from '@/lib/checkout/cart-service';
 import { formatMoney } from '@/lib/money';
 import { whatsappEnabled, whatsappUrl } from '@/lib/whatsapp';
 import AddressForm from './AddressForm';
+import CheckoutMetaTracker from './CheckoutMetaTracker';
 import PaymentForm from './PaymentForm';
 import ShippingForm from './ShippingForm';
 import styles from './Checkout.module.css';
@@ -83,6 +84,11 @@ export default async function CheckoutPage() {
   const { selectedOption, staleShippingOption, paymentMethods, cashOnDeliveryNotice } = state;
   const { methodsError, regionError } = state;
   const currency = view.currencyCode;
+  const metaItems = view.items.map((item) => ({
+    sku: item.productSku || item.sku,
+    quantity: item.quantity,
+    unitPrice: item.unitPrice,
+  }));
 
   const helpHref = whatsappEnabled
     ? whatsappUrl(
@@ -96,6 +102,7 @@ export default async function CheckoutPage() {
 
   return (
     <main className={styles.page}>
+      <CheckoutMetaTracker items={metaItems} currency={currency.toUpperCase()} />
       <header className={styles.header}>
         <p className={styles.eyebrow}>Sufiyana Threads</p>
         <h1 className={styles.heading}>Checkout</h1>

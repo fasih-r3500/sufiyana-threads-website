@@ -43,10 +43,24 @@ Names and dummy values live in `.env.example`; never commit a real value.
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Absolute site URL for canonical links, sitemap, robots |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | WhatsApp Business number (digits only); unset hides every WhatsApp affordance |
-| `NEXT_PUBLIC_META_PIXEL_ID` | Meta Pixel id; unset loads no pixel, and the pixel only starts after marketing consent |
+| `NEXT_PUBLIC_META_PIXEL_ID` | Meta Pixel id (defaults to the shop's pixel `1032616793093296`); the pixel only starts after marketing consent |
+| `META_CONVERSIONS_API_TOKEN` | Server-side Meta Conversions API access token; empty disables server-side `Purchase` events, and the browser pixel still tracks |
 | `NEXT_PUBLIC_MEDIA_BASE_URL` | Media host in front of the R2 bucket (default `https://media.sufiyanathreads.com`); stored `*.r2.dev` URLs are rewritten to it, and pre-built `derived/w<width>/…` image URLs are built from it |
 | `MEDUSA_BACKEND_URL` | Store API base URL |
 | `MEDUSA_PUBLISHABLE_KEY` | Store publishable key (server-side only — no `NEXT_PUBLIC_` prefix) |
+
+## Meta tracking
+
+The storefront uses Meta Pixel `1032616793093296` and sends `PageView`, `ViewContent`,
+`AddToCart`, `InitiateCheckout`, `Contact` and `Purchase` after marketing consent, matching
+the previous storefront's event names, product-level SKUs, PKR values and `Purchase` event id
+(`order-<orderId>`). The server also sends a Conversions API `Purchase` for eligible orders
+(cash on delivery, bank transfer, or a captured card payment) with the same event id, so Meta
+deduplicates the browser and server copies. Server events stay off until
+`META_CONVERSIONS_API_TOKEN` is present in the server environment; the browser pixel still
+works without it. Consent is stored under `sufiyana-marketing-consent` (`accepted` or
+`declined`) and mirrored in a first-party cookie so the server can check it after an order.
+No names, emails, phone numbers, addresses, payment details or order notes are sent to Meta.
 
 ## Project layout
 
@@ -86,6 +100,7 @@ lib/
   banner-dimensions.js      a banner's own shape (measured once) and the image width hints
   display.js                storefront display rules (see below)
   media.js                  rewrites stored media URLs onto the media host and maps them to pre-built derivatives
+  meta/                     Meta Pixel and Conversions API payloads, consent, client and server senders
   site.js, whatsapp.js      site constants, WhatsApp deep links
 ```
 

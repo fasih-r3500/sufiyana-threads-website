@@ -14,6 +14,8 @@ import {
   initialCardSize,
   variantIdForCardSize,
 } from '@/lib/card-cart';
+import { effectiveUnitPrice } from '@/lib/meta/core';
+import { trackAddToCart } from '@/lib/meta/client';
 import styles from './ProductCard.module.css';
 
 /**
@@ -58,6 +60,7 @@ export default function ProductCard({ product, priority = false, eager = false }
   }, [choicesOpen]);
 
   const href = productPath(product);
+  const metaUnitPrice = effectiveUnitPrice(product.price, product.salePrice);
   const badge = product.discount != null ? `SALE \u00a0 ${product.discount}% OFF` : null;
   const availability = product.soldOut
     ? 'Sold out'
@@ -104,6 +107,15 @@ export default function ProductCard({ product, priority = false, eager = false }
       openCart: () => window.dispatchEvent(new CustomEvent('cart:open')),
     });
     setCartStatus({ type: result.status, message: result.message });
+    if (result.status === 'added') {
+      trackAddToCart({
+        sku: product.sku,
+        name: product.fullTitle || product.title,
+        category: product.category,
+        quantity: 1,
+        unitPrice: metaUnitPrice,
+      });
+    }
   };
 
   return (
