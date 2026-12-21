@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import FilterColumn from './FilterColumn';
 import FilterSheet from './FilterSheet';
@@ -54,6 +54,7 @@ export default function ProductBrowser({
   basePath = '/shop',
 }) {
   const router = useRouter();
+  const repairedInitialRoute = useRef(false);
   const options = useMemo(
     () => buildFilterOptions(products, collections),
     [products, collections],
@@ -73,6 +74,18 @@ export default function ProductBrowser({
     setSort(parsed.sort);
     setShown(SHOP_BATCH_SIZE);
   }, [options]);
+
+  // Next 16.2.4 learns the initial static page under the bare pathname with
+  // the filtered address as its canonical URL. A later push to /shop reuses
+  // that entry and leaves the filtered address in place. Replacing the current
+  // address once rebuilds the entry without changing the visible URL.
+  useEffect(() => {
+    if (repairedInitialRoute.current) return;
+    repairedInitialRoute.current = true;
+    if (window.location.search) {
+      router.replace(window.location.href, { scroll: false });
+    }
+  }, [router]);
 
   useEffect(() => {
     if (!sheetOpen) return undefined;
