@@ -1,53 +1,76 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
 import Link from 'next/link';
 import ProductCard from '@/components/ProductCard/ProductCard';
 import { SALE_BANNER_TEXT, collectionBannerArt } from '@/lib/collections';
-import { collectionBannerCopy } from '@/lib/collection-banner';
+import { collectionBannerCopy, productKindKey } from '@/lib/collection-banner';
+import {
+  COLLECTION_SORTS,
+  collectionKindGroups,
+  collectionPricesDiffer,
+  sortCollectionProducts,
+} from '@/lib/collection-page';
 import styles from './CollectionDetail.module.css';
 
-const CATEGORIES = ['All', '3-PIECE-SUIT', '2-PIECE-SUIT'];
-const ITEMS_PER_PAGE = 8;
+const CARD_SIZES =
+  '(max-width: 767px) calc(50vw - 22px), (min-width: 1280px) 286px, calc((100vw - 136px) / 4)';
+const EMPTY_PRODUCTS = [];
 
 /**
- * Collection listing: the live page's category filter, sort select and
- * "Load More" pagination over one collection's products.
+ * Collection page below the banner (Quiet index): the home cards in a four-across
+ * desktop and two-across phone grid with every piece on one page, a top bar with
+ * the count, kind tabs only where kinds mix and sort only where prices differ,
+ * then More collections, Customer reviews and How each piece is made.
  */
 export default function CollectionBrowser({ collection }) {
-  const [activeCategory, setActiveCategory] = useState('All');
-  const [sortOption, setSortOption] = useState('newest');
-  const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
+  const products = collection.products ?? EMPTY_PRODUCTS;
+  const kindGroups = useMemo(() => collectionKindGroups(products), [products]);
+  const showKinds = kindGroups.length > 1;
+  const showSort = useMemo(() => collectionPricesDiffer(products), [products]);
+  const [activeKind, setActiveKind] = useState('all');
+  const [sort, setSort] = useState('newest');
+  const [sortOpen, setSortOpen] = useState(false);
+  const sortRef = useRef(null);
+  const sortButtonRef = useRef(null);
 
-  const sorted = useMemo(() => {
+  useEffect(() => {
+    if (!sortOpen) return undefined;
+    const closeOnPointer = (event) => {
+      if (!sortRef.current?.contains(event.target)) setSortOpen(false);
+    };
+    const closeOnKey = (event) => {
+      if (event.key === 'Escape') {
+        setSortOpen(false);
+        sortButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', closeOnPointer);
+    document.addEventListener('keydown', closeOnKey);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnPointer);
+      document.removeEventListener('keydown', closeOnKey);
+    };
+  }, [sortOpen]);
+
+  const activeKindValue = showKinds ? activeKind : 'all';
+  const visible = useMemo(() => {
     const filtered =
-      activeCategory === 'All'
-        ? collection.products
-        : collection.products.filter((product) => product.category === activeCategory);
+      activeKindValue === 'all'
+        ? products
+        : products.filter((product) => productKindKey(product) === activeKindValue);
+    return sortCollectionProducts(filtered, showSort ? sort : 'newest');
+  }, [products, activeKindValue, showSort, sort]);
 
-    return [...filtered].sort((a, b) => {
-      if (sortOption === 'price-asc') {
-        if (a.price === b.price) return a.title.localeCompare(b.title);
-        return a.price - b.price;
-      }
-      if (sortOption === 'price-desc') {
-        if (a.price === b.price) return a.title.localeCompare(b.title);
-        return b.price - a.price;
-      }
-      if (sortOption === 'name-asc') return a.title.localeCompare(b.title);
-      if (sortOption === 'name-desc') return b.title.localeCompare(a.title);
-      return 0;
-    });
-  }, [collection.products, activeCategory, sortOption]);
-
-  const visibleProducts = sorted.slice(0, visibleCount);
-  const hasMore = visibleCount < sorted.length;
   const banner = collectionBannerArt(collection);
   const bannerCopy = collectionBannerCopy(collection);
+  const currentSortLabel =
+    COLLECTION_SORTS.find((option) => option.value === sort)?.label ?? 'Newest';
+  const countLabel = `${visible.length} ${visible.length === 1 ? 'piece' : 'pieces'}`;
 
   return (
-    <div className={styles.section}>
+    <>
       {/* One full-width photo with the collection name, breadcrumb and facts over it.
           Collections without a photo keep the plain heading fallback. */}
       {banner ? (
@@ -83,48 +106,7 @@ export default function CollectionBrowser({ collection }) {
 
         {!banner ? <h2 className={styles.heading}>{collection.name}</h2> : null}
 
-        <div className={styles.controlsWrap}>
-          <div className={styles.controlsSpacer} />
-
-          <div className={styles.categories}>
-            {CATEGORIES.map((category) => (
-              <button
-                key={category}
-                type="button"
-                onClick={() => {
-                  setActiveCategory(category);
-                  setVisibleCount(ITEMS_PER_PAGE);
-                }}
-                className={`${styles.catBtn} ${activeCategory === category ? styles.catActive : ''}`}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-
-          <div className={styles.sortContainer}>
-            <label htmlFor="sort" className={styles.sortLabel}>
-              Sort By:
-            </label>
-            <select
-              id="sort"
-              value={sortOption}
-              onChange={(event) => {
-                setSortOption(event.target.value);
-                setVisibleCount(ITEMS_PER_PAGE);
-              }}
-              className={styles.sortSelect}
-            >
-              <option value="newest">Newest First</option>
-              <option value="name-asc">Alphabetical: A-Z</option>
-              <option value="name-desc">Alphabetical: Z-A</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-            </select>
-          </div>
-        </div>
-
-        {visibleProducts.length === 0 ? (
+        {products.length === 0 ? (
           <div className={styles.emptyCollection}>
             <div className={styles.emptyContent}>
               <p className={styles.emptyEyebrow}>Coming soon</p>
@@ -138,30 +120,105 @@ export default function CollectionBrowser({ collection }) {
             </div>
           </div>
         ) : (
-          <div className={styles.grid}>
-            {visibleProducts.map((product, index) => (
-              <ProductCard
-                key={product.sku}
-                product={product}
-                priority={index === 0}
-                eager={index < 2}
-              />
-            ))}
-          </div>
-        )}
+          <>
+            <div className={styles.toolbar}>
+              <span className={styles.count}>{countLabel}</span>
 
-        {hasMore ? (
-          <div className={styles.loadMoreWrap}>
-            <button
-              type="button"
-              onClick={() => setVisibleCount((count) => count + ITEMS_PER_PAGE)}
-              className={styles.loadMoreBtn}
-            >
-              Load More
-            </button>
-          </div>
-        ) : null}
+              {showKinds ? (
+                <div className={styles.kinds} role="group" aria-label="Filter by kind">
+                  <button
+                    type="button"
+                    className={`${styles.kindButton} ${activeKindValue === 'all' ? styles.kindActive : ''}`}
+                    aria-pressed={activeKindValue === 'all'}
+                    onClick={() => setActiveKind('all')}
+                  >
+                    All
+                    <i className={styles.kindCount}>{products.length}</i>
+                  </button>
+                  {kindGroups.map((group) => (
+                    <button
+                      key={group.key}
+                      type="button"
+                      className={`${styles.kindButton} ${activeKindValue === group.key ? styles.kindActive : ''}`}
+                      aria-pressed={activeKindValue === group.key}
+                      onClick={() => setActiveKind(group.key)}
+                    >
+                      {group.label}
+                      <i className={styles.kindCount}>{group.count}</i>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className={styles.kindsSpacer} aria-hidden="true" />
+              )}
+
+              {showSort ? (
+                <div className={styles.sortWrap} ref={sortRef}>
+                  <button
+                    ref={sortButtonRef}
+                    type="button"
+                    className={styles.sortButton}
+                    aria-haspopup="menu"
+                    aria-expanded={sortOpen}
+                    onClick={() => setSortOpen((open) => !open)}
+                  >
+                    Sort: {currentSortLabel}
+                    <svg
+                      className={styles.sortChevron}
+                      viewBox="0 0 24 24"
+                      width="14"
+                      height="14"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                  {sortOpen ? (
+                    <div className={styles.sortMenu} role="menu" aria-label="Sort pieces">
+                      {COLLECTION_SORTS.map((option) => (
+                        <button
+                          key={option.value}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={sort === option.value}
+                          className={`${styles.sortOption} ${sort === option.value ? styles.sortOptionActive : ''}`}
+                          onClick={() => {
+                            setSort(option.value);
+                            setSortOpen(false);
+                            sortButtonRef.current?.focus();
+                          }}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <div className={styles.sortWrap} aria-hidden="true" />
+              )}
+            </div>
+
+            <div className={styles.grid}>
+              {visible.map((product, index) => (
+                <ProductCard
+                  key={product.sku}
+                  product={product}
+                  priority={index === 0}
+                  eager={index < 2}
+                  variant="home"
+                  serifName
+                  sizes={CARD_SIZES}
+                />
+              ))}
+            </div>
+          </>
+        )}
       </div>
-    </div>
+    </>
   );
 }
