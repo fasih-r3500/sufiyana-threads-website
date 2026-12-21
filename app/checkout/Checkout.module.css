@@ -430,7 +430,20 @@
 }
 
 .summaryItemName {
+  display: block;
   color: var(--sufiyana-ink);
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.summaryItemSubtitle {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--sufiyana-ink-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
 }
 
 .summaryItemMeta {

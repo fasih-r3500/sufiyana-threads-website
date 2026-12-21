@@ -242,8 +242,11 @@ export default async function CheckoutPage() {
               <li key={item.id} className={styles.summaryItem}>
                 <span>
                   <span className={styles.summaryItemName}>{item.title}</span>
+                  {item.productSubtitle ? (
+                    <span className={styles.summaryItemSubtitle}>{item.productSubtitle}</span>
+                  ) : null}
                   <span className={styles.summaryItemMeta}>
-                    {item.subtitle ? `Size ${item.subtitle} · ` : ''}
+                    {item.size ? `Size ${item.size} · ` : ''}
                     Quantity {item.quantity}
                   </span>
                 </span>

@@ -150,11 +150,11 @@
 .itemTitle {
   margin: 0;
   color: var(--sufiyana-ink);
-  font-family: var(--font-manrope), sans-serif;
-  font-size: 1rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  line-height: 1.4;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1.15;
 }
 
 .itemLink {
@@ -166,8 +166,15 @@
   color: var(--sufiyana-gold);
 }
 
+.itemSubtitle {
+  margin: 0.2rem 0 0;
+  color: var(--sufiyana-ink-muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
 .itemMeta {
-  margin: 0.25rem 0 0;
+  margin: 0.2rem 0 0;
   color: var(--sufiyana-ink-muted);
   font-size: 0.8rem;
   line-height: 1.5;

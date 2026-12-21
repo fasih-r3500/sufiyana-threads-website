@@ -74,7 +74,9 @@
 
 .info{display:flex;flex-direction:column;gap:1.15rem}
 
-.category{font-size:.75rem;color:#a1a1aa;text-transform:uppercase;letter-spacing:.08em;font-weight:400}
+.nameBlock{display:flex;flex-direction:column;gap:.4375rem}
+
+.nameRow{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}
 
 .newBadge{align-self:flex-start;display:inline-block;padding:.3rem .8rem;border:1px solid #997c3c;border-radius:var(--sufiyana-radius-pill);color:#997c3c;font-size:.62rem;font-weight:600;letter-spacing:.18em;line-height:1;text-transform:uppercase}
 
@@ -82,7 +84,13 @@
 
 .collection:hover{color:#997c3c;cursor:pointer}
 
-.name{font-family:var(--font-manrope),sans-serif;font-size:clamp(1.5rem,3vw,2.25rem);font-weight:500;color:var(--sufiyana-ink);margin:0;line-height:1.2;letter-spacing:-.03em}
+.name{font-family:var(--font-cormorant),Georgia,serif;font-size:clamp(2.25rem,5vw,3rem);font-weight:600;color:var(--sufiyana-ink);margin:0;line-height:1.02;letter-spacing:.005em}
+
+.urdu{color:var(--sufiyana-gold);font-family:"Noto Nastaliq Urdu","Geeza Pro",serif;font-size:1.875rem;line-height:1.5;white-space:nowrap}
+
+.subtitle{font-family:var(--font-poppins),sans-serif;font-size:.6875rem;font-weight:500;line-height:1.6;letter-spacing:.22em;text-transform:uppercase;color:var(--sufiyana-gold);margin:0}
+
+.code{color:#a1a1aa;font-family:var(--font-poppins),sans-serif;font-size:.6875rem;font-weight:400;line-height:1.3;letter-spacing:.06em;margin:0}
 
 .ratingRow{display:flex;align-items:center;gap:.5rem}
 

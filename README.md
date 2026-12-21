@@ -273,7 +273,8 @@ What changed, and why:
   `@font-face` per declared weight, all pointing at the same deduplicated file, so a page downloads
   it once instead of once per weight it renders. Marcellus (400, one 14 KB file) is used for
   the home hero and collection banner headings only; Poppins stays for the body text and
-  controls. Metric-matched local fallback faces in `app/fonts.css` use `size-adjust`,
+  controls. Noto Nastaliq Urdu (subset, 400–700, one 135 KB file) renders the Urdu spelling
+  beside product names, and its SIL OFL license sits beside it in `public/fonts`. Metric-matched local fallback faces in `app/fonts.css` use `size-adjust`,
   `ascent-override`, `descent-override` and `line-gap-override` for the existing families, so
   text does not reflow when the woff2 swaps in.
 - **Home and shop paint complete.** Neither route has a streaming `loading.js` fallback, so
@@ -385,7 +386,7 @@ any backend error each render a sentence a buyer can act on — never a silent s
 
 ## Display rules
 
-`lib/display.js` holds the two storefront-only display rules:
+`lib/display.js` holds the storefront-only display rules:
 
 - `COLLECTION_DISPLAY_NAMES` — collection titles shown on the site, keyed by collection id.
   SC26 shows the marketing name "Season End Sale" while the store keeps its own title.
@@ -394,6 +395,10 @@ any backend error each render a sentence a buyer can act on — never a silent s
   original creation date (`metadata.source_created_at`, carried through the import) is
   inside the window. 120 days reproduces the live shop today (ST-SC26-051, 106 days, shows
   it; ST-NB-001, 208 days, does not).
+- Product naming (`isCodeBasedTitle`, `productNameFields`, `productLabel`, `productReference`)
+  reads the Medusa `title`, `subtitle` and `metadata.name_urdu`. A product whose title is
+  still the importer's derived code title falls back to its SKU. Labels for page titles,
+  WhatsApp messages and Meta events read "Zaitoon, olive green silk 3-piece suit".
 
 ## Port notes
 

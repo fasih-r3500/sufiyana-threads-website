@@ -25,8 +25,8 @@
   "products": [
     {
       "id": "prod_fixture_01",
-      "title": "2-Piece Suit ST-SC26-051",
-      "subtitle": null,
+      "title": "Gulabi",
+      "subtitle": "Magenta lawn shirt and trousers",
       "description": "**Embroidered 2-piece suit** in soft lawn, finished with hand embroidery along the neckline and sleeves.\n\n- Shirt: embroidered front, plain back\n- Trouser: straight cut\n- Fabric: lawn with chiffon dupatta",
       "handle": "st-sc26-051",
       "is_giftcard": false,
@@ -111,9 +111,9 @@
         "stock_total_source": 1,
         "inventory_item_key": "inv:ST-SC26-051",
         "inventory_model": "shared-product-pool",
-        "title_is_derived": true,
         "rating_source": 5,
-        "review_count_source": 3
+        "review_count_source": 3,
+        "name_urdu": "گلابی"
       },
       "variants": [
         {
@@ -240,8 +240,8 @@
     },
     {
       "id": "prod_fixture_02",
-      "title": "2-Piece Suit ST-SC26-048",
-      "subtitle": null,
+      "title": "Shafaq",
+      "subtitle": "Mauve lawn shirt and trousers",
       "description": "Printed 2-piece suit with a light chiffon dupatta, cut for everyday wear.",
       "handle": "st-sc26-048",
       "is_giftcard": false,
@@ -321,9 +321,9 @@
         "stock_total_source": 4,
         "inventory_item_key": "inv:ST-SC26-048",
         "inventory_model": "shared-product-pool",
-        "title_is_derived": true,
         "rating_source": 0,
-        "review_count_source": 0
+        "review_count_source": 0,
+        "name_urdu": "شفق"
       },
       "variants": [
         {
@@ -410,8 +410,8 @@
     },
     {
       "id": "prod_fixture_03",
-      "title": "3-Piece Suit ST-SC26-044",
-      "subtitle": null,
+      "title": "Anjeer",
+      "subtitle": "Dark chocolate brown lawn shirt and trousers",
       "description": "A sold-out piece kept as a record of the sold-out state: no backorder, so the storefront shows it as unavailable.",
       "handle": "st-sc26-044",
       "is_giftcard": false,
@@ -486,9 +486,9 @@
         "stock_total_source": 0,
         "inventory_item_key": "inv:ST-SC26-044",
         "inventory_model": "shared-product-pool",
-        "title_is_derived": true,
         "rating_source": 4,
-        "review_count_source": 1
+        "review_count_source": 1,
+        "name_urdu": "انجیر"
       },
       "variants": [
         {
@@ -575,8 +575,8 @@
     },
     {
       "id": "prod_fixture_04",
-      "title": "2-Piece Suit ST-MD-017",
-      "subtitle": null,
+      "title": "Kairi",
+      "subtitle": "Beige paisley cotton silk hijab",
       "description": "Made-to-order piece: the shared inventory pool is empty, and the variant is backorderable, so the storefront offers it as a custom order.",
       "handle": "st-md-017",
       "is_giftcard": false,
@@ -661,9 +661,9 @@
         "stock_total_source": 0,
         "inventory_item_key": "inv:ST-MD-017",
         "inventory_model": "shared-product-pool",
-        "title_is_derived": true,
         "rating_source": 5,
-        "review_count_source": 2
+        "review_count_source": 2,
+        "name_urdu": "کیری"
       },
       "variants": [
         {
@@ -790,8 +790,8 @@
     },
     {
       "id": "prod_fixture_05",
-      "title": "2-Piece Suit ST-MD-016",
-      "subtitle": null,
+      "title": "Alta",
+      "subtitle": "Terracotta red cotton silk hijab",
       "description": "Everyday 2-piece suit in breathable cotton with a muted print.",
       "handle": "st-md-016",
       "is_giftcard": false,
@@ -871,9 +871,9 @@
         "stock_total_source": 6,
         "inventory_item_key": "inv:ST-MD-016",
         "inventory_model": "shared-product-pool",
-        "title_is_derived": true,
         "rating_source": 4,
-        "review_count_source": 1
+        "review_count_source": 1,
+        "name_urdu": "آلتا"
       },
       "variants": [
         {
@@ -960,8 +960,8 @@
     },
     {
       "id": "prod_fixture_06",
-      "title": "2-Piece Suit ST-MD-015",
-      "subtitle": null,
+      "title": "Kanwal",
+      "subtitle": "Dusty coral cotton silk hijab",
       "description": "Simple 2-piece suit finished with a fine embroidered border.",
       "handle": "st-md-015",
       "is_giftcard": false,
@@ -1036,9 +1036,9 @@
         "stock_total_source": 2,
         "inventory_item_key": "inv:ST-MD-015",
         "inventory_model": "shared-product-pool",
-        "title_is_derived": true,
         "rating_source": 5,
-        "review_count_source": 1
+        "review_count_source": 1,
+        "name_urdu": "کنول"
       },
       "variants": [
         {
@@ -1085,8 +1085,8 @@
     },
     {
       "id": "prod_fixture_07",
-      "title": "3-Piece Suit ST-AC26-005",
-      "subtitle": null,
+      "title": "Malai",
+      "subtitle": "Ivory cream and jet black silk 3-piece suit",
       "description": "Autumn 3-piece suit with all-over hand embroidery and a matching dupatta.",
       "handle": "st-ac26-005",
       "is_giftcard": false,
@@ -1156,9 +1156,9 @@
         "stock_total_source": 3,
         "inventory_item_key": "inv:ST-AC26-005",
         "inventory_model": "shared-product-pool",
-        "title_is_derived": true,
         "rating_source": 5,
-        "review_count_source": 3
+        "review_count_source": 3,
+        "name_urdu": "ملائی"
       },
       "variants": [
         {
@@ -1205,8 +1205,8 @@
     },
     {
       "id": "prod_fixture_08",
-      "title": "3-Piece Suit ST-AC26-001",
-      "subtitle": null,
+      "title": "Siyah",
+      "subtitle": "Jet black silk 3-piece suit",
       "description": "Rich jet black embroidered 3-piece suit with Pakka and Balochi tanka work.",
       "handle": "st-ac26-001",
       "is_giftcard": false,
@@ -1276,9 +1276,9 @@
         "stock_total_source": 1,
         "inventory_item_key": "inv:ST-AC26-001",
         "inventory_model": "shared-product-pool",
-        "title_is_derived": true,
         "rating_source": 5,
-        "review_count_source": 3
+        "review_count_source": 3,
+        "name_urdu": "سیاہ"
       },
       "variants": [
         {
@@ -1325,8 +1325,8 @@
     },
     {
       "id": "prod_fixture_09",
-      "title": "2-Piece Suit ST-NB-001",
-      "subtitle": null,
+      "title": "Zaitoon",
+      "subtitle": "Olive green silk 3-piece suit",
       "description": "Nabeeha's Collection 2-piece suit in soft pastel tones.",
       "handle": "st-nb-001",
       "is_giftcard": false,
@@ -1406,9 +1406,9 @@
         "stock_total_source": 5,
         "inventory_item_key": "inv:ST-NB-001",
         "inventory_model": "shared-product-pool",
-        "title_is_derived": true,
         "rating_source": 5,
-        "review_count_source": 1
+        "review_count_source": 1,
+        "name_urdu": "زیتون"
       },
       "variants": [
         {
@@ -1495,8 +1495,8 @@
     },
     {
       "id": "prod_fixture_10",
-      "title": "3-Piece Suit ST-NB-002",
-      "subtitle": null,
+      "title": "Jheel",
+      "subtitle": "Teal silk 3-piece suit",
       "description": "3-piece suit with a hand-finished neckline and a light dupatta.",
       "handle": "st-nb-002",
       "is_giftcard": false,
@@ -1571,9 +1571,9 @@
         "stock_total_source": 3,
         "inventory_item_key": "inv:ST-NB-002",
         "inventory_model": "shared-product-pool",
-        "title_is_derived": true,
         "rating_source": 0,
-        "review_count_source": 0
+        "review_count_source": 0,
+        "name_urdu": "جھیل"
       },
       "variants": [
         {
@@ -1620,8 +1620,8 @@
     },
     {
       "id": "prod_fixture_11",
-      "title": "3-Piece Suit ST-AT-012",
-      "subtitle": null,
+      "title": "Dhoop",
+      "subtitle": "Beige and mustard silk 3-piece suit with hot pink dupatta",
       "description": "Artisan Collection 3-piece suit, embroidered by hand over several weeks.",
       "handle": "st-at-012",
       "is_giftcard": false,
@@ -1701,9 +1701,9 @@
         "stock_total_source": 2,
         "inventory_item_key": "inv:ST-AT-012",
         "inventory_model": "shared-product-pool",
-        "title_is_derived": true,
         "rating_source": 5,
-        "review_count_source": 1
+        "review_count_source": 1,
+        "name_urdu": "دھوپ"
       },
       "variants": [
         {
@@ -1790,8 +1790,8 @@
     },
     {
       "id": "prod_fixture_12",
-      "title": "2-Piece Suit ST-AT-013",
-      "subtitle": null,
+      "title": "Aaina",
+      "subtitle": "Beige and black Sheesha silk 3-piece suit",
       "description": "2-piece artisan suit with a bold colour block and fine embroidery.",
       "handle": "st-at-013",
       "is_giftcard": false,
@@ -1866,9 +1866,9 @@
         "stock_total_source": 1,
         "inventory_item_key": "inv:ST-AT-013",
         "inventory_model": "shared-product-pool",
-        "title_is_derived": true,
         "rating_source": 5,
-        "review_count_source": 1
+        "review_count_source": 1,
+        "name_urdu": "آئینہ"
       },
       "variants": [
         {

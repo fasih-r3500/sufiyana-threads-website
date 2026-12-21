@@ -198,7 +198,20 @@
 }
 
 .itemName {
+  display: block;
   color: var(--sufiyana-ink);
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.itemSubtitle {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--sufiyana-ink-muted);
+  font-size: 0.76rem;
+  line-height: 1.4;
 }
 
 .itemMeta {

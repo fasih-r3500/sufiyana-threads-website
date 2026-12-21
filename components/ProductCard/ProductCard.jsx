@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
 import Link from 'next/link';
-import { productPath } from '@/lib/display';
+import { productLabel, productPath } from '@/lib/display';
 import { formatPkr } from '@/lib/money';
 import { NEUTRAL_BLUR } from '@/lib/blur';
 import { addItemAction } from '@/lib/checkout/actions';
@@ -60,6 +60,8 @@ export default function ProductCard({ product, priority = false, eager = false }
   }, [choicesOpen]);
 
   const href = productPath(product);
+  const name = product.name ?? product.title;
+  const label = productLabel(product);
   const metaUnitPrice = effectiveUnitPrice(product.price, product.salePrice);
   const badge = product.discount != null ? `SALE \u00a0 ${product.discount}% OFF` : null;
   const availability = product.soldOut
@@ -78,10 +80,10 @@ export default function ProductCard({ product, priority = false, eager = false }
 
   const buttonAriaLabel =
     buttonState.label === 'Add to cart'
-      ? `Add ${product.title} to cart`
+      ? `Add ${name} to cart`
       : buttonState.label === 'Adding…'
-        ? `Adding ${product.title} to cart`
-        : `${product.title} ${buttonState.label.toLowerCase()}`;
+        ? `Adding ${name} to cart`
+        : `${name} ${buttonState.label.toLowerCase()}`;
 
   const chooseSize = (size) => {
     setSelectedSize(size);
@@ -110,7 +112,7 @@ export default function ProductCard({ product, priority = false, eager = false }
     if (result.status === 'added') {
       trackAddToCart({
         sku: product.sku,
-        name: product.fullTitle || product.title,
+        name: label,
         category: product.category,
         quantity: 1,
         unitPrice: metaUnitPrice,
@@ -125,12 +127,12 @@ export default function ProductCard({ product, priority = false, eager = false }
       onFocus={requestSecondary}
     >
       <div className={styles.imageWrap}>
-        <Link href={href} className={styles.mediaLink} aria-label={product.title} prefetch={false}>
+        <Link href={href} className={styles.mediaLink} aria-label={label} prefetch={false}>
           {product.thumbnail ? (
             <ResponsiveImage
               ref={primaryRef}
               src={product.thumbnail}
-              alt={product.title}
+              alt={label}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw"
               className={`${styles.image} ${styles.imagePrimary} ${primaryLoaded ? styles.imageLoaded : ''}`}
@@ -170,7 +172,7 @@ export default function ProductCard({ product, priority = false, eager = false }
               ref={sizeListRef}
               className={`${styles.sizeChoices} ${choicesOpen ? styles.sizeChoicesOpen : ''}`}
               role="group"
-              aria-label={`Sizes for ${product.title}`}
+              aria-label={`Sizes for ${name}`}
             >
               {sizeChoices.map((choice) => (
                 <button
@@ -236,8 +238,15 @@ export default function ProductCard({ product, priority = false, eager = false }
 
       <Link href={href} className={styles.cardLink} prefetch={false}>
         <div className={styles.info}>
-          <span className={styles.category}>{product.category}</span>
-          <h3 className={styles.name}>{product.title}</h3>
+          <div className={styles.nameRow}>
+            <h3 className={styles.name}>{name}</h3>
+            {product.urdu ? (
+              <span className={styles.urdu} lang="ur" dir="rtl">
+                {product.urdu}
+              </span>
+            ) : null}
+          </div>
+          {product.subtitle ? <p className={styles.subtitle}>{product.subtitle}</p> : null}
           <p className={styles.price}>
             {product.onSale ? (
               <>
