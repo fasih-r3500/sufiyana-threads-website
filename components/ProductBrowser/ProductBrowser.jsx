@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import FilterColumn from './FilterColumn';
 import FilterSheet from './FilterSheet';
 import ProductGrid from './ProductGrid';
@@ -53,6 +53,7 @@ export default function ProductBrowser({
   heading = 'All products',
   basePath = '/shop',
 }) {
+  const router = useRouter();
   const options = useMemo(
     () => buildFilterOptions(products, collections),
     [products, collections],
@@ -98,9 +99,10 @@ export default function ProductBrowser({
       .filter(Boolean)
       .join('&');
     const nextUrl = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
-    // Native history updates the address without a reload or scroll jump and
-    // integrates with the Next.js router, as the App Router guide documents.
-    window.history.pushState(null, '', nextUrl);
+    // Push through the router so its internal search-param tree stays in step
+    // with the address; native pushState left a later header Shop link
+    // restoring the address the page first loaded with. No scroll or reload.
+    router.push(nextUrl, { scroll: false });
   };
 
   const applyState = (nextFilters, nextSort) => {
