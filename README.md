@@ -161,8 +161,8 @@ lib/
     by side with heading, live facts (count and lowest current and previous prices from the
     collection's products), sale tag and Shop link over a dark fade. Three pieces sit under
     each look photo, skipping pieces already in the Featured row (either tab); the look photo
-    is the first remaining piece with a photo. Phones stack the pair and put the three pieces
-    in a peeking rail.
+    is the first remaining piece with a photo, else any member piece with a photo, else the
+    collection crop. Phones stack the pair and put the three pieces in a peeking rail.
   - **More collections**: every other collection with card art, in the shared collection
     order, as the shop's own card art at 1367:2048: four across on desktop, two by two on
     phones, with See all in the shop going to `/shop`.
@@ -305,9 +305,12 @@ What changed, and why:
   `fonts.gstatic.com`. Manrope (400–800) and Cormorant Garamond (400/600/700) keep one
   `@font-face` per declared weight, all pointing at the same deduplicated file, so a page downloads
   it once instead of once per weight it renders. Marcellus (400, one 14 KB file) is used for
-  the home hero and collection banner headings only; Poppins stays for the body text and
-  controls. Noto Nastaliq Urdu (subset, 400–700, one 135 KB file) renders the Urdu spelling
-  beside product names, and its SIL OFL license sits beside it in `public/fonts`. Metric-matched local fallback faces in `app/fonts.css` use `size-adjust`,
+  the home hero and home section headings (Featured, Collections with the pair and More
+  collections names, How each piece is made with its step titles and story lines, Customer
+  reviews with the quote, and Questions) and for the collection page banner name; Poppins
+  stays for the body text and controls. Noto Nastaliq Urdu (subset, 400–700, one 135 KB file)
+  renders the Urdu spelling beside product names, and its SIL OFL license sits beside it in
+  `public/fonts`. Metric-matched local fallback faces in `app/fonts.css` use `size-adjust`,
   `ascent-override`, `descent-override` and `line-gap-override` for the existing families, so
   text does not reflow when the woff2 swaps in.
 - **Home and shop paint complete.** Neither route has a streaming `loading.js` fallback, so
@@ -316,8 +319,9 @@ What changed, and why:
   WhatsApp button sit in their own fixed layers, so mounting the banner or loading fonts moves
   neither.
 - **Navigation links do not prefetch RSC payloads** where the content is already below or the
-  link is shared chrome: Header nav and logo, Footer menu, Hero carousel links,
-  LatestReviews links, the product collection back-link and the empty-bag shop link all set
+  link is shared chrome: Header nav and logo, Footer menu, Hero carousel links, the home
+  Featured, Collections, How each piece is made and Questions links, product card links, the
+  collection back-link and the empty-bag shop link all set
   `prefetch={false}`. In Next 16 a single route prefetch fans out into separate segment
   requests, so these two remaining defaults kept the initial page at 5 to 9 extra fetches.
 - **Card images** use the media host's pre-built AVIF and WebP derivatives instead of the

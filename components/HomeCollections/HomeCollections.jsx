@@ -3,7 +3,8 @@ import ProductCard from '@/components/ProductCard/ProductCard';
 import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
 import styles from './HomeCollections.module.css';
 
-const LOOK_SIZES = '(max-width: 767px) calc(100vw - 32px), 600px';
+const LOOK_SIZES =
+  '(max-width: 767px) calc(100vw - 32px), (min-width: 1280px) 600px, calc((100vw - 80px) / 2)';
 const PIECE_SIZES =
   '(max-width: 767px) 44vw, (min-width: 1280px) 198px, calc((100vw - 128px) / 6)';
 const CARD_SIZES =

@@ -3,8 +3,7 @@ import styles from './SectionHeading.module.css';
 
 /**
  * Shared eyebrow + heading pair. `variant="collection"` switches to the Manrope
- * heading the live site uses above the Featured / New arrivals / Collections /
- * Our Products blocks.
+ * heading used above the shop's Collections and All Products blocks.
  */
 export default function SectionHeading({
   eyebrow,

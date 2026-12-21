@@ -109,7 +109,7 @@ describe('a product with no collection', async () => {
   });
 });
 
-describe('featured sale list (home Featured carousel and hero Season End slide)', async () => {
+describe('featured sale list (store helper, no longer rendered by the home page)', async () => {
   const { catalogFromStore, featuredSaleProducts } = await import('../lib/store.js');
   const soldOutSku = 'ST-SC26-051';
   const payload = structuredClone(fixture);
