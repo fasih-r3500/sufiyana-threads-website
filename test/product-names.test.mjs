@@ -4,7 +4,7 @@
 // title is still code-based.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { describe, test } from 'node:test';
+import { describe, mock, test } from 'node:test';
 
 import { catalogFromStore } from '../lib/store.js';
 import { productLabel, productReference } from '../lib/display.js';
@@ -70,6 +70,45 @@ describe('product names from the store', () => {
 
     assert.equal(product.name, 'ST-NB-001');
     assert.equal(product.codeBasedTitle, true);
+  });
+
+  test('the products query names title explicitly so the live Store API returns the design name', async () => {
+    // Measured against the live Store API: when `fields` is given, a field not
+    // named in it is omitted, title included. Without title in the query every
+    // renamed product falls back to its code.
+    const payload = structuredClone(fixture);
+    const stored = payload.products.find((entry) => entry.metadata?.source_sku === 'ST-NB-001');
+    process.env.MEDUSA_BACKEND_URL = 'https://store.test';
+    process.env.MEDUSA_PUBLISHABLE_KEY = 'pk_test_dummy';
+    mock.method(globalThis, 'fetch', async (url) => {
+      const { pathname, searchParams } = new URL(url);
+      if (pathname === '/store/regions') {
+        return { ok: true, status: 200, json: async () => ({ regions: fixture.regions }) };
+      }
+      if (pathname === '/store/collections') {
+        return { ok: true, status: 200, json: async () => ({ collections: fixture.collections }) };
+      }
+      if (pathname === '/store/products') {
+        const fields = (searchParams.get('fields') ?? '').split(',');
+        const product = structuredClone(stored);
+        if (!fields.includes('title')) delete product.title;
+        return { ok: true, status: 200, json: async () => ({ products: [product], count: 1 }) };
+      }
+      throw new Error(`unexpected store request: ${pathname}`);
+    });
+    try {
+      const { readStoreCatalog } = await import('../lib/store.js?live-title-field');
+      const catalog = await readStoreCatalog();
+      const product = bySku(catalog, 'ST-NB-001');
+
+      assert.equal(product.name, 'Zaitoon');
+      assert.equal(product.title, 'Zaitoon');
+      assert.equal(product.subtitle, 'Olive green silk 3-piece suit');
+    } finally {
+      mock.restoreAll();
+      delete process.env.MEDUSA_BACKEND_URL;
+      delete process.env.MEDUSA_PUBLISHABLE_KEY;
+    }
   });
 });
 
