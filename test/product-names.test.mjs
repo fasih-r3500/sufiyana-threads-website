@@ -38,8 +38,8 @@ describe('product names from the store', () => {
     assert.equal(product.subtitle, 'Olive green silk 3-piece suit');
     assert.equal(product.urdu, 'زیتون');
     assert.equal(product.codeBasedTitle, false);
-    assert.equal(productLabel(product), 'Zaitoon, Olive green silk 3-piece suit');
-    assert.equal(productReference(product), 'Zaitoon, Olive green silk 3-piece suit (SKU ST-NB-001)');
+    assert.equal(productLabel(product), 'Zaitoon, olive green silk 3-piece suit');
+    assert.equal(productReference(product), 'Zaitoon, olive green silk 3-piece suit (SKU ST-NB-001)');
   });
 
   test('a product whose title still carries its SKU falls back to the code', () => {
@@ -133,7 +133,7 @@ describe('Meta product names', () => {
     assert.equal(
       viewContentPayload({ sku: product.sku, name, category: product.category, unitPrice: 25500 })
         .content_name,
-      'Zaitoon, Olive green silk 3-piece suit',
+      'Zaitoon, olive green silk 3-piece suit',
     );
     assert.equal(
       addToCartPayload({
@@ -143,7 +143,7 @@ describe('Meta product names', () => {
         quantity: 1,
         unitPrice: 25500,
       }).content_name,
-      'Zaitoon, Olive green silk 3-piece suit',
+      'Zaitoon, olive green silk 3-piece suit',
     );
   });
 });
