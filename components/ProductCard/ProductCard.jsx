@@ -24,7 +24,21 @@ import styles from './ProductCard.module.css';
  * add-to-cart control (hover or focus on pointer devices, always visible on
  * touch screens) with a size choice for multi-size pieces.
  */
-export default function ProductCard({ product, priority = false, eager = false }) {
+const DEFAULT_SIZES = '(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw';
+
+/**
+ * `variant="home"` is the redesigned home row card: square corners, a 3:4
+ * photo, the square red "51% off" tag and the sale price before the struck
+ * old price. The quick add behaviour and cart rules are the same on both.
+ */
+export default function ProductCard({
+  product,
+  priority = false,
+  eager = false,
+  variant = 'default',
+  sizes = DEFAULT_SIZES,
+}) {
+  const isHome = variant === 'home';
   const [primaryLoaded, setPrimaryLoaded] = useState(false);
   const [secondaryLoaded, setSecondaryLoaded] = useState(false);
   const [secondaryRequested, setSecondaryRequested] = useState(false);
@@ -63,7 +77,12 @@ export default function ProductCard({ product, priority = false, eager = false }
   const name = product.name ?? product.title;
   const label = productLabel(product);
   const metaUnitPrice = effectiveUnitPrice(product.price, product.salePrice);
-  const badge = product.discount != null ? `SALE \u00a0 ${product.discount}% OFF` : null;
+  const badge =
+    product.discount != null
+      ? isHome
+        ? `${product.discount}% off`
+        : `SALE \u00a0 ${product.discount}% OFF`
+      : null;
   const availability = product.soldOut
     ? 'Sold out'
     : product.madeToOrder && product.stock <= 0
@@ -122,7 +141,7 @@ export default function ProductCard({ product, priority = false, eager = false }
 
   return (
     <article
-      className={`${styles.card} ${secondaryImage && secondaryLoaded ? styles.secondaryReady : ''} ${availability ? styles.cardWithStatusBadge : ''}`}
+      className={`${styles.card} ${isHome ? styles.homeCard : ''} ${secondaryImage && secondaryLoaded ? styles.secondaryReady : ''} ${availability ? styles.cardWithStatusBadge : ''}`}
       onPointerEnter={requestSecondary}
       onFocus={requestSecondary}
     >
@@ -134,7 +153,7 @@ export default function ProductCard({ product, priority = false, eager = false }
               src={product.thumbnail}
               alt={label}
               fill
-              sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw"
+              sizes={sizes}
               className={`${styles.image} ${styles.imagePrimary} ${primaryLoaded ? styles.imageLoaded : ''}`}
               onLoad={() => setPrimaryLoaded(true)}
               blurDataURL={NEUTRAL_BLUR}
@@ -152,7 +171,7 @@ export default function ProductCard({ product, priority = false, eager = false }
               src={secondaryImage}
               alt=""
               fill
-              sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw"
+              sizes={sizes}
               aria-hidden="true"
               className={`${styles.image} ${styles.imageSecondary} ${secondaryLoaded ? styles.imageLoaded : ''}`}
               loading="eager"
@@ -249,10 +268,17 @@ export default function ProductCard({ product, priority = false, eager = false }
           {product.subtitle ? <p className={styles.subtitle}>{product.subtitle}</p> : null}
           <p className={styles.price}>
             {product.onSale ? (
-              <>
-                <span className={styles.oldPrice}>{formatPkr(product.price)}</span>{' '}
-                <span className={styles.salePrice}>{formatPkr(product.salePrice)}</span>
-              </>
+              isHome ? (
+                <>
+                  <span className={styles.salePrice}>{formatPkr(product.salePrice)}</span>
+                  <span className={styles.oldPrice}>{formatPkr(product.price)}</span>
+                </>
+              ) : (
+                <>
+                  <span className={styles.oldPrice}>{formatPkr(product.price)}</span>{' '}
+                  <span className={styles.salePrice}>{formatPkr(product.salePrice)}</span>
+                </>
+              )
             ) : (
               formatPkr(product.price)
             )}

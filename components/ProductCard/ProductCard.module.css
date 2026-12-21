@@ -89,6 +89,22 @@
 
 }
 
+/* Home row card: square corners, 3:4 photo, square red tag and type line, as drawn in
+   the approved home design. Only this variant changes; the shop and collection cards keep
+   their rounded 4:5 style. */
+.homeCard .imageWrap { aspect-ratio: 3 / 4; border-radius: 0; }
+.homeCard .image { object-position: center 22%; }
+.homeCard .saleBadge { top: 10px; left: 10px; right: auto; padding: 6px 9px; border-radius: 0; background: #b02025; font-size: 12px; font-weight: 600; letter-spacing: .02em; line-height: 1; }
+.homeCard .info { gap: 2px; padding-top: 10px; }
+.homeCard .category { font-size: 12px; }
+.homeCard .name { font-family: var(--font-poppins), sans-serif; font-size: 14px; font-weight: 400; letter-spacing: 0; line-height: 1.35; }
+.homeCard .price { color: var(--sufiyana-ink); font-size: 14px; font-weight: 500; }
+.homeCard .salePrice { color: #b02025; }
+.homeCard .oldPrice { margin-left: 6px; color: #9a9188; font-size: 13px; font-weight: 400; text-decoration: line-through; }
+
+@media(max-width: 767px){.homeCard .name,.homeCard .price{font-size:13px}
+}
+
 @media(prefers-reduced-motion:reduce){.image{transition:none}
 
 .imageSecondary{display:none}

@@ -67,7 +67,7 @@ No names, emails, phone numbers, addresses, payment details or order notes are s
 ```
 app/
   layout.js                 header, footer, floating UI, metadata, fonts
-  (home)/page.js            home: three-slide photo hero, featured, new arrivals, collections, products, reviews
+  (home)/page.js            home: three-slide photo hero, Featured row, Collections pair and More collections, making film and story, Customer reviews, Questions
   shop/                     collections + all products
   about/                    the brand story
   contact/                  contact details + message form
@@ -85,6 +85,8 @@ lib/
   store.js                  read-only store API client (Pakistan region, retries, graceful failure)
   catalog.js                view models for the pages, store or fixture
   reviews.js                read-only client for the store's review route
+  best-sellers.js           read-only client for the store's best sellers route
+  home.js                   home below the hero: Featured, Best sellers join, pair facts and skip rule, More collections
   checkout/
     store-client.js         server-side store API client for carts, checkout and orders
     address.js              per-country address rules (PK city list + province, UK postcode)
@@ -128,23 +130,54 @@ lib/
   served while it is refreshed in the background.
 - Collection photos come from Medusa collection metadata, with shipped crop photos as
   defaults:
-  - `banner_image` remains the home-grid poster and is left untouched.
+  - `banner_image` remains the collection card art for the home More collections row and the
+    Shop collection grid, and is left untouched.
   - `banner_wide_image` (validated https URL on the media host) is the wide photo for the
     one-photo collection banner and the desktop home hero slide; when absent those surfaces
     use the shipped crop under `public/hero/` (`wide-<ID>.jpg`).
   - `banner_phone_image` (same validation) is the phone home hero photo; when absent the
     three slide collections use the shipped `public/hero/phone-<ID>.jpg`, then the wide photo.
-- The two surfaces that show a collection photo have one rule each:
+- The collection page and the shop collection grid each follow one rule:
   - **Collection page**: one full-width photo at 480 px on desktop and 440 px on phone,
     cropped to cover from the centre, with the breadcrumb, name, sale tag (sale collection
     only) and facts overlaid near the bottom. The name appears once; there is no repeated
     heading. Kinds, piece count and lowest prices are computed from the collection's Medusa
     products, never stored as copy in code.
-  - **Home grid**: every card is framed to the one shared 1367:2048 portrait crop
+  - **Shop collection grid**: every card is framed to the one shared 1367:2048 portrait crop
     (`object-fit: cover`) from `banner_image` and declares that frame, so the cards keep one
     height and the sale ribbon always sits on the same block. The grid lays out three cards
-    per row from 641px up (six collections form two rows of three) and stacks one card per
-    row below 640px. A landscape poster is cropped there rather than stretching the grid.
+    per row from 641px up and stacks one card per row below 640px. A landscape poster is
+    cropped there rather than stretching the grid.
+- The home page below the hero is rebuilt from the live catalog:
+  - **Featured**: the four newest pieces under New arrivals, and a Best sellers tab only when
+    the store backend's `GET /store/best-sellers?limit=4` route answers with at least four
+    published catalog pieces. That read-only route returns
+    `{ best_sellers: [{ product_id, units }], limit, window_days: 90 }` (most units in orders
+    from the last 90 days, canceled and draft orders left out, no customer or order details).
+    When the route is missing, fails, or fewer than four pieces resolve, the tab stays hidden
+    and no stand-in pieces are shown. Four cards sit across on desktop and a peeking rail on
+    phones; View all goes to `/shop`.
+  - **Collections**: Winter Collection 2026 and Season End Sale as two 4:5 look photos side
+    by side with heading, live facts (count and lowest current and previous prices from the
+    collection's products), sale tag and Shop link over a dark fade. Three pieces sit under
+    each look photo, skipping pieces already in the Featured row (either tab); the look photo
+    is the first remaining piece with a photo. Phones stack the pair and put the three pieces
+    in a peeking rail.
+  - **More collections**: every other collection with card art, in the shared collection
+    order, as the shop's own card art at 1367:2048: four across on desktop, two by two on
+    phones, with See all in the shop going to `/shop`.
+  - **How each piece is made**: a sand band with the three making steps on a gold line, then
+    the framed hand embroidery film (`public/videos/hero-720` on desktop, `hero-720w` on
+    phones, through `useDeferredVideo`) beside The hands behind every thread, the About page's
+    Urdu line with its English line, and Read our story to `/about`.
+  - **Customer reviews**: one large quote at a time from the review route with previous and
+    next controls, and **Questions**: four questions with answers from the shop's own pages
+    (cash on delivery in Karachi, UK delivery quoted on request, the product size chart, and
+    made-to-order pieces on WhatsApp).
+  - Home product cards use square corners, 3:4 photos, the square red discount tag, the type
+    line and the round quick add; headings are Marcellus in sentence case with no eyebrow
+    line; the section gap is 64 px on desktop and 44 px on phones, with no per-section reveal
+    animation. New Arrival and Our Products are no longer on the home page.
 - The home hero shows three full-bleed photo slides in code order: Winter Collection 2026
   (`/WC26`), Season End Sale (`/SC26`, with the red "Up to 50% off" tag and lowest sale
   price from Medusa) and Autumn Collection 2026 (`/AC26`). Each slide fills the viewport
@@ -154,8 +187,8 @@ lib/
   and the cart is on the right. No film is loaded on the home hero, and the first slide
   photo preloads with high fetch priority.
 - Image `sizes` hints follow the box each image is really painted into. The full-width
-  collection banner and home hero ask for the viewport width; a home-grid card asks for one
-  card's width for the number of cards rendered.
+  collection banner and home hero ask for the viewport width; a collection grid or home card
+  asks for one card's width for the number of cards rendered.
 - Catalog images are served through `ResponsiveImage` as a `<picture>`: the AVIF source and
   WebP image srcset list the pre-built derivatives at 320, 480, 800, 1200 and 1600 pixels on
   the media host (`derived/w<width>/<original path>.avif|.webp`), preserving mixed-case paths
@@ -326,7 +359,7 @@ What changed, and why:
 Reviews and ratings are read from the store's review route at request time
 (`lib/reviews.js` → `GET /store/reviews`, publishable key, cached 60 s):
 
-- the home "Words Worth Sharing" section is one request with `limit=8`;
+- the home Customer reviews section is one request with `limit=8`, showing one quote at a time with previous and next;
 - a product page is one request with `sku=<SKU>`, which also returns
   `rating: { average, count }` (or `null`);
 - the Product JSON-LD publishes `aggregateRating` only when the route returns a rating — the

@@ -1,0 +1,255 @@
+.band {
+  margin-top: 64px;
+  padding: 64px 0;
+  background: var(--sufiyana-sand);
+  color: var(--sufiyana-ink);
+}
+
+.inner {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.heading {
+  margin: 0 0 20px;
+  text-align: center;
+  font-family: var(--font-marcellus), Georgia, serif;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.steps::before {
+  content: '';
+  position: absolute;
+  top: 31px;
+  right: 16.6%;
+  left: 16.6%;
+  height: 1px;
+  background: var(--sufiyana-gold-soft);
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.stepIcon {
+  display: grid;
+  width: 62px;
+  height: 62px;
+  place-items: center;
+  border: 1px solid var(--sufiyana-gold-soft);
+  border-radius: 50%;
+  background: var(--sufiyana-sand);
+  color: var(--sufiyana-gold);
+}
+
+.stepIcon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.stepTitle {
+  margin: 16px 0 0;
+  font-family: var(--font-marcellus), Georgia, serif;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.stepCopy {
+  max-width: 280px;
+  margin: 6px 0 0;
+  color: var(--sufiyana-ink-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.story {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 64px;
+  align-items: center;
+  max-width: 1000px;
+  margin: 56px auto 0;
+}
+
+.frame {
+  position: relative;
+  height: 504px;
+  overflow: hidden;
+  background: #2b241c;
+}
+
+.frame::after {
+  content: '';
+  position: absolute;
+  inset: 16px;
+  z-index: 2;
+  border: 1px solid rgba(212, 175, 106, 0.9);
+  pointer-events: none;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: grid;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 253, 249, 0.9);
+  color: var(--sufiyana-ink);
+  cursor: pointer;
+}
+
+.play svg {
+  width: 24px;
+  height: 24px;
+}
+
+.playStart svg {
+  margin-left: 3px;
+}
+
+.storyCopy {
+  min-width: 0;
+}
+
+.storyHeading {
+  margin: 0;
+  font-family: var(--font-marcellus), Georgia, serif;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.12;
+}
+
+.paragraph {
+  max-width: 440px;
+  margin: 14px 0 0;
+  color: #4a4036;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.urdu {
+  margin: 20px 0 0;
+  color: var(--sufiyana-gold);
+  font-family: var(--font-marcellus), Georgia, serif;
+  font-size: 22px;
+  line-height: 1.35;
+}
+
+.english {
+  margin: 6px 0 0;
+  color: var(--sufiyana-ink-muted);
+  font-size: 13px;
+}
+
+.storyLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  margin-top: 26px;
+  padding: 0 34px;
+  background: var(--sufiyana-ink);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+@media (max-width: 767px) {
+  .band {
+    margin-top: 44px;
+    padding: 44px 0;
+  }
+
+  .inner {
+    padding: 0 16px;
+  }
+
+  .heading {
+    margin-bottom: 16px;
+    font-size: 27px;
+  }
+
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+
+  .steps::before {
+    top: 31px;
+    bottom: 31px;
+    left: 31px;
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 62px 1fr;
+    column-gap: 16px;
+    align-items: start;
+    text-align: left;
+  }
+
+  .stepIcon {
+    grid-row: span 2;
+  }
+
+  .stepTitle {
+    margin-top: 8px;
+    font-size: 19px;
+  }
+
+  .story {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-top: 40px;
+  }
+
+  .frame {
+    height: 420px;
+  }
+
+  .storyHeading {
+    font-size: 25px;
+  }
+
+  .urdu {
+    font-size: 20px;
+  }
+}
