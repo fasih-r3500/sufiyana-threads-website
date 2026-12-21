@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import StoreUnavailable from '@/components/StoreState/StoreUnavailable';
 import { getAllProducts, getCatalog, getProduct, getReviewsForSku } from '@/lib/catalog';
-import { SHOP_SEGMENT, productPath } from '@/lib/display';
+import { SHOP_SEGMENT, productLabel, productPath } from '@/lib/display';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import ProductView from './ProductView';
 import styles from './ProductDetail.module.css';
@@ -30,17 +30,18 @@ export async function generateMetadata({ params }) {
     };
   }
 
+  const label = productLabel(product);
   const description =
     product.description.replace(/[#*_>`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) ||
-    `${product.title} from Sufiyana Threads.`;
+    `${label} from Sufiyana Threads.`;
   const path = productPath(product);
 
   return {
-    title: `${product.title} — ${product.category}`,
+    title: label,
     description,
     alternates: { canonical: path },
     openGraph: {
-      title: `${product.title} — ${product.category} | ${SITE_NAME}`,
+      title: `${label} | ${SITE_NAME}`,
       description,
       url: path,
       type: 'website',
@@ -73,7 +74,7 @@ export default async function ProductPage({ params }) {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: product.title,
+    name: product.name,
     sku: product.sku,
     image: product.images.map((image) => (image.startsWith('http') ? image : `${SITE_URL}${image}`)),
     description: product.description,

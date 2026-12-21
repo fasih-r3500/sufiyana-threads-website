@@ -127,9 +127,10 @@ export default async function CartPage() {
                         item.title
                       )}
                     </h2>
-                    {item.subtitle ? (
-                      <p className={styles.itemMeta}>Size {item.subtitle}</p>
+                    {item.productSubtitle ? (
+                      <p className={styles.itemSubtitle}>{item.productSubtitle}</p>
                     ) : null}
+                    {item.size ? <p className={styles.itemMeta}>Size {item.size}</p> : null}
                     {item.unitPrice != null ? (
                       <p className={styles.itemMeta}>
                         {formatMoney(item.unitPrice, cart.currencyCode)} each

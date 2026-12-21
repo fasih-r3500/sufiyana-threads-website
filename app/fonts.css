@@ -243,6 +243,17 @@
   src: url(/fonts/marcellus-400-normal.woff2) format('woff2');
 }
 
+/* Noto Nastaliq Urdu, SIL Open Font License (public/fonts/OFL-NotoNastaliqUrdu.txt),
+   subset to the letters used by the 83 product names in metadata.name_urdu.
+   Keeping every OpenType layout feature preserves Nastaliq's joined forms. */
+@font-face {
+  font-family: 'Noto Nastaliq Urdu';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(/fonts/noto-nastaliq-urdu-subset.woff2) format('woff2');
+}
+
 
 @font-face {
   font-family: 'Poppins';

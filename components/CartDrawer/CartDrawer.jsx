@@ -159,9 +159,10 @@ export default function CartDrawer({ open, onClose }) {
                       <div className={styles.itemTop}>
                         <div>
                           <p className={styles.itemTitle}>{item.title}</p>
-                          {item.subtitle ? (
-                            <p className={styles.itemMeta}>Size {item.subtitle}</p>
+                          {item.productSubtitle ? (
+                            <p className={styles.itemSubtitle}>{item.productSubtitle}</p>
                           ) : null}
+                          {item.size ? <p className={styles.itemMeta}>Size {item.size}</p> : null}
                         </div>
                         {item.lineTotal != null ? (
                           <span className={styles.itemTotal}>

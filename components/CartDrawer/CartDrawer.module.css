@@ -167,15 +167,24 @@
 .itemTitle {
   margin: 0;
   color: var(--sufiyana-ink);
-  font-size: 0.84rem;
-  font-weight: 500;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.itemSubtitle {
+  margin: 0.15rem 0 0;
+  color: var(--sufiyana-ink-muted);
+  font-size: 0.75rem;
   line-height: 1.4;
 }
 
 .itemMeta {
   margin: 0.15rem 0 0;
   color: var(--sufiyana-ink-muted);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
 }
 
 .itemTotal {

@@ -5,7 +5,7 @@ import Image from 'next/image';
 import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
 import Link from 'next/link';
 import Markdown from 'react-markdown';
-import { collectionPath, productPath } from '@/lib/display';
+import { collectionPath, productLabel, productPath, productReference } from '@/lib/display';
 import { formatPkr } from '@/lib/money';
 import { SITE_URL } from '@/lib/site';
 import { whatsappEnabled, whatsappUrl } from '@/lib/whatsapp';
@@ -133,8 +133,11 @@ export default function ProductView({ product, reviews = [], rating = null }) {
   }, [selectedImage]);
 
   const path = productPath(product);
+  const name = product.name ?? product.title;
+  const label = productLabel(product);
+  const reference = productReference(product);
   const metaSku = product.sku;
-  const metaName = product.fullTitle || product.title;
+  const metaName = label;
   const metaCategory = product.category;
   const metaUnitPrice = effectiveUnitPrice(product.price, product.salePrice);
   // The size chart from store metadata (the product's own, else its collection's), already
@@ -205,7 +208,7 @@ export default function ProductView({ product, reviews = [], rating = null }) {
                 >
                   <ResponsiveImage
                     src={image}
-                    alt={`${product.title} ${index + 1}`}
+                    alt={`${name} ${index + 1}`}
                     fill
                     sizes="76px"
                     className={styles.thumbImg}
@@ -224,7 +227,7 @@ export default function ProductView({ product, reviews = [], rating = null }) {
                 <Image
                   ref={mainImage}
                   src="/suit.png"
-                  alt={product.title}
+                  alt={name}
                   fill
                   sizes="(max-width: 768px) calc(100vw - 2.5rem), 550px"
                   className={`${styles.mainImg} ${mainLoaded ? styles.mainImgLoaded : ''}`}
@@ -235,7 +238,7 @@ export default function ProductView({ product, reviews = [], rating = null }) {
                 <ResponsiveImage
                   ref={mainImage}
                   src={images[selectedImage]}
-                  alt={product.title}
+                  alt={name}
                   fill
                   sizes="(max-width: 768px) calc(100vw - 2.5rem), 550px"
                   className={`${styles.mainImg} ${mainLoaded ? styles.mainImgLoaded : ''}`}
@@ -251,8 +254,18 @@ export default function ProductView({ product, reviews = [], rating = null }) {
 
         <div className={styles.info}>
           {product.isNewArrival ? <span className={styles.newBadge}>New Arrival</span> : null}
-          <span className={styles.category}>{product.category}</span>
-          <h1 className={styles.name}>{product.title}</h1>
+          <div className={styles.nameBlock}>
+            <div className={styles.nameRow}>
+              <h1 className={styles.name}>{name}</h1>
+              {product.urdu ? (
+                <span className={styles.urdu} lang="ur" dir="rtl">
+                  {product.urdu}
+                </span>
+              ) : null}
+            </div>
+            {product.subtitle ? <p className={styles.subtitle}>{product.subtitle}</p> : null}
+            {product.codeBasedTitle ? null : <p className={styles.code}>Code {product.sku}</p>}
+          </div>
 
           <div className={styles.banner} data-testid="banner-product-craft">
             <div
@@ -325,7 +338,7 @@ export default function ProductView({ product, reviews = [], rating = null }) {
               {whatsappEnabled ? (
                 <a
                   href={whatsappUrl(
-                    `Hello Sufiyana Threads! I'm interested in a custom order of ${product.title} (SKU ${product.sku}). ${SITE_URL}${path}`,
+                    `Hello Sufiyana Threads! I'm interested in a custom order of ${reference}. ${SITE_URL}${path}`,
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -506,7 +519,7 @@ export default function ProductView({ product, reviews = [], rating = null }) {
           {whatsappEnabled ? (
             <a
               href={whatsappUrl(
-                `Hello Sufiyana Threads! I have a question about ${product.title} (SKU ${product.sku}). ${SITE_URL}${path}`,
+                `Hello Sufiyana Threads! I have a question about ${reference}. ${SITE_URL}${path}`,
               )}
               target="_blank"
               rel="noopener noreferrer"

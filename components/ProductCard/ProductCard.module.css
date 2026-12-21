@@ -16,11 +16,15 @@
 
 .card.secondaryReady:hover .imageSecondary,.card.secondaryReady:focus-within .imageSecondary{opacity:1;transform:scale(1.02)}
 
-.info{display:flex;flex-direction:column;gap:.28rem;padding:.8rem .15rem 0}
+.info{display:flex;flex-direction:column;gap:.25rem;padding:.75rem .15rem 0}
 
-.category{color:var(--sufiyana-ink-muted);font-size:.7rem;font-weight:400;letter-spacing:.01em}
+.nameRow{display:flex;align-items:center;justify-content:flex-start;gap:.625rem;min-width:0}
 
-.name{font-family:var(--font-manrope),sans-serif;margin:0;color:var(--sufiyana-ink);font-size:.92rem;font-weight:500;line-height:1.3;letter-spacing:-.025em}
+.name{font-family:var(--font-cormorant),Georgia,serif;margin:0;min-width:0;color:var(--sufiyana-ink);font-size:1.375rem;font-weight:600;line-height:1.1;letter-spacing:.005em;overflow-wrap:anywhere}
+
+.urdu{flex:0 0 auto;color:var(--sufiyana-gold);font-family:"Noto Nastaliq Urdu","Geeza Pro",serif;font-size:1rem;line-height:1.5;white-space:nowrap}
+
+.subtitle{margin:0;color:var(--sufiyana-ink-muted);font-family:var(--font-poppins),sans-serif;font-size:.75rem;font-weight:400;line-height:1.4}
 
 .price{margin:0;color:var(--sufiyana-gold);font-size:.9rem;font-weight:600}
 

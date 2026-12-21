@@ -195,8 +195,11 @@ export default async function ConfirmationPage() {
                 <li key={item.id} className={styles.item}>
                   <span>
                     <span className={styles.itemName}>{item.title}</span>
+                    {item.productSubtitle ? (
+                      <span className={styles.itemSubtitle}>{item.productSubtitle}</span>
+                    ) : null}
                     <span className={styles.itemMeta}>
-                      {item.subtitle ? `Size ${item.subtitle} · ` : ''}
+                      {item.size ? `Size ${item.size} · ` : ''}
                       Quantity {item.quantity}
                     </span>
                   </span>
