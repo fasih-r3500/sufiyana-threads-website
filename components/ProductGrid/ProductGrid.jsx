@@ -11,7 +11,7 @@ const ITEMS_PER_PAGE = 8;
 
 /**
  * Category-filtered product grid with the live site's "Load More" pagination.
- * Used for the home "Our Products" block and the shop "All Products" block.
+ * Used for the shop "All Products" block.
  */
 export default function ProductGrid({
   products = [],

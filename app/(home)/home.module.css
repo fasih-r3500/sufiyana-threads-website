@@ -1,12 +1,11 @@
-/* The live home page wraps its sections in a zinc-50 column; kept as a module
-   class rather than a Tailwind utility so no system dark-mode variant can
-   recolour the page. */
+/* The rebuilt home page below the hero: paper background and ink text, with
+   each section owning its own width and section gap. `data-home` stays on the
+   wrapper so the header keeps its transparent over-hero style. */
 .page {
   display: flex;
   flex: 1 1 0%;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: #fafafa;
+  background: var(--sufiyana-paper);
+  color: var(--sufiyana-ink);
   font-family: var(--font-poppins), sans-serif;
 }

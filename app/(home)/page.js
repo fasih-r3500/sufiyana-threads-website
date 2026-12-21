@@ -1,18 +1,21 @@
 import HeroCarousel from '@/components/Hero/HeroCarousel';
-import ProductCarousel from '@/components/ProductCarousel/ProductCarousel';
-import Collections from '@/components/Collections/Collections';
-import ProductGrid from '@/components/ProductGrid/ProductGrid';
-import LatestReviews from '@/components/LatestReviews/LatestReviews';
+import HomeFeatured from '@/components/HomeFeatured/HomeFeatured';
+import HomeCollections from '@/components/HomeCollections/HomeCollections';
+import HomeCraft from '@/components/HomeCraft/HomeCraft';
+import HomeReviews from '@/components/HomeReviews/HomeReviews';
+import HomeQuestions from '@/components/HomeQuestions/HomeQuestions';
 import StoreUnavailable from '@/components/StoreState/StoreUnavailable';
 import {
   getCatalog,
-  getAllProducts,
+  getBestSellers,
   getCollections,
-  getFeaturedSaleProducts,
   getLatestReviews,
   getNewArrivals,
 } from '@/lib/catalog';
+import { FEATURED_SIZE, buildHomeCollections, trendingRow } from '@/lib/home';
+import { FEATURED_POOL_SIZE } from '@/lib/home-constants';
 import { buildHeroSlides } from '@/lib/hero';
+import { whatsappUrl } from '@/lib/whatsapp';
 import { SITE_NAME, SOCIAL_LINKS, SITE_URL } from '@/lib/site';
 import styles from './home.module.css';
 
@@ -34,7 +37,7 @@ export const metadata = {
 };
 
 export default async function HomePage() {
-  const { status } = await getCatalog();
+  const { status, products } = await getCatalog();
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -47,12 +50,36 @@ export default async function HomePage() {
 
   const unavailable = status === 'unavailable';
 
-  const saleProducts = unavailable ? [] : await getFeaturedSaleProducts(8);
-  const newArrivals = unavailable ? [] : await getNewArrivals(24);
-  const products = unavailable ? [] : await getAllProducts();
-  const collections = unavailable ? [] : await getCollections();
-  const reviews = unavailable ? [] : await getLatestReviews(8);
+  const [newArrivals, bestSellers, reviews, collections] = unavailable
+    ? [[], [], [], []]
+    : await Promise.all([
+        getNewArrivals(FEATURED_POOL_SIZE),
+        getBestSellers(FEATURED_POOL_SIZE),
+        getLatestReviews(8),
+        getCollections(),
+      ]);
+
+  const showBestSellers = bestSellers.length >= FEATURED_SIZE;
+  const initialNewArrivals = newArrivals.slice(0, FEATURED_SIZE);
+  const secondary = showBestSellers ? bestSellers : unavailable ? [] : trendingRow(
+    products,
+    FEATURED_POOL_SIZE,
+    initialNewArrivals,
+  );
+  const trending = showBestSellers ? [] : secondary;
   const heroSlides = buildHeroSlides(collections, products);
+  // Collection rails skip only the cards initially on show in the Featured row;
+  // loaded cards beyond the first batch stay available under their collection.
+  const featuredProducts = [
+    ...initialNewArrivals,
+    ...secondary.slice(0, FEATURED_SIZE),
+  ];
+  const { pair, more } = buildHomeCollections({
+    collections,
+    products,
+    featuredProducts,
+  });
+  const questionsWhatsAppHref = whatsappUrl("Hello Sufiyana Threads! I have a question.");
 
   return (
     <div className={styles.page} data-home>
@@ -61,40 +88,21 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
 
+      <HeroCarousel slides={heroSlides} />
+
       {unavailable ? (
-        <>
-          <HeroCarousel slides={heroSlides} />
-          <StoreUnavailable />
-        </>
+        <StoreUnavailable />
       ) : (
         <>
-          <HeroCarousel slides={heroSlides} />
-
-          <ProductCarousel
-            products={saleProducts}
-            eyebrow="The Biggest Savings"
-            heading="Featured"
-            hint="Our biggest discounts, on pieces available now"
-            ariaLabel="Featured sale products"
-            prevLabel="Show previous featured products"
-            nextLabel="Show next featured products"
+          <HomeFeatured
+            newArrivals={newArrivals}
+            bestSellers={bestSellers}
+            trending={trending}
           />
-
-          <ProductCarousel
-            products={newArrivals}
-            eyebrow="Just In"
-            heading="New Arrival"
-            hint="Explore the latest pieces from Sufiyana Threads"
-            ariaLabel="New arrivals"
-            prevLabel="Show previous new arrivals"
-            nextLabel="Show next new arrivals"
-          />
-
-          <Collections />
-
-          <ProductGrid products={products} eyebrow="Curated For You" heading="Our Products" />
-
-          <LatestReviews reviews={reviews} />
+          <HomeCollections pair={pair} more={more} />
+          <HomeCraft />
+          <HomeReviews reviews={reviews} />
+          <HomeQuestions whatsappHref={questionsWhatsAppHref} />
         </>
       )}
     </div>
