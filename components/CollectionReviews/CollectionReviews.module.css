@@ -1,0 +1,96 @@
+.band {
+  padding: 0 0 64px;
+  color: var(--sufiyana-ink);
+}
+
+.band .inner::before {
+  content: '';
+  display: block;
+  border-top: 1px solid var(--sufiyana-line);
+  margin-bottom: 64px;
+}
+
+.band .quote {
+  margin-top: 22px;
+}
+
+.band .empty {
+  margin: 14px 0 0;
+}
+
+.piece {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.pieceThumb {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 64px;
+  overflow: hidden;
+  background: var(--sufiyana-sand);
+}
+
+.pieceImage {
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+.pieceInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
+  color: var(--sufiyana-ink-muted);
+}
+
+.pieceNameRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pieceName {
+  color: var(--sufiyana-ink);
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.pieceUrdu {
+  color: var(--sufiyana-gold);
+  font-family: "Noto Nastaliq Urdu", "Geeza Pro", serif;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.pieceCollection {
+  color: var(--sufiyana-ink-muted);
+}
+
+@media (max-width: 767px) {
+  .band {
+    padding: 0 0 44px;
+  }
+
+  .band .inner::before {
+    margin-bottom: 44px;
+  }
+
+  .band .quote {
+    margin-top: 16px;
+  }
+}

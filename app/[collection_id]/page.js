@@ -1,6 +1,9 @@
 import { notFound } from 'next/navigation';
 import StoreUnavailable from '@/components/StoreState/StoreUnavailable';
-import { getCatalog, getCollection, getCollections } from '@/lib/catalog';
+import CollectionMore from '@/components/CollectionMore/CollectionMore';
+import CollectionReviews from '@/components/CollectionReviews/CollectionReviews';
+import CollectionCraft from '@/components/CollectionCraft/CollectionCraft';
+import { getCatalog, getCollection, getCollectionReviews, getCollections, getMoreCollections } from '@/lib/catalog';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import CollectionBrowser from './CollectionBrowser';
 import styles from './CollectionDetail.module.css';
@@ -70,6 +73,11 @@ export default async function CollectionPage({ params }) {
     url: `${SITE_URL}/${collection.id}`,
   };
 
+  const [moreCollections, reviews] = await Promise.all([
+    getMoreCollections(collection.id),
+    getCollectionReviews(collection.id),
+  ]);
+
   return (
     <div className={styles.page}>
       <script
@@ -77,6 +85,9 @@ export default async function CollectionPage({ params }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <CollectionBrowser collection={collection} />
+      <CollectionMore collections={moreCollections} />
+      <CollectionReviews reviews={reviews} collectionName={collection.name} />
+      <CollectionCraft />
     </div>
   );
 }

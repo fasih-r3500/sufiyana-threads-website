@@ -74,7 +74,7 @@ app/
   cart/                     the basket, quantity changes and totals from the store
   checkout/                 address, delivery, payment, order placement
   checkout/confirmation/    order reference, next steps and the WhatsApp hand-off
-  [collection_id]/          collection listing (filter, sort, load more)
+  [collection_id]/          collection listing (Quiet index grid, kind tabs, sort, end sections)
   [collection_id]/[id]/     product detail (gallery, sizes, size chart, stock state, add to bag, reviews)
   robots.js, sitemap.js     SEO
 components/                 one folder per UI component, with its CSS Module
@@ -100,6 +100,8 @@ lib/
   money.js                  price formatters (client-safe)
   collections.js            collection photo sources, artwork, order and sale tag
   collection-banner.js      collection banner copy: kinds, piece count and lowest prices from products
+  collection-page.js        client-safe collection grid rules: kind groups, price sort, review subline
+  collection-page-data.js   server data: one limit=50 review read, own-first reviews, More collections
   hero.js                   the three home hero slides in fixed order and the sale slide price
   collection-extras.js      collection size chart from store metadata (validated)
   banner-dimensions.js      legacy banner measurement helper and the image width hints
@@ -144,6 +146,15 @@ lib/
     only) and facts overlaid near the bottom. The name appears once; there is no repeated
     heading. Kinds, piece count and lowest prices are computed from the collection's Medusa
     products, never stored as copy in code.
+  - **Collection page body (Quiet index)**: below the banner, every piece sits on one page
+    in the home card style (square corners, 3:4 photo, red sale tag, Cormorant name with
+    the gold Urdu spelling): four across on desktop and two across on phone, with no Load
+    more. A top bar shows the piece count, kind tabs with counts only where a collection
+    mixes kinds, and sort (Newest, Price low to high, Price high to low) only where prices
+    differ. After the last piece come More collections (every other collection in the shared
+    order with card art and the home facts line, five across on desktop and a sideways rail
+    on phone, plus See all in the shop), Customer reviews, and How each piece is made (the
+    home band's three shared steps without the film and story, plus Read our story).
   - **Shop collection grid**: every card is framed to the one shared 1367:2048 portrait crop
     (`object-fit: cover`) from `banner_image` and declares that frame, so the cards keep one
     height and the sale ribbon always sits on the same block. The grid lays out three cards
@@ -377,6 +388,7 @@ Reviews and ratings are read from the store's review route at request time
 (`lib/reviews.js` → `GET /store/reviews`, publishable key, cached 60 s):
 
 - the home Customer reviews section is one request with `limit=8`, showing one quote at a time with previous and next;
+- a collection page Customer reviews section is one request with `limit=50`, showing this collection's pieces first by SKU then the newest from across the shop, up to 8 quotes, one at a time with the reviewed piece's photo, name and Urdu spelling;
 - a product page is one request with `sku=<SKU>`, which also returns
   `rating: { average, count }` (or `null`);
 - the Product JSON-LD publishes `aggregateRating` only when the route returns a rating — the
