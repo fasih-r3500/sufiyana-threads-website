@@ -72,10 +72,11 @@ describe('product names from the store', () => {
     assert.equal(product.codeBasedTitle, true);
   });
 
-  test('the products query names title explicitly so the live Store API returns the design name', async () => {
-    // Measured against the live Store API: when `fields` is given, a field not
-    // named in it is omitted, title included. Without title in the query every
-    // renamed product falls back to its code.
+  test('the products query adds title and subtitle without dropping the default images, thumbnail and description', async () => {
+    // Measured against the live Store API: Medusa's FieldParser replaces its
+    // default product fields when `fields` contains any unmodified entry. Plain
+    // `subtitle` dropped thumbnail, images and description; plain `title` did
+    // the same. The `+` modifier adds a field and keeps the defaults.
     const payload = structuredClone(fixture);
     const stored = payload.products.find((entry) => entry.metadata?.source_sku === 'ST-NB-001');
     process.env.MEDUSA_BACKEND_URL = 'https://store.test';
@@ -89,9 +90,17 @@ describe('product names from the store', () => {
         return { ok: true, status: 200, json: async () => ({ collections: fixture.collections }) };
       }
       if (pathname === '/store/products') {
-        const fields = (searchParams.get('fields') ?? '').split(',');
+        // In a URL, `+title` arrives decoded as ` title`; Medusa's FieldParser
+        // treats a leading space as the add modifier, so keep the raw entries.
+        const fields = (searchParams.get('fields') ?? '').split(',').filter(Boolean);
+        const replacesDefaults = fields.some((field) => !/^[+\-* ]/.test(field));
+        const named = new Set(fields.map((field) => field.trim().replace(/^[+\-*]/, '')));
         const product = structuredClone(stored);
-        if (!fields.includes('title')) delete product.title;
+        if (replacesDefaults) {
+          for (const field of ['title', 'subtitle', 'description', 'thumbnail', 'images']) {
+            if (!named.has(field) && !named.has('*images')) delete product[field];
+          }
+        }
         return { ok: true, status: 200, json: async () => ({ products: [product], count: 1 }) };
       }
       throw new Error(`unexpected store request: ${pathname}`);
@@ -104,6 +113,9 @@ describe('product names from the store', () => {
       assert.equal(product.name, 'Zaitoon');
       assert.equal(product.title, 'Zaitoon');
       assert.equal(product.subtitle, 'Olive green silk 3-piece suit');
+      assert.equal(product.description, stored.description);
+      assert.equal(product.thumbnail, stored.thumbnail);
+      assert.deepEqual(product.images, stored.images.map((image) => image.url));
     } finally {
       mock.restoreAll();
       delete process.env.MEDUSA_BACKEND_URL;
