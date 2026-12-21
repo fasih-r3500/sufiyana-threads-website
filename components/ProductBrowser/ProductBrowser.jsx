@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import FilterColumn from './FilterColumn';
 import FilterSheet from './FilterSheet';
@@ -57,8 +57,6 @@ export default function ProductBrowser({
     () => buildFilterOptions(products, collections),
     [products, collections],
   );
-  const optionsRef = useRef(options);
-  optionsRef.current = options;
 
   const [filters, setFilters] = useState(() => emptyFilters());
   const [sort, setSort] = useState('new');
@@ -69,11 +67,11 @@ export default function ProductBrowser({
   // cached page HTML stays the same for every address. useSearchParams also
   // catches same-route link changes that do not remount this component.
   const applySearch = useCallback((search) => {
-    const parsed = parseShopSearch(search, optionsRef.current);
+    const parsed = parseShopSearch(search, options);
     setFilters(parsed.filters);
     setSort(parsed.sort);
     setShown(SHOP_BATCH_SIZE);
-  }, []);
+  }, [options]);
 
   useEffect(() => {
     if (!sheetOpen) return undefined;
