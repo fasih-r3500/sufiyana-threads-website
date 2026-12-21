@@ -266,13 +266,13 @@ describe('the width hint follows the width the banner is painted at', () => {
     assert.match(collectionBannerSizes({ width: 1367, height: 2048 }), /^\(max-width: 768px\) calc\(100vw - 2\.5rem\)/);
   });
 
-  test('a card asks for one card width in the three-column row, not a fraction of the viewport', () => {
+  test('a card asks for one card width in the six-column row, not a fraction of the viewport', () => {
     const hint = collectionCardSizes();
 
-    // Three cards in the 1216px content width: (1216 - 2*20) / 3 = 392px.
-    assert.match(hint, /\(min-width: 1280px\) 392px/);
-    assert.match(hint, /\(max-width: 640px\) calc\(100vw - 20px\)/);
-    assert.match(hint, /calc\(\(100vw - 104px\) \/ 3\)$/);
+    // Six cards in the 1216px content width: (1216 - 5*16) / 6 = 189px.
+    assert.match(hint, /\(min-width: 1280px\) 189px/);
+    assert.match(hint, /\(max-width: 767px\) 128px/);
+    assert.match(hint, /calc\(\(100vw - 144px\) \/ 6\)$/);
     assert.equal(hint.split(', ').length, 3);
   });
 

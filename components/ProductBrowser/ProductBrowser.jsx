@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import FilterColumn from './FilterColumn';
 import FilterSheet from './FilterSheet';
 import ProductGrid from './ProductGrid';
@@ -23,6 +24,22 @@ import {
   toggleFilter,
 } from '@/lib/shop-filters';
 import styles from './ProductBrowser.module.css';
+
+/**
+ * Keeps the filters in step with the address for router navigations as well as
+ * native history changes. It sits behind Suspense so the static page still
+ * prerenders while this tiny child reads the browser search params.
+ */
+function AddressSync({ onSearch }) {
+  const searchParams = useSearchParams();
+  const search = searchParams.toString();
+
+  useEffect(() => {
+    onSearch(search);
+  }, [onSearch, search]);
+
+  return null;
+}
 
 /**
  * Shop piece browser: All products heading and count, sort menu, sticky filter
@@ -49,17 +66,13 @@ export default function ProductBrowser({
   const [sheetOpen, setSheetOpen] = useState(false);
 
   // The URL is read after hydration, never during the server render, so the
-  // cached page HTML stays the same for every address.
-  useEffect(() => {
-    const readAddress = () => {
-      const parsed = parseShopSearch(window.location.search, optionsRef.current);
-      setFilters(parsed.filters);
-      setSort(parsed.sort);
-      setShown(SHOP_BATCH_SIZE);
-    };
-    readAddress();
-    window.addEventListener('popstate', readAddress);
-    return () => window.removeEventListener('popstate', readAddress);
+  // cached page HTML stays the same for every address. useSearchParams also
+  // catches same-route link changes that do not remount this component.
+  const applySearch = useCallback((search) => {
+    const parsed = parseShopSearch(search, optionsRef.current);
+    setFilters(parsed.filters);
+    setSort(parsed.sort);
+    setShown(SHOP_BATCH_SIZE);
   }, []);
 
   useEffect(() => {
@@ -122,6 +135,9 @@ export default function ProductBrowser({
 
   return (
     <section className={styles.browser} aria-labelledby="all-products-heading">
+      <Suspense fallback={null}>
+        <AddressSync onSearch={applySearch} />
+      </Suspense>
       <div className={styles.head}>
         <div className={styles.headLeft}>
           <h2 id="all-products-heading" className={styles.heading}>

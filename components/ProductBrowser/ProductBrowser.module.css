@@ -107,6 +107,8 @@
 .sidebar {
   position: sticky;
   top: 84px;
+  max-height: calc(100vh - 104px);
+  overflow-y: auto;
   padding-top: 4px;
   border-top: 1px solid var(--sufiyana-line);
 }

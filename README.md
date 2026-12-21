@@ -134,13 +134,13 @@ lib/
 - Collection photos come from Medusa collection metadata, with shipped crop photos as
   defaults:
   - `banner_image` remains the collection card art for the home More collections row and the
-    Shop collection grid, and is left untouched.
+    Shop collection cards, and is left untouched.
   - `banner_wide_image` (validated https URL on the media host) is the wide photo for the
     one-photo collection banner and the desktop home hero slide; when absent those surfaces
     use the shipped crop under `public/hero/` (`wide-<ID>.jpg`).
   - `banner_phone_image` (same validation) is the phone home hero photo; when absent the
     three slide collections use the shipped `public/hero/phone-<ID>.jpg`, then the wide photo.
-- The collection page and the shop collection grid each follow one rule:
+- The collection page and the shop collection row each follow one rule:
   - **Collection page**: one full-width photo at 480 px on desktop and 440 px on phone,
     cropped to cover from the centre, with the breadcrumb, name, sale tag (sale collection
     only) and facts overlaid near the bottom. The name appears once; there is no repeated
@@ -155,11 +155,11 @@ lib/
     order with card art and the home facts line, five across on desktop and a sideways rail
     on phone, plus See all in the shop), Customer reviews, and How each piece is made (the
     home band's three shared steps without the film and story, plus Read our story).
-  - **Shop collection grid**: every card is framed to the one shared 1367:2048 portrait crop
+  - **Shop collection row**: every card is framed to the one shared 1367:2048 portrait crop
     (`object-fit: cover`) from `banner_image` and declares that frame, so the cards keep one
-    height and the sale ribbon always sits on the same block. The grid lays out three cards
-    per row from 641px up and stacks one card per row below 640px. A landscape poster is
-    cropped there rather than stretching the grid.
+    height. Six cards sit in one row on desktop with each card's piece count beneath it, and
+    phones scroll the same row sideways at 128px card width. Each card links to the
+    collection's own page; no sale ribbon overlays the card.
 - The home page below the hero is rebuilt from the live catalog:
   - **Featured**: the four newest pieces under New arrivals, and a second tab that is Best
     sellers when the store backend's `GET /store/best-sellers?limit=24` route answers with at
@@ -211,8 +211,8 @@ lib/
   and the cart is on the right. No film is loaded on the home hero, and the first slide
   photo preloads with high fetch priority.
 - Image `sizes` hints follow the box each image is really painted into. The full-width
-  collection banner and home hero ask for the viewport width; a collection grid or home card
-  asks for one card's width for the number of cards rendered.
+  collection banner and home hero ask for the viewport width; the shop collection row or a
+  home card asks for one card's width for the number of cards rendered.
 - Catalog images are served through `ResponsiveImage` as a `<picture>`: the AVIF source and
   WebP image srcset list the pre-built derivatives at 320, 480, 800, 1200 and 1600 pixels on
   the media host (`derived/w<width>/<original path>.avif|.webp`), preserving mixed-case paths

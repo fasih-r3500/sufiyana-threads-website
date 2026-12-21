@@ -1,12 +1,10 @@
 import Link from 'next/link';
 import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
-import { collectionCardArt } from '@/lib/collections';
+import { collectionCardArt, collectionCardSizes } from '@/lib/collections';
 import { belongsToCollection } from '@/lib/store';
 import styles from './ShopCollections.module.css';
 
-// Six cards in one desktop row (1280 px content minus 64 px padding and five 16 px gaps).
-const CARD_SIZES =
-  '(max-width: 767px) 128px, (min-width: 1280px) 190px, calc((100vw - 64px - 80px) / 6)';
+const CARD_SIZES = collectionCardSizes();
 
 /** Shop Collections row: six collection cards in COLLECTION_ORDER, each opening its page. */
 export default function ShopCollections({ collections = [], products = [] }) {
