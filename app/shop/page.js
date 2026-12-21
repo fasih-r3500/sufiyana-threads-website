@@ -1,7 +1,9 @@
-import Collections from '@/components/Collections/Collections';
-import ProductGrid from '@/components/ProductGrid/ProductGrid';
+import ShopCollections from '@/components/ShopCollections/ShopCollections';
+import ProductBrowser from '@/components/ProductBrowser/ProductBrowser';
 import StoreUnavailable from '@/components/StoreState/StoreUnavailable';
 import { getCatalog } from '@/lib/catalog';
+import { orderedCollections } from '@/lib/collections';
+import { collectionDisplayName } from '@/lib/display';
 import { SITE_NAME } from '@/lib/site';
 import styles from './Shop.module.css';
 
@@ -20,7 +22,11 @@ export const metadata = {
 };
 
 export default async function ShopPage() {
-  const { products, status } = await getCatalog();
+  const { products, collections, status } = await getCatalog();
+  const ordered = orderedCollections(collections ?? []).map((collection) => ({
+    ...collection,
+    name: collectionDisplayName(collection.id, collection.name),
+  }));
 
   return (
     <div className={styles.page}>
@@ -28,8 +34,13 @@ export default async function ShopPage() {
         <StoreUnavailable />
       ) : (
         <>
-          <Collections />
-          <ProductGrid products={products} eyebrow="Shop" heading="All Products" />
+          <div className={styles.titleWrap}>
+            <h1 className={styles.title}>Shop</h1>
+          </div>
+          <ShopCollections collections={ordered} products={products} />
+          {/* Filter and sort state is read from the address in the browser so this
+              page keeps its 60 second cache. */}
+          <ProductBrowser products={products} collections={ordered} />
         </>
       )}
     </div>

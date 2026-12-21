@@ -1,0 +1,473 @@
+.browser {
+  margin-top: var(--sufiyana-section-gap);
+  color: var(--sufiyana-ink);
+  font-family: var(--font-poppins), sans-serif;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 0 32px;
+}
+
+.headLeft {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-marcellus), Georgia, serif;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+
+.count {
+  color: var(--sufiyana-ink-muted);
+  font-size: 14px;
+}
+
+/* Desktop sort menu, right of the All products heading. */
+.sortWrap {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 500 14px/1.2 var(--font-poppins), sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sortButton svg {
+  width: 16px;
+  height: 16px;
+}
+
+.sortMenu {
+  position: absolute;
+  top: 30px;
+  right: 0;
+  z-index: 35;
+  min-width: 210px;
+  padding: 6px 0;
+  border: 1px solid var(--sufiyana-line);
+  background: var(--sufiyana-paper);
+  box-shadow: 0 8px 24px rgba(43, 36, 28, 0.12);
+}
+
+.sortItem {
+  display: block;
+  width: 100%;
+  padding: 9px 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 400 14px/1.3 var(--font-poppins), sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sortItem:hover {
+  background: var(--sufiyana-sand);
+}
+
+.sortItemOn {
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Desktop: 232 px sticky filter column beside a three-column grid. Sticky
+   offsets clear the fixed 64 px header. */
+.layout {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  align-items: start;
+  gap: 44px;
+  padding: 0 32px;
+}
+
+.sidebar {
+  position: sticky;
+  top: 84px;
+  max-height: calc(100vh - 104px);
+  overflow-y: auto;
+  padding-top: 4px;
+  border-top: 1px solid var(--sufiyana-line);
+}
+
+.sidebar > :first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.results {
+  min-width: 0;
+}
+
+.group {
+  padding: 16px 0 14px;
+  border-top: 1px solid var(--sufiyana-line);
+}
+
+.groupTitle {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 400 14px/1.35 var(--font-poppins), sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.optionLabel {
+  min-width: 0;
+}
+
+.optionCount {
+  margin-left: auto;
+  padding-left: 8px;
+  color: var(--sufiyana-ink-muted);
+  font-size: 13px;
+}
+
+.box {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #b8ad9e;
+  background: transparent;
+}
+
+.optionOn .box {
+  border-color: var(--sufiyana-ink);
+  background: var(--sufiyana-ink);
+}
+
+.optionOn .box::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  border-left: 1.5px solid #fff;
+  border-bottom: 1.5px solid #fff;
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+
+.option.radio .box {
+  border-radius: 50%;
+}
+
+.option.radio.optionOn .box {
+  background: var(--sufiyana-paper);
+  box-shadow: inset 0 0 0 4px var(--sufiyana-ink);
+}
+
+.option.radio.optionOn .box::after {
+  display: none;
+}
+
+.optionZero {
+  color: #b8ad9e;
+  cursor: default;
+}
+
+.optionZero .optionCount {
+  color: #b8ad9e;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--sufiyana-line);
+  background: var(--sufiyana-paper);
+  color: inherit;
+  font: 400 13px/1 var(--font-poppins), sans-serif;
+  cursor: pointer;
+}
+
+.chip svg {
+  width: 12px;
+  height: 12px;
+}
+
+.clear,
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 400 13px/1.3 var(--font-poppins), sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.clear {
+  margin-left: 4px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 16px;
+}
+
+.grid > * {
+  min-width: 0;
+}
+
+.moreBox {
+  padding-top: 44px;
+  text-align: center;
+}
+
+.moreText {
+  margin: 0;
+  color: var(--sufiyana-ink-muted);
+  font-size: 13px;
+}
+
+.progress {
+  position: relative;
+  width: 220px;
+  height: 1px;
+  margin: 10px auto 20px;
+  background: var(--sufiyana-line);
+}
+
+.progressBar {
+  position: absolute;
+  top: -0.5px;
+  left: 0;
+  height: 2px;
+  background: var(--sufiyana-ink);
+}
+
+.moreButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 34px;
+  border: 1px solid var(--sufiyana-ink);
+  background: transparent;
+  color: var(--sufiyana-ink);
+  font: 500 14px/1 var(--font-poppins), sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.empty {
+  padding: 72px 0 40px;
+  text-align: center;
+}
+
+.emptyText {
+  margin: 0 0 12px;
+  font-family: var(--font-marcellus), Georgia, serif;
+  font-size: 24px;
+}
+
+/* Phone filter bar and sheet. */
+.phoneBar {
+  display: none;
+}
+
+.scrim {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1002;
+  background: rgba(21, 17, 12, 0.38);
+}
+
+.sheet {
+  position: fixed;
+  top: 64px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1003;
+  display: flex;
+  flex-direction: column;
+  background: var(--sufiyana-paper);
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 16px 12px;
+}
+
+.sheetTitle {
+  margin: 0;
+  font-family: var(--font-marcellus), Georgia, serif;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.sheetClose {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sheetClose svg {
+  width: 18px;
+  height: 18px;
+}
+
+.sheetBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 16px 90px;
+}
+
+.sheetFoot {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 47;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--sufiyana-line);
+  background: var(--sufiyana-paper);
+}
+
+.showButton {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--sufiyana-ink);
+  background: var(--sufiyana-ink);
+  color: #fff;
+  font: 500 14px/1 var(--font-poppins), sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .head {
+    margin-bottom: 14px;
+    padding: 0 16px;
+  }
+
+  .heading {
+    font-size: 25px;
+  }
+
+  .desktopSort {
+    display: none;
+  }
+
+  .phoneBar {
+    position: sticky;
+    top: 64px;
+    z-index: 30;
+    display: block;
+    margin-bottom: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--sufiyana-line);
+    background: var(--sufiyana-paper);
+  }
+
+  .filterButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--sufiyana-ink);
+    background: transparent;
+    color: var(--sufiyana-ink);
+    font: 500 14px/1 var(--font-poppins), sans-serif;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+
+  .filterButton svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .layout {
+    display: block;
+    padding: 0;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .results {
+    padding: 0 16px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 8px;
+  }
+
+  .moreBox {
+    padding-top: 36px;
+  }
+}
