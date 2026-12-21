@@ -16,8 +16,12 @@ const {
   homeCollectionFacts,
   newArrivalRow,
   pickBestSellers,
+  trendingRow,
 } = await import('../lib/home.js');
 const { rankingFromPayload, readBestSellers } = await import('../lib/best-sellers.js');
+const { FEATURED_POOL_SIZE, FEATURED_SIZE } = await import(
+  '../lib/home-constants.js'
+);
 
 const catalog = catalogFromStore(fixture);
 const MEDIA = 'https://media.sufiyanathreads.com';
@@ -118,7 +122,7 @@ describe('home Featured best sellers from the store route (captain: New arrivals
     );
   });
 
-  test('Best sellers row is hidden until four catalog pieces resolve', () => {
+  test('Best sellers row is empty until four catalog pieces resolve', () => {
     const products = catalog.products;
 
     assert.deepEqual(
@@ -160,6 +164,28 @@ describe('home Featured best sellers from the store route (captain: New arrivals
         4,
       ).map((product) => product.sku),
       ['ST-AT-012', 'ST-NB-001', 'ST-AC26-005', 'ST-AT-013'],
+    );
+  });
+
+  test('Best sellers row returns the full ranked pool once four pieces resolve', () => {
+    const products = catalog.products;
+    const ranking = [
+      { productId: 'prod_fixture_11', units: 12 },
+      { productId: 'prod_fixture_09', units: 8 },
+      { productId: 'prod_fixture_07', units: 6 },
+      { productId: 'prod_fixture_12', units: 5 },
+      { productId: 'prod_fixture_10', units: 4 },
+      { productId: 'prod_fixture_08', units: 2 },
+    ];
+
+    assert.deepEqual(
+      bestSellerRow(products, ranking, FEATURED_POOL_SIZE).map((product) => product.sku),
+      ['ST-AT-012', 'ST-NB-001', 'ST-AC26-005', 'ST-AT-013', 'ST-NB-002', 'ST-AC26-001'],
+    );
+
+    assert.deepEqual(
+      bestSellerRow(products, ranking.slice(0, 3), FEATURED_POOL_SIZE),
+      [],
     );
   });
 
@@ -216,6 +242,38 @@ describe('home Featured new arrivals (goal: four newest pieces from the existing
       ['ST-SC26-051', 'ST-SC26-048', 'ST-SC26-044', 'ST-MD-017'],
     );
   });
+
+  test('Trending fallback leads with live sale discounts, skips New arrivals, then keeps catalog order', () => {
+    const rows = [
+      { sku: 'A', onSale: false, discount: null },
+      { sku: 'B', onSale: true, discount: 30 },
+      { sku: 'C', onSale: true, discount: 50 },
+      { sku: 'D', onSale: false, discount: null },
+      { sku: 'E', onSale: true, discount: 50 },
+    ];
+
+    assert.deepEqual(
+      trendingRow(rows, 4, ['A']).map((product) => product.sku),
+      ['C', 'E', 'B', 'D'],
+    );
+
+    assert.deepEqual(
+      trendingRow(rows, 2, []).map((product) => product.sku),
+      ['C', 'E'],
+    );
+  });
+
+  test('Trending fallback over the fixture excludes the New arrivals row and fills the pool', () => {
+    const arrivals = newArrivalRow(catalog.products, FEATURED_SIZE);
+    const arrivalsSkus = new Set(arrivals.map((product) => product.sku));
+    const trending = trendingRow(catalog.products, FEATURED_POOL_SIZE, arrivals);
+
+    assert.equal(trending.length, catalog.products.length - arrivals.length);
+    assert.equal(
+      trending.some((product) => arrivalsSkus.has(product.sku)),
+      false,
+    );
+  });
 });
 
 describe('home Collections pair and More collections (goal: counts, prices, names and order computed from the live catalog; pair skips Featured pieces; card art for every other collection)', () => {
@@ -270,8 +328,12 @@ describe('home Collections pair and More collections (goal: counts, prices, name
     assert.equal(winterPair.cta, 'Shop the collection');
     assert.equal(winterPair.href, '/WC26');
     assert.deepEqual(
-      winterPair.items.map((product) => product.sku),
+      winterPair.items.slice(0, 3).map((product) => product.sku),
       ['ST-WC26-010', 'ST-WC26-009', 'ST-WC26-008'],
+    );
+    assert.deepEqual(
+      winterPair.items.map((product) => product.sku),
+      ['ST-WC26-010', 'ST-WC26-009', 'ST-WC26-008', 'ST-WC26-007'],
     );
     assert.equal(winterPair.lookSrc, winter.find((p) => p.sku === 'ST-WC26-010').thumbnail);
 

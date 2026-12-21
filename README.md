@@ -86,7 +86,8 @@ lib/
   catalog.js                view models for the pages, store or fixture
   reviews.js                read-only client for the store's review route
   best-sellers.js           read-only client for the store's best sellers route
-  home.js                   home below the hero: Featured, Best sellers join, pair facts and skip rule, More collections
+  home.js                   home below the hero: Featured, Best sellers join, Trending fallback, pair facts and skip rule, More collections
+  home-constants.js         shared Featured and collection rail batch and pool sizes
   checkout/
     store-client.js         server-side store API client for carts, checkout and orders
     address.js              per-country address rules (PK city list + province, UK postcode)
@@ -149,31 +150,43 @@ lib/
     per row from 641px up and stacks one card per row below 640px. A landscape poster is
     cropped there rather than stretching the grid.
 - The home page below the hero is rebuilt from the live catalog:
-  - **Featured**: the four newest pieces under New arrivals, and a Best sellers tab only when
-    the store backend's `GET /store/best-sellers?limit=4` route answers with at least four
-    published catalog pieces. That read-only route returns
+  - **Featured**: the four newest pieces under New arrivals, and a second tab that is Best
+    sellers when the store backend's `GET /store/best-sellers?limit=24` route answers with at
+    least four published catalog pieces, or Trending otherwise. That read-only route returns
     `{ best_sellers: [{ product_id, units }], limit, window_days: 90 }` (most units in orders
     from the last 90 days, canceled and draft orders left out, no customer or order details).
-    When the route is missing, fails, or fewer than four pieces resolve, the tab stays hidden
-    and no stand-in pieces are shown. Four cards sit across on desktop and a peeking rail on
-    phones; View all goes to `/shop`.
+    Trending is the catalog fallback while the route is missing, fails, or resolves fewer
+    than four pieces: live sale pieces first with the largest discount leading, then the
+    catalog's newest order, leaving out the New arrivals row. No stand-in pieces are shown.
+    Each tab carries up to 24 pieces, with four cards across on desktop and a peeking rail on
+    phones. The rail starts with four cards and adds four more as the reader scrolls close to
+    its end, so product images load only as cards arrive. View all goes to `/shop`.
   - **Collections**: Winter Collection 2026 and Season End Sale as two 4:5 look photos side
     by side with heading, live facts (count and lowest current and previous prices from the
     collection's products), sale tag and Shop link over a dark fade. Three pieces sit under
     each look photo, skipping pieces already in the Featured row (either tab); the look photo
     is the first remaining piece with a photo, else any member piece with a photo, else the
-    collection crop. Phones stack the pair and put the three pieces in a peeking rail.
+    collection crop. The piece rail carries up to 24 pieces of that collection and adds three
+    more as the reader scrolls close to the end. Phones stack the pair and put the pieces in
+    a peeking rail.
   - **More collections**: every other collection with card art, in the shared collection
     order, as the shop's own card art at 1367:2048: four across on desktop, two by two on
     phones, with See all in the shop going to `/shop`.
-  - **How each piece is made**: a sand band with the three making steps on a gold line, then
-    the framed hand embroidery film (`public/videos/hero-720` on desktop, `hero-720w` on
-    phones, through `useDeferredVideo`) beside The hands behind every thread, the About page's
-    Urdu line with its English line, and Read our story to `/about`.
+  - **How each piece is made**: a sand band with its left-aligned heading, the three making
+    steps on a gold line (fabrics curated from all over Pakistan, embroidery by hand, delivery
+    across Pakistan, UK, USA, Canada, Qatar, UAE and more), then the framed hand embroidery
+    film (`public/videos/hero-720` on desktop, `hero-720w` on phones, through
+    `useDeferredVideo`) beside The hands behind every thread (the founder's story as a young
+    widow in iddat), the About page's Urdu line with its English line, and Read our story to
+    `/about`.
   - **Customer reviews**: one large quote at a time from the review route with previous and
-    next controls, and **Questions**: four questions with answers from the shop's own pages
-    (cash on delivery in Karachi, UK delivery quoted on request, the product size chart, and
-    made-to-order pieces on WhatsApp).
+    next controls. All quotes share one grid cell so the section keeps the tallest quote's
+    height and the active quote fades in without resizing the section. **Questions**: seven
+    questions with answers from the shop's own pages (cash on delivery in Karachi, bank
+    transfer and cash on delivery payment, delivery across Pakistan and to the UK, USA,
+    Canada, Qatar, UAE and more with delivery outside Pakistan quoted on request, the product
+    size chart, made-to-order and sold-out pieces on WhatsApp, and contact details), opening
+    and closing through a height transition.
   - Home product cards use square corners, 3:4 photos, the square red discount tag, the type
     line and the round quick add; headings are Marcellus in sentence case with no eyebrow
     line; the section gap is 64 px on desktop and 44 px on phones, with no per-section reveal

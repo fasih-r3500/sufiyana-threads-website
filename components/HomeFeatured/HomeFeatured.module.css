@@ -51,6 +51,11 @@
   font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.tab:hover {
+  color: var(--sufiyana-ink);
 }
 
 .tabActive {
@@ -74,11 +79,24 @@
   grid-auto-flow: column;
   grid-auto-columns: calc((100% - 48px) / 4);
   gap: 16px;
-  overflow: hidden;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.rail:focus-visible {
+  outline: 2px solid var(--sufiyana-gold);
+  outline-offset: 4px;
 }
 
 .slide {
   min-width: 0;
+  scroll-snap-align: start;
 }
 
 @media (max-width: 767px) {
@@ -113,17 +131,11 @@
     gap: 8px;
     margin-right: -16px;
     padding-right: 16px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
   }
+}
 
-  .rail::-webkit-scrollbar {
-    display: none;
-  }
-
-  .slide {
-    scroll-snap-align: start;
+@media (prefers-reduced-motion: reduce) {
+  .tab {
+    transition: none;
   }
 }

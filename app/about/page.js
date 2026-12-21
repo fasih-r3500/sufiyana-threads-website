@@ -43,7 +43,7 @@ const CHAPTERS = [
     title: 'She did not ask for charity.',
     urdu: 'Ek 22 saal ki larki thi. Do choti bachiyan… aur uske shohar ka achanak inteqal ho gaya tha.',
     english:
-      'From a small village in Muzaffargarh came the story of a young mother whose world had changed overnight.',
+      'From a small village in Muzaffargarh came the story of a young widow in iddat (mourning) whose world had changed overnight.',
     offset: false,
     emphasis: false,
   },
@@ -91,7 +91,7 @@ const CRAFT_PROMISES = [
   {
     number: '02',
     title: 'Fabric chosen with care',
-    copy: 'Our articles begin with carefully selected Faisalabad fabric, chosen to honour the time invested in every stitch.',
+    copy: 'Our articles begin with carefully selected fabrics from all over Pakistan, chosen to honour the time invested in every stitch.',
   },
   {
     number: '03',

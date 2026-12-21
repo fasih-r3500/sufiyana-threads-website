@@ -17,18 +17,25 @@ const Chevron = ({ direction }) => (
   </svg>
 );
 
+function starsFor(rating) {
+  return '★★★★★'.slice(0, Math.max(0, Math.min(5, rating || 0)));
+}
+
 /**
  * Customer reviews: one large quote at a time with previous and next
- * controls. Reviews arrive from the store's review route joined to the
- * catalog; no review text is committed to this repository.
+ * controls. All quotes share one grid cell so the section keeps the tallest
+ * quote's height and never resizes between reviews; the active quote fades in
+ * while the others stay hidden. Reviews arrive from the store's review route
+ * joined to the catalog; no review text is committed to this repository.
  */
 export default function HomeReviews({ reviews = [] }) {
   const [index, setIndex] = useState(0);
   const total = reviews.length;
   const current = total > 0 ? Math.min(index % total, total - 1) : 0;
-  const review = total > 0 ? reviews[current] : null;
-  const stars = review ? '★★★★★'.slice(0, Math.max(0, Math.min(5, review.rating || 0))) : '';
-  const meta = review ? [review.date, review.productSku].filter(Boolean).join(', ') : '';
+
+  const step = (delta) => {
+    setIndex((value) => (value + delta + total) % total);
+  };
 
   return (
     <section className={styles.band} aria-labelledby="reviews-heading">
@@ -37,36 +44,54 @@ export default function HomeReviews({ reviews = [] }) {
           Customer reviews
         </h2>
 
-        {review ? (
+        {total > 0 ? (
           <div className={styles.quote}>
-            {stars ? (
-              <div className={styles.stars} aria-label={`${review.rating} out of 5 stars`}>
-                {stars}
-              </div>
-            ) : null}
-            <blockquote className={styles.text}>{`\u201c${review.comment}\u201d`}</blockquote>
-            <p className={styles.by}>
-              {review.author}
-              {meta ? <span> {meta}</span> : null}
-            </p>
+            <div className={styles.stage}>
+              {reviews.map((review, position) => {
+                const active = position === current;
+                const stars = starsFor(review.rating);
+                const meta = [review.date, review.productSku].filter(Boolean).join(', ');
+                return (
+                  <div
+                    key={review.id ?? `${review.author}-${position}`}
+                    className={`${styles.slide} ${active ? styles.slideActive : ''}`}
+                    aria-hidden={!active}
+                  >
+                    {stars ? (
+                      <div
+                        className={styles.stars}
+                        aria-label={`${review.rating} out of 5 stars`}
+                      >
+                        {stars}
+                      </div>
+                    ) : null}
+                    <blockquote className={styles.text}>{`\u201c${review.comment}\u201d`}</blockquote>
+                    <p className={styles.by}>
+                      {review.author}
+                      {meta ? <span> {meta}</span> : null}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
             {total > 1 ? (
               <div className={styles.nav}>
                 <button
                   type="button"
                   className={styles.arrow}
                   aria-label="Previous review"
-                  onClick={() => setIndex((value) => (value - 1 + total) % total)}
+                  onClick={() => step(-1)}
                 >
                   <Chevron direction="left" />
                 </button>
-                <span className={styles.count}>
+                <span className={styles.count} aria-live="polite">
                   {current + 1} of {total}
                 </span>
                 <button
                   type="button"
                   className={styles.arrow}
                   aria-label="Next review"
-                  onClick={() => setIndex((value) => (value + 1) % total)}
+                  onClick={() => step(1)}
                 >
                   <Chevron direction="right" />
                 </button>

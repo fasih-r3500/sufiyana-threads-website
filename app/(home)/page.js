@@ -12,7 +12,8 @@ import {
   getLatestReviews,
   getNewArrivals,
 } from '@/lib/catalog';
-import { FEATURED_SIZE, buildHomeCollections } from '@/lib/home';
+import { FEATURED_SIZE, buildHomeCollections, trendingRow } from '@/lib/home';
+import { FEATURED_POOL_SIZE } from '@/lib/home-constants';
 import { buildHeroSlides } from '@/lib/hero';
 import { whatsappUrl } from '@/lib/whatsapp';
 import { SITE_NAME, SOCIAL_LINKS, SITE_URL } from '@/lib/site';
@@ -52,14 +53,27 @@ export default async function HomePage() {
   const [newArrivals, bestSellers, reviews, collections] = unavailable
     ? [[], [], [], []]
     : await Promise.all([
-        getNewArrivals(FEATURED_SIZE),
-        getBestSellers(FEATURED_SIZE),
+        getNewArrivals(FEATURED_POOL_SIZE),
+        getBestSellers(FEATURED_POOL_SIZE),
         getLatestReviews(8),
         getCollections(),
       ]);
 
+  const showBestSellers = bestSellers.length >= FEATURED_SIZE;
+  const initialNewArrivals = newArrivals.slice(0, FEATURED_SIZE);
+  const secondary = showBestSellers ? bestSellers : unavailable ? [] : trendingRow(
+    products,
+    FEATURED_POOL_SIZE,
+    initialNewArrivals,
+  );
+  const trending = showBestSellers ? [] : secondary;
   const heroSlides = buildHeroSlides(collections, products);
-  const featuredProducts = [...newArrivals, ...bestSellers];
+  // Collection rails skip only the cards initially on show in the Featured row;
+  // loaded cards beyond the first batch stay available under their collection.
+  const featuredProducts = [
+    ...initialNewArrivals,
+    ...secondary.slice(0, FEATURED_SIZE),
+  ];
   const { pair, more } = buildHomeCollections({
     collections,
     products,
@@ -80,7 +94,11 @@ export default async function HomePage() {
         <StoreUnavailable />
       ) : (
         <>
-          <HomeFeatured newArrivals={newArrivals} bestSellers={bestSellers} />
+          <HomeFeatured
+            newArrivals={newArrivals}
+            bestSellers={bestSellers}
+            trending={trending}
+          />
           <HomeCollections pair={pair} more={more} />
           <HomeCraft />
           <HomeReviews reviews={reviews} />

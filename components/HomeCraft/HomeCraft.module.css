@@ -1,5 +1,4 @@
 .band {
-  margin-top: 64px;
   padding: 64px 0;
   background: var(--sufiyana-sand);
   color: var(--sufiyana-ink);
@@ -13,8 +12,8 @@
 }
 
 .heading {
-  margin: 0 0 20px;
-  text-align: center;
+  margin: 0 0 40px;
+  text-align: left;
   font-family: var(--font-marcellus), Georgia, serif;
   font-size: 34px;
   font-weight: 400;
@@ -65,11 +64,14 @@
 }
 
 .stepTitle {
+  max-width: 300px;
+  min-height: 3.45em;
   margin: 16px 0 0;
   font-family: var(--font-marcellus), Georgia, serif;
   font-size: 21px;
   font-weight: 400;
   line-height: 1.15;
+  text-wrap: balance;
 }
 
 .stepCopy {
@@ -191,7 +193,6 @@
 
 @media (max-width: 767px) {
   .band {
-    margin-top: 44px;
     padding: 44px 0;
   }
 
@@ -200,7 +201,7 @@
   }
 
   .heading {
-    margin-bottom: 16px;
+    margin-bottom: 28px;
     font-size: 27px;
   }
 
@@ -231,6 +232,7 @@
   }
 
   .stepTitle {
+    min-height: 0;
     margin-top: 8px;
     font-size: 19px;
   }

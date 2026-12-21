@@ -2,24 +2,36 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import ProductCard from '@/components/ProductCard/ProductCard';
+import FeaturedRail from './FeaturedRail';
+import { FEATURED_SIZE } from '@/lib/home-constants';
 import styles from './HomeFeatured.module.css';
 
-const CARD_SIZES =
-  '(max-width: 767px) 44vw, (min-width: 1280px) 292px, calc((100vw - 112px) / 4)';
-
 /**
- * Home Featured row: four cards under the hero. New arrivals show first; the
- * Best sellers tab appears only when the store backend's ranking returned a
- * full four catalog pieces, and switches the same row to that ranked set.
+ * Home Featured row: New arrivals first, then the second tab. The second tab
+ * is Best sellers when the store ranking resolved at least four pieces, and
+ * Trending (catalog fallback) otherwise, so the row never shows a missing tab.
+ * Each tab carries a pool of pieces; its rail adds a batch as the reader
+ * scrolls toward the end.
  */
-export default function HomeFeatured({ newArrivals = [], bestSellers = [] }) {
+export default function HomeFeatured({
+  newArrivals = [],
+  bestSellers = [],
+  trending = [],
+}) {
   const [tab, setTab] = useState('new');
-  const showTabs = newArrivals.length > 0 && bestSellers.length >= 4;
+  const hasBestSellers = bestSellers.length >= FEATURED_SIZE;
+  const secondary = hasBestSellers ? bestSellers : trending;
+  const secondaryLabel = hasBestSellers ? 'Best sellers' : 'Trending';
+  const showTabs = newArrivals.length > 0 && secondary.length >= FEATURED_SIZE;
   const activeTab = showTabs ? tab : 'new';
-  const products = activeTab === 'best' ? bestSellers : newArrivals;
+  const products = activeTab === 'best' ? secondary : newArrivals;
 
   if (newArrivals.length === 0) return null;
+
+  const chooseTab = (next) => {
+    if (next === activeTab) return;
+    setTab(next);
+  };
 
   return (
     <section className={styles.section} aria-labelledby="featured-heading">
@@ -35,7 +47,7 @@ export default function HomeFeatured({ newArrivals = [], bestSellers = [] }) {
                   type="button"
                   className={`${styles.tab} ${activeTab === 'new' ? styles.tabActive : ''}`}
                   aria-pressed={activeTab === 'new'}
-                  onClick={() => setTab('new')}
+                  onClick={() => chooseTab('new')}
                 >
                   New arrivals
                 </button>
@@ -43,9 +55,9 @@ export default function HomeFeatured({ newArrivals = [], bestSellers = [] }) {
                   type="button"
                   className={`${styles.tab} ${activeTab === 'best' ? styles.tabActive : ''}`}
                   aria-pressed={activeTab === 'best'}
-                  onClick={() => setTab('best')}
+                  onClick={() => chooseTab('best')}
                 >
-                  Best sellers
+                  {secondaryLabel}
                 </button>
               </div>
             ) : null}
@@ -55,17 +67,11 @@ export default function HomeFeatured({ newArrivals = [], bestSellers = [] }) {
           </Link>
         </div>
 
-        <div
-          className={styles.rail}
-          role="region"
-          aria-label={activeTab === 'best' ? 'Best sellers' : 'New arrivals'}
-        >
-          {products.map((product) => (
-            <div key={product.sku} className={styles.slide}>
-              <ProductCard product={product} variant="home" sizes={CARD_SIZES} />
-            </div>
-          ))}
-        </div>
+        <FeaturedRail
+          key={activeTab}
+          products={products}
+          ariaLabel={activeTab === 'best' ? secondaryLabel : 'New arrivals'}
+        />
       </div>
     </section>
   );

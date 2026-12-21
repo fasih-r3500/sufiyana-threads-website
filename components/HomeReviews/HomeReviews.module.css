@@ -26,6 +26,36 @@
   text-align: center;
 }
 
+/* Every quote sits in the same grid cell, so the stage is as tall as the
+   longest quote and stepping between reviews never moves the section below. */
+.stage {
+  display: grid;
+  overflow: hidden;
+}
+
+.slide {
+  grid-area: 1 / 1;
+  align-self: start;
+  padding: 0 4px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s ease,
+    visibility 0s linear 0.28s;
+}
+
+.slideActive {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s ease,
+    visibility 0s linear 0s;
+}
+
 .stars {
   color: var(--sufiyana-gold);
   font-size: 13px;
@@ -69,6 +99,21 @@
   background: transparent;
   color: var(--sufiyana-ink);
   cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.arrow:hover {
+  background: var(--sufiyana-ink);
+  color: #fff;
+}
+
+.arrow:active {
+  transform: scale(0.96);
+}
+
+.arrow:focus-visible {
+  outline: 2px solid var(--sufiyana-gold);
+  outline-offset: 2px;
 }
 
 .arrow svg {
@@ -103,5 +148,21 @@
 
   .text {
     font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .slideActive {
+    transform: none;
+    transition: none;
+  }
+
+  .arrow {
+    transition: none;
+  }
+
+  .arrow:active {
+    transform: none;
   }
 }

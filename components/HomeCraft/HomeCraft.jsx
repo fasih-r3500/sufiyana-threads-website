@@ -5,8 +5,8 @@ import styles from './HomeCraft.module.css';
 const STEPS = [
   {
     id: 'fabric',
-    title: 'Fabric from Faisalabad',
-    copy: 'Every piece starts with fabric chosen in Faisalabad.',
+    title: 'Curated fabrics from all over Pakistan',
+    copy: 'Every piece starts with fabric chosen from trusted mills across Pakistan.',
     icon: (
       <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" aria-hidden="true">
         <path d="M5 8h18v16H5z" />
@@ -30,8 +30,8 @@ const STEPS = [
   },
   {
     id: 'delivered',
-    title: 'Delivered to you',
-    copy: 'Across Pakistan and to the UK, with cash on delivery in Karachi.',
+    title: 'Delivered across Pakistan, UK, USA, Canada, Qatar, UAE and more...',
+    copy: 'Shipping by trusted couriers, with cash on delivery in Karachi.',
     icon: (
       <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" aria-hidden="true">
         <path d="m16 4 11 5v14l-11 5-11-5V9z" />
@@ -70,8 +70,9 @@ export default function HomeCraft() {
           <div className={styles.storyCopy}>
             <h3 className={styles.storyHeading}>The hands behind every thread</h3>
             <p className={styles.paragraph}>
-              Sufiyana began when a young mother in Muzaffargarh asked for work, not charity, and
-              every piece is still embroidered by hand by women working from home.
+              Sufiyana began when a young widow in iddat (mourning) in Muzaffargarh asked for
+              work, not charity, and every piece is still embroidered by hand by women working
+              from home.
             </p>
             <p className={styles.urdu}>
               &ldquo;Mujhe khairaat nahi chahiye. Mujhe kaam chahiye.&rdquo;

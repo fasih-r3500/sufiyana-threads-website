@@ -108,13 +108,28 @@
 
 .pieces {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 20px) / 3);
   gap: 10px;
   margin-top: 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.pieces::-webkit-scrollbar {
+  display: none;
+}
+
+.pieces:focus-visible {
+  outline: 2px solid var(--sufiyana-gold);
+  outline-offset: 4px;
 }
 
 .piece {
   min-width: 0;
+  scroll-snap-align: start;
 }
 
 .more {
@@ -201,25 +216,11 @@
   }
 
   .pieces {
-    grid-auto-flow: column;
-    grid-template-columns: none;
     grid-auto-columns: 44%;
     gap: 8px;
     margin-top: 12px;
     margin-right: -16px;
     padding-right: 16px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-  }
-
-  .pieces::-webkit-scrollbar {
-    display: none;
-  }
-
-  .piece {
-    scroll-snap-align: start;
   }
 
   .more {

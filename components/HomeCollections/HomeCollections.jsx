@@ -1,20 +1,19 @@
 import Link from 'next/link';
-import ProductCard from '@/components/ProductCard/ProductCard';
 import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
+import PieceRail from './PieceRail';
 import styles from './HomeCollections.module.css';
 
 const LOOK_SIZES =
   '(max-width: 767px) calc(100vw - 32px), (min-width: 1280px) 600px, calc((100vw - 80px) / 2)';
-const PIECE_SIZES =
-  '(max-width: 767px) 44vw, (min-width: 1280px) 198px, calc((100vw - 128px) / 6)';
 const CARD_SIZES =
   '(max-width: 767px) calc(50vw - 20px), (min-width: 1280px) 292px, calc((100vw - 112px) / 4)';
 
 /**
  * Home Collections section: the two highlighted collections as tall look
  * photos with their facts and three pieces beneath, then the shop's own card
- * art for every other collection. Pair items and facts arrive computed from
- * the live catalog by buildHomeCollections.
+ * art for every other collection. The pieces rail renders the first three and
+ * loads more from the server pool as the reader scrolls. Pair items and facts
+ * arrive computed from the live catalog by buildHomeCollections.
  */
 export default function HomeCollections({ pair = [], more = [] }) {
   if (pair.length === 0 && more.length === 0) return null;
@@ -43,23 +42,15 @@ export default function HomeCollections({ pair = [], more = [] }) {
                       localDerivatives
                     />
                     <span className={styles.fade} aria-hidden="true" />
-                    <span className={styles.overlay}>
+                    <div className={styles.overlay}>
                       {entry.tag ? <span className={styles.tag}>{entry.tag}</span> : null}
                       <h3 className={styles.lookHeading}>{entry.name}</h3>
                       {entry.facts ? <span className={styles.facts}>{entry.facts}</span> : null}
                       <span className={styles.shopLink}>{entry.cta}</span>
-                    </span>
+                    </div>
                   </Link>
 
-                  {entry.items.length > 0 ? (
-                    <div className={styles.pieces} aria-label={`${entry.name} pieces`}>
-                      {entry.items.map((product) => (
-                        <div key={product.sku} className={styles.piece}>
-                          <ProductCard product={product} variant="home" sizes={PIECE_SIZES} />
-                        </div>
-                      ))}
-                    </div>
-                  ) : null}
+                  <PieceRail items={entry.items} name={entry.name} />
                 </div>
               ))}
             </div>
