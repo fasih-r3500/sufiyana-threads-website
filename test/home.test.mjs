@@ -222,7 +222,7 @@ describe('home Featured best sellers from the store route (captain: New arrivals
     }
   });
 
-  test('a failed or missing route returns no best sellers, hiding the tab', async () => {
+  test('a failed or missing route returns no best sellers entries', async () => {
     const originalFetch = globalThis.fetch;
     globalThis.fetch = async () => new Response('not found', { status: 404 });
     try {

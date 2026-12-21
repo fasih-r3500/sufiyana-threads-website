@@ -163,12 +163,12 @@ lib/
     its end, so product images load only as cards arrive. View all goes to `/shop`.
   - **Collections**: Winter Collection 2026 and Season End Sale as two 4:5 look photos side
     by side with heading, live facts (count and lowest current and previous prices from the
-    collection's products), sale tag and Shop link over a dark fade. Three pieces sit under
-    each look photo, skipping pieces already in the Featured row (either tab); the look photo
-    is the first remaining piece with a photo, else any member piece with a photo, else the
-    collection crop. The piece rail carries up to 24 pieces of that collection and adds three
-    more as the reader scrolls close to the end. Phones stack the pair and put the pieces in
-    a peeking rail.
+    collection's products), sale tag and Shop link over a dark fade. The piece rail starts
+    with three pieces under each look photo, skipping the cards initially shown in the
+    Featured row (either tab); the look photo is the first remaining piece with a photo, else
+    any member piece with a photo, else the collection crop. The rail carries up to 24 pieces
+    of that collection and adds three more as the reader scrolls close to the end. Phones
+    stack the pair and put the pieces in a peeking rail.
   - **More collections**: every other collection with card art, in the shared collection
     order, as the shop's own card art at 1367:2048: four across on desktop, two by two on
     phones, with See all in the shop going to `/shop`.
