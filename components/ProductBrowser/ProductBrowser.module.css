@@ -320,7 +320,7 @@
   right: 0;
   bottom: 0;
   left: 0;
-  z-index: 45;
+  z-index: 1002;
   background: rgba(21, 17, 12, 0.38);
 }
 
@@ -330,7 +330,7 @@
   right: 0;
   bottom: 0;
   left: 0;
-  z-index: 46;
+  z-index: 1003;
   display: flex;
   flex-direction: column;
   background: var(--sufiyana-paper);
