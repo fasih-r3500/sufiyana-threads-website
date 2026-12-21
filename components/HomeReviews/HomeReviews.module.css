@@ -4,132 +4,8 @@
   color: var(--sufiyana-ink);
 }
 
-.inner {
-  width: 100%;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 32px;
-}
-
-.heading {
+.band .heading {
   margin: 0 0 20px;
-  text-align: center;
-  font-family: var(--font-marcellus), Georgia, serif;
-  font-size: 34px;
-  font-weight: 400;
-  line-height: 1.1;
-}
-
-.quote {
-  max-width: 760px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-/* Every quote sits in the same grid cell, so the stage is as tall as the
-   longest quote and stepping between reviews never moves the section below. */
-.stage {
-  display: grid;
-  overflow: hidden;
-}
-
-.slide {
-  grid-area: 1 / 1;
-  align-self: start;
-  padding: 0 4px;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(8px);
-  transition:
-    opacity 0.28s ease,
-    transform 0.28s ease,
-    visibility 0s linear 0.28s;
-}
-
-.slideActive {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-  transition:
-    opacity 0.28s ease,
-    transform 0.28s ease,
-    visibility 0s linear 0s;
-}
-
-.stars {
-  color: var(--sufiyana-gold);
-  font-size: 13px;
-  letter-spacing: 2px;
-}
-
-.text {
-  margin: 14px 0 0;
-  font-family: var(--font-marcellus), Georgia, serif;
-  font-size: 25px;
-  font-weight: 400;
-  line-height: 1.4;
-}
-
-.by {
-  margin: 16px 0 0;
-  font-size: 13px;
-}
-
-.by span {
-  color: var(--sufiyana-ink-muted);
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 22px;
-  color: var(--sufiyana-ink-muted);
-  font-size: 13px;
-}
-
-.arrow {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  place-items: center;
-  border: 1px solid var(--sufiyana-ink);
-  background: transparent;
-  color: var(--sufiyana-ink);
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.arrow:hover {
-  background: var(--sufiyana-ink);
-  color: #fff;
-}
-
-.arrow:active {
-  transform: scale(0.96);
-}
-
-.arrow:focus-visible {
-  outline: 2px solid var(--sufiyana-gold);
-  outline-offset: 2px;
-}
-
-.arrow svg {
-  width: 16px;
-  height: 16px;
-}
-
-.count {
-  min-width: 52px;
-}
-
-.empty {
-  margin: 0;
-  text-align: center;
-  color: var(--sufiyana-ink-muted);
-  font-size: 14px;
 }
 
 @media (max-width: 767px) {
@@ -137,32 +13,7 @@
     padding: 44px 0;
   }
 
-  .inner {
-    padding: 0 16px;
-  }
-
-  .heading {
+  .band .heading {
     margin-bottom: 16px;
-    font-size: 27px;
-  }
-
-  .text {
-    font-size: 20px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .slide,
-  .slideActive {
-    transform: none;
-    transition: none;
-  }
-
-  .arrow {
-    transition: none;
-  }
-
-  .arrow:active {
-    transform: none;
   }
 }

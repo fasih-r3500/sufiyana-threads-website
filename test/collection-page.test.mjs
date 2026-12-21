@@ -1,7 +1,7 @@
-// Intent: the collection page below the banner (captain's ST-59 Quiet index pick and
-// approved build spec: every piece on one page, kind tabs only where kinds mix, sort
-// only where prices differ, reviews own-first then shop newest from one limit=50
-// request, and More collections in the shared order with facts from the live catalog).
+// Intent: the collection page below the banner (the Quiet index design):
+// every piece on one page, kind tabs only where kinds mix, sort only where
+// prices differ, reviews own-first then shop newest from one limit=50
+// request, and More collections in the shared order with facts from the live catalog.
 // Review values below are synthetic placeholders, never live review content.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
