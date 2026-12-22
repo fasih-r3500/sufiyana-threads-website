@@ -41,6 +41,21 @@ describe('collection kinds and banner sentence from product data', () => {
     assert.equal(collectionKinds([]), '');
   });
 
+  test('confirmed hijab description lines make the Modest pieces hijabs in the banner', () => {
+    const md = catalog.collections.find((collection) => collection.id === 'MD');
+    const products = productsOf('MD');
+    const copy = collectionBannerCopy({
+      ...md,
+      name: 'Modest Collection',
+      products,
+      onSale: false,
+    });
+
+    assert.equal(collectionKinds(products), 'hijabs');
+    assert.equal(copy.line, 'Hijabs, hand embroidered. 3 pieces from PKR 8,900.');
+    assert.doesNotMatch(copy.line, /dupatta|kurti/i);
+  });
+
   test('a non-sale banner states kinds, count and lowest price from the products', () => {
     const ac26 = catalog.collections.find((collection) => collection.id === 'AC26');
     const copy = collectionBannerCopy({
