@@ -95,18 +95,14 @@
 .homeCard .imageWrap { aspect-ratio: 3 / 4; border-radius: 0; }
 .homeCard .image { object-position: center 22%; }
 .homeCard .saleBadge { top: 10px; left: 10px; right: auto; padding: 6px 9px; border-radius: 0; background: #b02025; font-size: 12px; font-weight: 600; letter-spacing: .02em; line-height: 1; }
-.homeCard .info { gap: 2px; padding-top: 10px; }
+.homeCard .info { gap: 3px; padding-top: 10px; }
 .homeCard .category { font-size: 12px; }
-.homeCard .name { font-family: var(--font-poppins), sans-serif; font-size: 14px; font-weight: 400; letter-spacing: 0; line-height: 1.35; }
-/* The collection page keeps the home card layout but shows the Cormorant name with its gold Urdu spelling. */
-.homeCard.homeSerifName .info { gap: 3px; }
-.homeCard.homeSerifName .name { font-family: var(--font-cormorant), Georgia, serif; font-size: 1.375rem; font-weight: 600; line-height: 1.1; letter-spacing: .005em; }
 .homeCard .price { color: var(--sufiyana-ink); font-size: 14px; font-weight: 500; }
 .homeCard .salePrice { color: #b02025; }
 .homeCard .oldPrice { margin-left: 6px; color: #9a9188; font-size: 13px; font-weight: 400; text-decoration: line-through; }
 
-@media(max-width: 767px){.homeCard .name,.homeCard .price{font-size:13px}
-.homeCard.homeSerifName .name{font-size:19px}
+@media(max-width: 767px){.homeCard .name{font-size:19px}
+.homeCard .price{font-size:13px}
 }
 
 @media(prefers-reduced-motion:reduce){.image{transition:none}

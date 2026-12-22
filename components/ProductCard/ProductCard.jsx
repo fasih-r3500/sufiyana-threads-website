@@ -30,8 +30,6 @@ const DEFAULT_SIZES = '(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw';
  * `variant="home"` is the redesigned home row card: square corners, a 3:4
  * photo, the square red "51% off" tag and the sale price before the struck
  * old price. The quick add behaviour and cart rules are the same on both.
- * `serifName` keeps that layout but draws the piece name in Cormorant with its
- * gold Urdu spelling, as the collection page shows it.
  */
 export default function ProductCard({
   product,
@@ -39,7 +37,6 @@ export default function ProductCard({
   eager = false,
   variant = 'default',
   sizes = DEFAULT_SIZES,
-  serifName = false,
 }) {
   const isHome = variant === 'home';
   const [primaryLoaded, setPrimaryLoaded] = useState(false);
@@ -144,7 +141,7 @@ export default function ProductCard({
 
   return (
     <article
-      className={`${styles.card} ${isHome ? styles.homeCard : ''} ${serifName ? styles.homeSerifName : ''} ${secondaryImage && secondaryLoaded ? styles.secondaryReady : ''} ${availability ? styles.cardWithStatusBadge : ''}`}
+      className={`${styles.card} ${isHome ? styles.homeCard : ''} ${secondaryImage && secondaryLoaded ? styles.secondaryReady : ''} ${availability ? styles.cardWithStatusBadge : ''}`}
       onPointerEnter={requestSecondary}
       onFocus={requestSecondary}
     >

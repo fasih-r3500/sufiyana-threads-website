@@ -199,7 +199,8 @@ lib/
     size chart, made-to-order and sold-out pieces on WhatsApp, and contact details), opening
     and closing through a height transition.
   - Home product cards use square corners, 3:4 photos, the square red discount tag, the type
-    line and the round quick add; headings are Marcellus in sentence case with no eyebrow
+    line, the Cormorant name with the gold Urdu spelling and the round quick add; headings
+    are Marcellus in sentence case with no eyebrow
     line; the section gap is 64 px on desktop and 44 px on phones, with no per-section reveal
     animation. New Arrival and Our Products are no longer on the home page.
 - The home hero shows three full-bleed photo slides in code order: Winter Collection 2026
