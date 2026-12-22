@@ -5,10 +5,10 @@ import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
 import Link from 'next/link';
 import ProductCard from '@/components/ProductCard/ProductCard';
 import { SALE_BANNER_TEXT, collectionBannerArt } from '@/lib/collections';
-import { collectionBannerCopy, productKindKey } from '@/lib/collection-banner';
+import { collectionBannerCopy } from '@/lib/collection-banner';
 import {
   COLLECTION_SORTS,
-  collectionKindGroups,
+  collectionFilterState,
   collectionPricesDiffer,
   sortCollectionProducts,
 } from '@/lib/collection-page';
@@ -26,11 +26,20 @@ const EMPTY_PRODUCTS = [];
  */
 export default function CollectionBrowser({ collection }) {
   const products = collection.products ?? EMPTY_PRODUCTS;
-  const kindGroups = useMemo(() => collectionKindGroups(products), [products]);
-  const showKinds = kindGroups.length > 1;
   const showSort = useMemo(() => collectionPricesDiffer(products), [products]);
   const [activeKind, setActiveKind] = useState('all');
   const [sort, setSort] = useState('newest');
+  const kindState = useMemo(
+    () => collectionFilterState(products, activeKind),
+    [products, activeKind],
+  );
+  const {
+    groups: kindGroups,
+    showKinds,
+    activeKind: activeKindValue,
+    products: filteredProducts,
+    emptyCollection,
+  } = kindState;
   const [sortOpen, setSortOpen] = useState(false);
   const sortRef = useRef(null);
   const sortButtonRef = useRef(null);
@@ -54,14 +63,10 @@ export default function CollectionBrowser({ collection }) {
     };
   }, [sortOpen]);
 
-  const activeKindValue = showKinds ? activeKind : 'all';
-  const visible = useMemo(() => {
-    const filtered =
-      activeKindValue === 'all'
-        ? products
-        : products.filter((product) => productKindKey(product) === activeKindValue);
-    return sortCollectionProducts(filtered, showSort ? sort : 'newest');
-  }, [products, activeKindValue, showSort, sort]);
+  const visible = useMemo(
+    () => sortCollectionProducts(filteredProducts, showSort ? sort : 'newest'),
+    [filteredProducts, showSort, sort],
+  );
 
   const banner = collectionBannerArt(collection);
   const bannerCopy = collectionBannerCopy(collection);
@@ -106,7 +111,7 @@ export default function CollectionBrowser({ collection }) {
 
         {!banner ? <h2 className={styles.heading}>{collection.name}</h2> : null}
 
-        {products.length === 0 ? (
+        {emptyCollection ? (
           <div className={styles.emptyCollection}>
             <div className={styles.emptyContent}>
               <p className={styles.emptyEyebrow}>Coming soon</p>
