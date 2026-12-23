@@ -110,6 +110,7 @@ lib/
   media.js                  rewrites stored media URLs onto the media host and maps them to pre-built derivatives
   meta/                     Meta Pixel and Conversions API payloads, consent, client and server senders
   site.js, whatsapp.js      site constants, WhatsApp deep links
+  whatsapp-line.js          when the floating WhatsApp label may show its line by itself
 ```
 
 ## Store data rules

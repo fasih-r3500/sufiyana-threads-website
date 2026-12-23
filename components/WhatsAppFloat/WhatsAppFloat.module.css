@@ -1,113 +1,101 @@
-.float {
-  position:relative;
-  z-index:30;
-  display:flex;
-  align-items:center;
-  gap:.65rem;
-  min-height:3.6rem;
-  border-radius:9999px;
-  color:#174b31;
-  text-decoration:none
+/* A strip of the shop's paper on the right edge of the screen. At rest only its
+   first --tab pixels show, with the icon; the line is the rest of the same
+   strip, moved in with a transform so nothing on the page reflows. */
+.label {
+  --tab: 32px;
+  --icon: 20px;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 60px;
+  border: 1px solid var(--sufiyana-gold);
+  border-right: 0;
+  background: var(--sufiyana-paper);
+  color: var(--sufiyana-ink);
+  box-shadow: 0 3px 10px #2b241c1f;
+  text-decoration: none;
+  white-space: nowrap;
+  transform: translateX(calc(100% - var(--tab)));
+  transition: transform .42s cubic-bezier(.22, .8, .24, 1), background-color .18s ease, border-color .18s ease, color .18s ease;
+  -webkit-tap-highlight-color: transparent;
 }
-.float:hover .circle {
-  transform:scale(1.06);
-  box-shadow:0 6px 18px #00000047
-}
-.float:focus-visible {
-  outline:3px solid #0e6b3a;
-  outline-offset:3px
-}
+
 .icon {
-  width:2rem;
-  height:2rem
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  /* Centred in the part that shows, after the strip's 1px left border. */
+  margin: 0 calc((var(--tab) - 1px - var(--icon)) / 2);
+  color: #0e6b3a;
+  transition: color .18s ease;
 }
-.circle {
-  position:relative;
-  z-index:1;
-  display:grid;
-  place-items:center;
-  flex:none;
-  width:3.6rem;
-  height:3.6rem;
-  border-radius:50%;
-  background:#0e6b3a;
-  color:#fff;
-  box-shadow:0 4px 14px #00000038;
-  transition:transform .18s ease,box-shadow .18s ease
+
+.line {
+  padding: 0 1.1rem 0 .5rem;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
 }
-.prompt {
-  position:absolute;
-  top:50%;
-  right:calc(100% + .65rem);
-  box-sizing:border-box;
-  display:grid;
-  place-items:center;
-  width:min(14rem,calc(100vw - 6.25rem));
-  min-height:3rem;
-  padding:.65rem .9rem;
-  border-radius:9999px;
-  background:#fff;
-  box-shadow:0 3px 14px #00000026;
-  font-size:.84rem;
-  font-weight:600;
-  text-align:center;
-  line-height:1.3;
-  white-space:normal;
-  transform:translate(0,-50%);
-  transform-origin:right center;
-  animation:prompt-peek 12s ease-in-out infinite
+
+.out {
+  transform: none;
 }
-@keyframes prompt-peek {
-  0% {
-    opacity:0;
-    visibility:hidden;
-    transform:translate(3.5rem,-50%) scale(.85)
+
+.label:focus-visible {
+  transform: none;
+  outline: 2px solid var(--sufiyana-gold);
+  outline-offset: 3px;
+}
+
+.label:focus-visible,
+.label:active {
+  border-color: var(--sufiyana-ink);
+  background: var(--sufiyana-ink);
+  color: var(--sufiyana-paper);
+}
+
+.label:focus-visible .icon,
+.label:active .icon {
+  color: inherit;
+}
+
+/* A fine pointer is asked for as well, because some touch phones claim to hover
+   and would leave the strip out after a tap. */
+@media (hover: hover) and (pointer: fine) {
+  .label:hover {
+    border-color: var(--sufiyana-ink);
+    background: var(--sufiyana-ink);
+    color: var(--sufiyana-paper);
+    transform: none;
   }
-  4% {
-    opacity:0;
-    visibility:hidden;
-    transform:translate(3.5rem,-50%) scale(.85)
+
+  .label:hover .icon {
+    color: inherit;
   }
-  8% {
-    opacity:1;
-    visibility:visible;
-    transform:translate(0,-50%) scale(1)
-  }
-  42% {
-    opacity:1;
-    visibility:visible;
-    transform:translate(0,-50%) scale(1)
-  }
-  46% {
-    opacity:0;
-    visibility:hidden;
-    transform:translate(3.5rem,-50%) scale(.85)
-  }
-  100% {
-    opacity:0;
-    visibility:hidden;
-    transform:translate(3.5rem,-50%) scale(.85)
+
+  .label:active {
+    border-color: #1c1712;
+    background: #1c1712;
+    transform: translateX(3px);
   }
 }
-@media(max-width:640px) {
-  .float {
-    min-height:3.35rem
-  }
-  .circle {
-    width:3.35rem;
-    height:3.35rem
-  }
-  .prompt {
-    font-size:.78rem
+
+@media (max-width: 767px) {
+  .label {
+    --tab: 24px;
+    --icon: 16px;
   }
 }
-@media(prefers-reduced-motion:reduce) {
-  .prompt {
-    animation:none
+
+@media (prefers-reduced-motion: reduce) {
+  .label,
+  .icon {
+    transition: none;
   }
 }
+
 @media print {
-  .float {
-    display:none
+  .label {
+    display: none;
   }
 }

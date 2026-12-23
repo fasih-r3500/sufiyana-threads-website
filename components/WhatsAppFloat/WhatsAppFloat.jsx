@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { whatsappEnabled, whatsappUrl } from '@/lib/whatsapp';
+import { LINE_OUT_MS, lineHasRoom, lineMayOpen } from '@/lib/whatsapp-line';
 import { trackContact } from '@/lib/meta/client';
 import styles from './WhatsAppFloat.module.css';
 
@@ -13,38 +14,154 @@ const WhatsAppIcon = () => (
 
 const GREETING = "Hello Sufiyana Threads! I'm browsing your store and have a question.";
 
-/** Each peek cycle shows one prompt; reduced motion keeps the first prompt still. */
-const PROMPTS = ['Talk to our team', 'Talk to a brand ambassador'];
+/** One of these is picked at random for each visit. */
+const LINES = ['Talk to our team', 'Talk to a brand ambassador'];
+
+/* Session storage lasts as long as the browser tab, which is what one visit means here. */
+const WORDING_KEY = 'sufiyana-whatsapp-wording';
+const GREETED_KEY = 'sufiyana-whatsapp-greeted';
+
+const CHECK_EVERY_MS = 200;
+
+function visitWording() {
+  try {
+    const kept = window.sessionStorage.getItem(WORDING_KEY);
+    if (kept !== null) return LINES[kept] ? Number(kept) : 0;
+    const picked = Math.floor(Math.random() * LINES.length);
+    window.sessionStorage.setItem(WORDING_KEY, String(picked));
+    return picked;
+  } catch {
+    return 0;
+  }
+}
+
+const wordingNeverChanges = () => () => {};
+
+/** Blocked storage counts as greeted: without it the line would repeat on every page load. */
+function visitGreeted() {
+  try {
+    return window.sessionStorage.getItem(GREETED_KEY) === '1';
+  } catch {
+    return true;
+  }
+}
+
+/** False when the browser refuses the write, as it does when its storage is full. */
+function rememberGreeted() {
+  try {
+    window.sessionStorage.setItem(GREETED_KEY, '1');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Real buttons, form fields, and links drawn as buttons: a fill or an outline, and no photo. */
+function visibleButtons(label) {
+  return [...document.querySelectorAll('button, input, select, textarea, a')]
+    .filter((element) => {
+      if (element === label) return false;
+      if (element.tagName === 'A') {
+        if (element.querySelector('img')) return false;
+        const { backgroundColor, borderTopWidth } = getComputedStyle(element);
+        if (backgroundColor === 'rgba(0, 0, 0, 0)' && borderTopWidth === '0px') return false;
+      }
+      // Add boxes stay in the page at zero opacity until their card is hovered. A browser
+      // without checkVisibility counts them as visible, so the line waits instead of covering one.
+      return element.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) ?? true;
+    })
+    .map((element) => element.getBoundingClientRect());
+}
+
+function readPage(label) {
+  return {
+    pathname: window.location.pathname,
+    reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    tabHidden: document.hidden,
+    // The bag, the phone menu and the filter sheet lock the body's scrolling while open.
+    panelOpen:
+      document.body.style.overflow === 'hidden' ||
+      document.querySelector('[role="dialog"]:not([aria-hidden="true"]), [role="menu"]') !== null,
+    // The wrapper keeps the strip's open position while the label itself is moved aside.
+    line: label.parentElement.getBoundingClientRect(),
+    findButtons: () => visibleButtons(label),
+  };
+}
+
+/** Brings the line out once per visit, and back in after a moment or as soon as the page moves. */
+function useVisitLine(labelRef) {
+  const [out, setOut] = useState(false);
+
+  useEffect(() => {
+    if (!labelRef.current || visitGreeted()) return undefined;
+
+    let inViewSince = performance.now();
+    let stillSince = inViewSince;
+    let outSince = null;
+
+    const stop = () => {
+      window.clearInterval(timer);
+      window.removeEventListener('scroll', onScroll);
+    };
+    const putBack = () => {
+      stop();
+      setOut(false);
+    };
+    const onScroll = () => {
+      if (outSince !== null) putBack();
+      else stillSince = performance.now();
+    };
+    const check = () => {
+      const now = performance.now();
+      const page = readPage(labelRef.current);
+      if (outSince !== null) {
+        if (now - outSince >= LINE_OUT_MS || !lineHasRoom(page)) putBack();
+        return;
+      }
+      if (page.tabHidden) inViewSince = now;
+      if (!lineHasRoom(page)) stillSince = now;
+      if (!lineMayOpen({ ...page, inViewFor: now - inViewSince, stillFor: now - stillSince })) return;
+      if (!rememberGreeted()) {
+        stop();
+        return;
+      }
+      outSince = now;
+      setOut(true);
+    };
+
+    const timer = window.setInterval(check, CHECK_EVERY_MS);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return stop;
+  }, [labelRef]);
+
+  return out;
+}
 
 /**
- * Floating WhatsApp button. Renders only when NEXT_PUBLIC_WHATSAPP_NUMBER is
- * configured, so the deployed site controls the number through configuration.
+ * Floating WhatsApp label on the right edge of the screen. Renders only when
+ * NEXT_PUBLIC_WHATSAPP_NUMBER is configured, so the deployed site controls the
+ * number through configuration.
  */
 export default function WhatsAppFloat() {
-  const [promptIndex, setPromptIndex] = useState(0);
+  const labelRef = useRef(null);
+  const wording = useSyncExternalStore(wordingNeverChanges, visitWording, () => 0);
+  const out = useVisitLine(labelRef);
 
   if (!whatsappEnabled) return null;
 
-  // The animation boundary lands while the line is hidden, so the message swaps unseen.
   return (
     <a
+      ref={labelRef}
       href={whatsappUrl(GREETING)}
       target="_blank"
       rel="noopener noreferrer"
-      className={styles.float}
+      className={out ? `${styles.label} ${styles.out}` : styles.label}
       aria-label="Chat with us on WhatsApp"
-      title="Chat with us on WhatsApp"
       onClick={() => trackContact('floating_whatsapp')}
     >
-      <span
-        className={styles.prompt}
-        aria-hidden="true"
-        onAnimationIteration={() => setPromptIndex((index) => (index + 1) % PROMPTS.length)}
-      >
-        {PROMPTS[promptIndex]}
-      </span>
-      <span className={styles.circle}>
-        <WhatsAppIcon />
+      <WhatsAppIcon />
+      <span className={styles.line} aria-hidden="true">
+        {LINES[wording]}
       </span>
     </a>
   );
