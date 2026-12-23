@@ -726,7 +726,7 @@ export default function ProductView({
                   </span>
                 </p>
               ) : null}
-              <div className={styles.reviewList}>
+              <div className={styles.reviewList} data-count={reviews.length}>
                 {reviews.map((review) => (
                   <article key={review.id} className={styles.reviewCard}>
                     <span
