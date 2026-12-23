@@ -62,11 +62,11 @@
 
 .mainImageArea{position:relative;flex:1;min-width:0}
 
-.mainImage{position:relative;width:100%;aspect-ratio:4 / 5;height:auto;border:1px solid var(--sufiyana-line);border-radius:var(--sufiyana-radius-card);background:transparent;overflow:hidden}
+.mainImage{position:relative;width:100%;aspect-ratio:4 / 5;height:auto;border:1px solid #6b563a;border-radius:var(--sufiyana-radius-card);background:radial-gradient(120% 95% at 50% 10%, #403428 0%, #2b241c 55%, #1e1813 100%);box-shadow:inset 0 0 0 1px #ffffff0d, 0 18px 36px -26px #1a130bcc;overflow:hidden}
 
-.mainImageBackdrop{object-fit:cover;object-position:center 38%;filter:blur(20px);transform:scale(1.16);z-index:0;pointer-events:none}
+.mainImage::after{content:"";position:absolute;inset:.45rem;border:1px solid #d4af6a8c;border-radius:calc(var(--sufiyana-radius-card) - 5px);pointer-events:none;z-index:2}
 
-.mainImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;opacity:0;transition:opacity .25s ease;z-index:1}
+.mainImg{position:absolute;inset:0;width:100%;height:100%;padding:clamp(.85rem, 4.5%, 1.35rem);object-fit:contain;object-position:center;opacity:0;transition:opacity .25s ease;z-index:1;filter:drop-shadow(0 0 1px #d4af6a) drop-shadow(0 14px 22px #140e09b3)}
 
 .mainImgLoaded{opacity:1}
 
@@ -254,7 +254,7 @@
 
 .saleTag{display:inline-block;background:#b0322d;color:#fff;font-size:.55em;font-weight:600;letter-spacing:.12em;padding:.2em .7em;margin-left:.7em;vertical-align:middle}
 
-.imageSaleBadge{position:absolute;top:.75rem;left:.75rem;z-index:3;padding:.4rem .7rem;background:#b02025;color:#fff;font-size:.75rem;font-weight:700}
+.imageSaleBadge{position:absolute;top:.75rem;left:.75rem;z-index:3;padding:.4rem .7rem;background:#b02025;color:#fff;font-size:.75rem;font-weight:700;box-shadow:0 2px 10px #00000040}
 
 .availabilityIn{color:#2e6b3f;font-size:.85rem;letter-spacing:.06em;margin:.6rem 0 0}
 

@@ -221,20 +221,10 @@ export default function ProductView({ product, reviews = [], rating = null }) {
           <div className={styles.mainImageArea}>
             {/* The frame stays at its CSS 4/5 ratio: resizing it to the loaded image
                 moves the thumbnails below it and shows as a layout shift on phones.
-                The contained main photo keeps tall garments uncropped, and a blurred
-                copy fills the side spaces the photo does not reach. */}
+                The contained main photo sits uncropped on the ink matte so tall
+                garments keep their full length inside the fixed frame. */}
             <div className={styles.mainImage}>
               {saleBadge ? <span className={styles.imageSaleBadge}>{saleBadge}</span> : null}
-              <ResponsiveImage
-                src={images[selectedImage]}
-                alt=""
-                aria-hidden="true"
-                fill
-                sizes="(max-width: 768px) calc(100vw - 2.5rem), 550px"
-                className={styles.mainImageBackdrop}
-                loading="eager"
-                fetchPriority="low"
-              />
               {images[selectedImage] === '/suit.png' ? (
                 <Image
                   ref={mainImage}
