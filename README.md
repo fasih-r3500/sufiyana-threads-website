@@ -126,8 +126,10 @@ lib/
 - The product page follows the Bag bar layout: a 660 px swipe gallery with photo count and a
   bottom bar pinned on phones (thumbnail, name, sizes, price, stock and button on desktop;
   two made-to-order buttons at zero stock with Made for you steps under the photos). Gallery
-  photos stay uncropped on the sand ground until the shared product photo frame is chosen.
-  The sand tile shows the collection link, name, Urdu name, subtitle, always-open Fabric and
+  photos run edge to edge on phones at each photo's own height, and sit in the approved
+  three-column grid on desktop, each whole at its own shape; nothing is cropped, padded,
+  blurred or placed on a coloured ground. The sand tile shows the collection link, name,
+  Urdu name, subtitle, always-open Fabric and
   embroidery from `metadata.product_details` (`fabric`, `embroidery`) plus Pieces from
   recognized 2- or 3-piece suit product types, a Description row remembered on the device, a
   folded Size guide row with the product or collection size chart and the default garment

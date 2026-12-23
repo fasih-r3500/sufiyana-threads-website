@@ -26,13 +26,13 @@
 .gallery {
   position: relative;
   width: 100%;
-  background: var(--sand);
+  background: transparent;
 }
 
 .track {
   position: relative;
   display: flex;
-  aspect-ratio: 390 / 660;
+  aspect-ratio: var(--frame-ratio, 2 / 3);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -49,10 +49,10 @@
   height: 100%;
   overflow: hidden;
   scroll-snap-align: start;
-  background: var(--sand);
+  background: transparent;
 }
 
-/* The full photo stays uncropped until the shared gallery frame is chosen. */
+/* The photo fills the gallery at its own shape, with nothing cropped or padded. */
 .slideImage {
   position: absolute;
   inset: 0;
@@ -65,7 +65,7 @@
 }
 
 .videoSlide {
-  background: var(--sand);
+  background: transparent;
 }
 
 .videoOverlay {
@@ -138,7 +138,7 @@
   place-items: center;
   margin: 0;
   padding: 16px;
-  color: #fff;
+  color: var(--ink);
   text-align: center;
 }
 
@@ -901,6 +901,7 @@
   .track {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
     gap: 8px;
     aspect-ratio: auto;
     overflow: visible;
@@ -910,7 +911,7 @@
     flex: none;
     width: auto;
     height: auto;
-    aspect-ratio: 3 / 4;
+    aspect-ratio: var(--slide-ratio, 2 / 3);
   }
 
   .count,

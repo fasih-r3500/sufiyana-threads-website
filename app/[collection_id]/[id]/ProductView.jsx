@@ -34,6 +34,7 @@ import {
 import styles from './ProductDetail.module.css';
 
 const GALLERY_SIZES = '(max-width: 767px) 100vw, (min-width: 1280px) 410px, 33vw';
+const USUAL_PHOTO_RATIO = 2 / 3;
 const MORE_CARD_SIZES =
   '(max-width: 767px) calc(50vw - 22px), (min-width: 1280px) 286px, calc((100vw - 136px) / 4)';
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -88,6 +89,7 @@ function MadeForYouSteps() {
 
 export default function ProductView({
   product,
+  photoRatios = [],
   reviews = [],
   rating = null,
   moreProducts = [],
@@ -128,6 +130,7 @@ export default function ProductView({
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [deliveryOpen, setDeliveryOpen] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [loadedRatios, setLoadedRatios] = useState({});
   const [videoMode, setVideoMode] = useState('cover');
   const [videoSrc, setVideoSrc] = useState(null);
   const [videoMuted, setVideoMuted] = useState(true);
@@ -223,6 +226,55 @@ export default function ProductView({
     const index = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
     setActiveSlide(Math.max(0, Math.min(slides.length - 1, index)));
   };
+
+  const measuredRatio = (value) =>
+    typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
+  const slideRatioFor = (slide, index) => {
+    if (slide.type === 'video') {
+      // Server ratios cover product.images in order, with the video poster last when present.
+      if (videoMode === 'playing' && videoSrc) {
+        return (
+          measuredRatio(loadedRatios[videoSrc]) ??
+          measuredRatio(photoRatios[images.length]) ??
+          measuredRatio(loadedRatios[video?.poster]) ??
+          null
+        );
+      }
+      return (
+        measuredRatio(photoRatios[images.length]) ??
+        measuredRatio(loadedRatios[video?.poster]) ??
+        null
+      );
+    }
+    return (
+      measuredRatio(photoRatios[slide.index]) ??
+      measuredRatio(loadedRatios[slide.src]) ??
+      null
+    );
+  };
+  const slideRatios = slides.map((slide, index) => slideRatioFor(slide, index));
+  const frameRatio = slideRatios[activeSlide] ?? USUAL_PHOTO_RATIO;
+
+  const rememberRatio = (src, node) => {
+    const width = node?.naturalWidth || node?.videoWidth;
+    const height = node?.naturalHeight || node?.videoHeight;
+    if (!src || !width || !height) return;
+    const ratio = width / height;
+    setLoadedRatios((previous) =>
+      previous[src] && Math.abs(previous[src] - ratio) < 0.0001
+        ? previous
+        : { ...previous, [src]: ratio },
+    );
+  };
+
+  // An eager or cached image can finish before hydration, so onLoad never fires.
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.querySelectorAll('img').forEach((img) => {
+      if (img.complete) rememberRatio(img.getAttribute('src'), img);
+    });
+  }, []);
 
   const jumpToVideo = () => {
     const track = trackRef.current;
@@ -331,6 +383,7 @@ export default function ProductView({
       <div
         key="video-slide"
         className={`${styles.slide} ${styles.videoSlide}`}
+        style={{ '--slide-ratio': slideRatios[videoIndex] ?? USUAL_PHOTO_RATIO }}
         data-video-slide
       >
         {videoMode === 'cover' ? (
@@ -343,6 +396,7 @@ export default function ProductView({
               className={styles.slideImage}
               loading="eager"
               fetchPriority="high"
+              onLoad={(event) => rememberRatio(video.poster, event.currentTarget)}
             />
             <button
               type="button"
@@ -368,6 +422,7 @@ export default function ProductView({
               playsInline
               muted
               preload="metadata"
+              onLoadedMetadata={(event) => rememberRatio(videoSrc, event.currentTarget)}
               onVolumeChange={(event) => setVideoMuted(event.currentTarget.muted)}
               aria-label={`${name} product video`}
             />
@@ -399,6 +454,7 @@ export default function ProductView({
           <div
             ref={trackRef}
             className={styles.track}
+            style={{ '--frame-ratio': frameRatio }}
             onScroll={handleTrackScroll}
             tabIndex={0}
             aria-label={`${name} photos, swipe to see more`}
@@ -406,9 +462,11 @@ export default function ProductView({
             {slides.map((slide, index) => {
               if (slide.type === 'video') return videoSlide();
               return (
-                <div key={`${slide.src}-${index}`} className={styles.slide}>
-                  {/* The whole garment stays uncropped in the gallery; the shared
-                      frame look waits on the chosen gallery finish. */}
+                <div
+                  key={`${slide.src}-${index}`}
+                  className={styles.slide}
+                  style={{ '--slide-ratio': slideRatios[index] ?? USUAL_PHOTO_RATIO }}
+                >
                   <ResponsiveImage
                     src={slide.src}
                     alt={`${name} ${slide.index + 1}`}
@@ -418,6 +476,7 @@ export default function ProductView({
                     preload={slide.index === 0}
                     loading={slide.index === 0 ? 'eager' : 'lazy'}
                     fetchPriority={slide.index === 0 ? 'high' : 'auto'}
+                    onLoad={(event) => rememberRatio(slide.src, event.currentTarget)}
                   />
                   {slide.index === 0 && video && activeSlide !== videoIndex ? (
                     <button type="button" className={styles.videoChip} onClick={jumpToVideo}>
