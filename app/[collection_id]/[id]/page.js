@@ -1,9 +1,17 @@
 import { notFound } from 'next/navigation';
 import StoreUnavailable from '@/components/StoreState/StoreUnavailable';
-import { getAllProducts, getCatalog, getProduct, getReviewsForSku } from '@/lib/catalog';
+import {
+  getAllProducts,
+  getCatalog,
+  getProduct,
+  getProductsByCollection,
+  getReviewsForSku,
+} from '@/lib/catalog';
 import { SHOP_SEGMENT, productLabel, productPath } from '@/lib/display';
+import { moreFromCollection, productVideo } from '@/lib/product-page';
 import { measurePhotoRatios } from '@/lib/photo-shapes';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
+import HomeCraft from '@/components/HomeCraft/HomeCraft';
 import ProductView from './ProductView';
 import styles from './ProductDetail.module.css';
 
@@ -69,10 +77,19 @@ export default async function ProductPage({ params }) {
 
   // Reviews and rating come from the review route; `rating` is null when a
   // product has no reviews, and nothing falls back to the imported numbers.
+  // Photo shapes come from the server so the gallery holds each photo's space
+  // before it loads; the video poster follows product.images in the same order.
+  const productImages = product.images.length > 0 ? product.images : ['/suit.png'];
+  const video = productVideo(product);
+  const photoUrls = video ? [...productImages, video.poster] : productImages;
   const [{ reviews, rating }, photoRatios] = await Promise.all([
     getReviewsForSku(product.sku),
-    measurePhotoRatios(product.images),
+    measurePhotoRatios(photoUrls),
   ]);
+  const collectionProducts = product.collectionId
+    ? await getProductsByCollection(product.collectionId)
+    : [];
+  const moreProducts = moreFromCollection({ product, products: collectionProducts });
   const path = productPath(product);
 
   const jsonLd = {
@@ -110,7 +127,15 @@ export default async function ProductPage({ params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <ProductView product={product} photoRatios={photoRatios} reviews={reviews} rating={rating} />
+      <ProductView
+        key={product.sku}
+        product={product}
+        photoRatios={photoRatios}
+        reviews={reviews}
+        rating={rating}
+        moreProducts={moreProducts}
+        craft={<HomeCraft />}
+      />
     </>
   );
 }

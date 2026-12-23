@@ -75,7 +75,7 @@ app/
   checkout/                 address, delivery, payment, order placement
   checkout/confirmation/    order reference, next steps and the WhatsApp hand-off
   [collection_id]/          collection listing (Quiet index grid, kind tabs, sort, end sections)
-  [collection_id]/[id]/     product detail (gallery, sizes, size chart, stock state, add to bag, reviews)
+  [collection_id]/[id]/     product detail (Bag bar gallery, garment details, Description, Size guide, delivery and payment, product video, stock state, add to bag, reviews)
   robots.js, sitemap.js     SEO
 components/                 one folder per UI component, with its CSS Module
   ResponsiveImage/           picture element for AVIF/WebP derivatives with original fallback
@@ -123,6 +123,22 @@ lib/
 - A product whose variants allow backorder with an empty inventory pool renders as
   **made to order**; a product at zero stock without backorder renders as **sold out**. Both
   states show on the product card and the product page.
+- The product page follows the Bag bar layout: a full-width swipe gallery with photo count
+  and a bottom bar pinned on phones (thumbnail, name, sizes, price, stock and button on
+  desktop; two made-to-order buttons at zero stock with Made for you steps under the
+  photos). Gallery photos run edge to edge on phones at each photo's own height, and sit in
+  the approved three-column grid on desktop, each whole at its own shape; nothing is
+  cropped, padded, blurred or placed on a coloured ground. Photo shapes are measured on the
+  server through `lib/photo-shapes.js` so each photo's space is held before it loads. The
+  sand tile shows the collection link, name, Urdu name, subtitle, always-open Fabric and
+  embroidery from `metadata.product_details` (`fabric`, `embroidery`) plus Pieces from
+  recognized 2- or 3-piece suit product types, a Description row remembered on the device, a
+  folded Size guide row with the product or collection size chart and the default garment
+  measurements table, a folded Delivery and payment row, the WhatsApp link and the product
+  code. Disclaimer, reviews, More from the collection, HomeCraft and the footer follow. A
+  piece with `metadata.video_url` (and optional `video_poster_url`) shows its video second in
+  the gallery behind a Video chip; nothing loads before the tap, then it plays muted with an
+  unmute control.
 - The cart, delivery options and payment methods are read from the store every time. Prices,
   line totals and the order total are displayed from the cart/order object the store returned;
   the browser never calculates a price or assumes free delivery.
@@ -198,8 +214,8 @@ lib/
     looped on phones and computers, but only after the page has loaded and the film is
     within about one screen of view. It pauses off screen or in a hidden tab and keeps a
     visible play/pause button; reduced motion, data saver, 2G or 3G and browsers that
-    refuse autoplay keep the poster with a play button. The About page's origins film and
-    product videos keep the stricter `useDeferredVideo` rule.
+    refuse autoplay keep the poster with a play button. The About page's origins film keeps
+    the stricter `useDeferredVideo` rule.
   - **Customer reviews**: one large quote at a time from the review route with previous and
     next controls. All quotes share one grid cell so the section keeps the tallest quote's
     height and the active quote fades in without resizing the section. **Questions**: seven
@@ -330,9 +346,9 @@ What changed, and why:
 - **The About film uses the same single-source policy**: 6,305,624 B → 4,257,126 B (720-tall
   H.264), 2,600,175 B (720-tall WebM) and a 360-wide pair for phones (1,962,735 B MP4 /
   1,465,226 B WebM), chosen once rather than by media-query sources.
-- **The product page's craft banner has its own clip** (3 s, 240 px, 62 KB) instead of loading
-  the hero film in a 120 px thumbnail; it is click-to-play on every device, and its toggle
-  button follows the video's real state.
+- **A product's own video loads only after a tap**: `metadata.video_url` and
+  `metadata.video_poster_url` put the clip second in the product gallery behind a Video chip;
+  it plays muted with an unmute control and the old craft banner clip is gone.
 - **Photos and posters are pre-encoded to AVIF and WebP**; the first home hero slide photo is
   preloaded as its AVIF srcset with `fetchpriority="high"`, and the Header logo no longer
   inserts a preload link.
@@ -423,8 +439,8 @@ reached only from Server Components and Server Actions.
 
 What the flow does:
 
-- **Add to bag and quantity changes** on the product page, on every product card, in the
-  drawer and on `/cart`. A card's quick-add control appears on hover or keyboard focus on a
+- **Add to bag** on the product page and on every product card, and **quantity changes** in
+  the drawer and on `/cart`. A card's quick-add control appears on hover or keyboard focus on a
   pointer device and is always visible on touch screens; a product with more than one size
   offers its sizes first and sends the chosen variant. Requested quantities are clamped to
   1–10 and updated through the store's line-item routes.

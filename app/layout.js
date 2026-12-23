@@ -57,7 +57,7 @@ export default function RootLayout({ children }) {
         <div className={floating.consent}>
           <MarketingConsent />
         </div>
-        <div className={floating.whatsapp}>
+        <div className={floating.whatsapp} data-whatsapp-float>
           <WhatsAppFloat />
         </div>
       </body>
