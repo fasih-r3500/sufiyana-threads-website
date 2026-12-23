@@ -189,10 +189,16 @@ lib/
   - **How each piece is made**: a sand band with its left-aligned heading, the three making
     steps on a gold line (fabrics curated from all over Pakistan, embroidery by hand, delivery
     across Pakistan, UK, USA, Canada, Qatar, UAE and more), then the framed hand embroidery
-    film (`public/videos/hero-720` on desktop, `hero-720w` on phones, through
-    `useDeferredVideo`) beside The hands behind every thread (the founder's story as a young
+    film (the media host's `videos/embroidery-film-phone.mp4` for phones and
+    `videos/embroidery-film-720.mp4` for computers, with matching WebP posters)
+    beside The hands behind every thread (the founder's story as a young
     widow in iddat), the About page's Urdu line with its English line, and Read our story to
-    `/about`.
+    `/about`. The embroidery film has its own playback policy: it plays muted, inline and
+    looped on phones and computers, but only after the page has loaded and the film is
+    within about one screen of view. It pauses off screen or in a hidden tab and keeps a
+    visible play/pause button; reduced motion, data saver, 2G or 3G and browsers that
+    refuse autoplay keep the poster with a play button. The About page's origins film and
+    product videos keep the stricter `useDeferredVideo` rule.
   - **Customer reviews**: one large quote at a time from the review route with previous and
     next controls. All quotes share one grid cell so the section keeps the tallest quote's
     height and the active quote fades in without resizing the section. **Questions**: seven
