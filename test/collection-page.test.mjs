@@ -16,6 +16,7 @@ const fixture = JSON.parse(
 
 const { catalogFromStore } = await import('../lib/store.js');
 const {
+  collectionFilterState,
   collectionKindGroups,
   collectionPricesDiffer,
   collectionReviewSubheading,
@@ -51,6 +52,69 @@ describe('collection page kind tabs appear only where kinds mix', () => {
 
   test('a collection with no products has no kind groups', () => {
     assert.deepEqual(collectionKindGroups([]), []);
+  });
+
+  test('labels use singular or plural words for each kind present', () => {
+    const groups = collectionKindGroups([
+      { category: '2-PIECE-SUIT' },
+      { category: '3-PIECE-SUIT' },
+      { category: '3-PIECE-SUIT' },
+      { category: 'KURTI' },
+      { category: 'DUPATTA' },
+      { category: 'DUPATTA' },
+    ]);
+
+    assert.deepEqual(groups, [
+      { key: '2-PIECE-SUIT', count: 1, label: '2-piece suit' },
+      { key: '3-PIECE-SUIT', count: 2, label: '3-piece suits' },
+      { key: 'KURTI', count: 1, label: 'Kurti' },
+      { key: 'DUPATTA', count: 2, label: 'Dupattas' },
+    ]);
+  });
+});
+
+describe('collection page kind filter state', () => {
+  test('filtering by a present kind keeps only that kind\'s pieces', () => {
+    const state = collectionFilterState(membersOf('SC26'), '3-PIECE-SUIT');
+
+    assert.equal(state.showKinds, true);
+    assert.equal(state.activeKind, '3-PIECE-SUIT');
+    assert.deepEqual(
+      state.products.map((product) => product.sku),
+      ['ST-SC26-044'],
+    );
+    assert.equal(state.emptyCollection, false);
+  });
+
+  test('a kind selection that matches no piece falls back to All for a non-empty collection', () => {
+    const state = collectionFilterState(membersOf('SC26'), 'KURTI');
+
+    assert.equal(state.activeKind, 'all');
+    assert.equal(state.showKinds, true);
+    assert.deepEqual(
+      state.products.map((product) => product.sku),
+      ['ST-SC26-051', 'ST-SC26-048', 'ST-SC26-044'],
+    );
+    assert.equal(state.emptyCollection, false);
+  });
+
+  test('a single-kind collection hides tabs and shows all pieces even with a stale selection', () => {
+    const state = collectionFilterState(membersOf('MD'), '2-PIECE-SUIT');
+
+    assert.equal(state.showKinds, false);
+    assert.equal(state.activeKind, 'all');
+    assert.equal(state.products.length, 3);
+    assert.equal(state.emptyCollection, false);
+  });
+
+  test('only a collection with zero pieces is marked empty', () => {
+    const state = collectionFilterState([], '2-PIECE-SUIT');
+
+    assert.deepEqual(state.groups, []);
+    assert.equal(state.showKinds, false);
+    assert.equal(state.activeKind, 'all');
+    assert.deepEqual(state.products, []);
+    assert.equal(state.emptyCollection, true);
   });
 });
 

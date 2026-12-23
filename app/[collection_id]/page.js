@@ -84,7 +84,7 @@ export default async function CollectionPage({ params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <CollectionBrowser collection={collection} />
+      <CollectionBrowser key={collection.id} collection={collection} />
       <CollectionMore collections={moreCollections} />
       <CollectionReviews reviews={reviews} collectionName={collection.name} />
       <CollectionCraft />
