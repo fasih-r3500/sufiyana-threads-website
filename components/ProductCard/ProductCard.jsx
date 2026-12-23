@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
 import Link from 'next/link';
 import { productLabel, productPath } from '@/lib/display';
@@ -21,8 +21,9 @@ import styles from './ProductCard.module.css';
 /**
  * Storefront product card: sale badge, sold-out / made-to-order state, hover
  * switch to the second image where the payload carries one, and the quick
- * add-to-cart control (hover or focus on pointer devices, always visible on
- * touch screens) with a size choice for multi-size pieces.
+ * add-to-cart control: a square plus box (hover or focus on pointer devices,
+ * always visible on touch screens) that opens a size panel in the card and
+ * adds the piece when a size is picked.
  */
 const DEFAULT_SIZES = '(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw';
 
@@ -46,9 +47,13 @@ export default function ProductCard({
   const [selectedSize, setSelectedSize] = useState(() => initialCardSize(product, sizeChoices));
   const [cartStatus, setCartStatus] = useState({ type: 'idle', message: '' });
   const [choicesOpen, setChoicesOpen] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
   const primaryRef = useRef(null);
   const secondaryRef = useRef(null);
+  const actionsRef = useRef(null);
+  const addButtonRef = useRef(null);
   const sizeListRef = useRef(null);
+  const addedTimerRef = useRef(null);
 
   // A cached image can finish loading before hydration, so `onLoad` never fires.
   useEffect(() => {
@@ -65,13 +70,47 @@ export default function ProductCard({
     setSecondaryRequested(true);
   };
 
-  // Choosing by button moves focus to a size target first, which also opens the
-  // size row on touch screens where it starts hidden.
+  // Opening the panel moves focus to the first available size so keyboard and
+  // touch shoppers land on the choice instead of the card behind it.
   useEffect(() => {
     if (!choicesOpen) return;
     const first = sizeListRef.current?.querySelector('button:not(:disabled)');
     first?.focus();
   }, [choicesOpen]);
+
+  useEffect(() => () => window.clearTimeout(addedTimerRef.current), []);
+
+  const closeChoices = useCallback(() => {
+    setChoicesOpen(false);
+    addButtonRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  // The open panel stays put when the pointer leaves the card, so it closes only
+  // on the box itself, Escape or a press outside the card controls.
+  useEffect(() => {
+    if (!choicesOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') closeChoices();
+    };
+    const onPointerDown = (event) => {
+      if (actionsRef.current?.contains(event.target)) return;
+      setChoicesOpen(false);
+      // An outside press on empty space leaves focus on body; bring it back to the
+      // box, but leave it on any control the press focused instead.
+      window.setTimeout(() => {
+        const active = document.activeElement;
+        if (!active || active === document.body) {
+          addButtonRef.current?.focus({ preventScroll: true });
+        }
+      }, 0);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [choicesOpen, closeChoices]);
 
   const href = productPath(product);
   const name = product.name ?? product.title;
@@ -89,7 +128,6 @@ export default function ProductCard({
       ? 'Made to order'
       : null;
   const showSizeChoices = sizeChoices.length > 1 && !product.soldOut;
-  const variantId = variantIdForCardSize(sizeChoices, selectedSize);
   const buttonState = cardAddButtonState({
     product,
     choices: sizeChoices,
@@ -99,36 +137,46 @@ export default function ProductCard({
 
   const buttonAriaLabel =
     buttonState.label === 'Add to cart'
-      ? `Add ${name} to cart`
+      ? showSizeChoices
+        ? `Add ${name} to cart, choose a size`
+        : `Add ${name} to cart`
       : buttonState.label === 'Adding…'
         ? `Adding ${name} to cart`
         : `${name} ${buttonState.label.toLowerCase()}`;
 
-  const chooseSize = (size) => {
-    setSelectedSize(size);
-    setCartStatus((current) =>
-      current.type === 'idle' || current.type === 'adding'
-        ? current
-        : { type: 'idle', message: '' },
-    );
-  };
+  const boxAriaLabel = choicesOpen
+    ? `Close sizes for ${name}`
+    : justAdded
+      ? `${name} added to your bag`
+      : buttonAriaLabel;
 
-  const addToCart = async () => {
+  const addToCart = async (size = selectedSize) => {
     if (buttonState.disabled || cartStatus.type === 'adding') return;
-    if (!variantId) {
-      setChoicesOpen(true);
+    const chosenVariantId = variantIdForCardSize(sizeChoices, size);
+    if (!chosenVariantId) {
+      if (showSizeChoices) setChoicesOpen(true);
       setCartStatus({ type: 'hint', message: 'Choose a size.' });
       return;
     }
 
+    setChoicesOpen(false);
+    setSelectedSize(size);
+    window.clearTimeout(addedTimerRef.current);
+    setJustAdded(false);
     setCartStatus({ type: 'adding', message: '' });
+    addButtonRef.current?.focus({ preventScroll: true });
     const result = await addCardItemToCart({
-      variantId,
+      variantId: chosenVariantId,
       addItem: addItemAction,
       openCart: () => window.dispatchEvent(new CustomEvent('cart:open')),
     });
     setCartStatus({ type: result.status, message: result.message });
     if (result.status === 'added') {
+      setJustAdded(true);
+      addedTimerRef.current = window.setTimeout(() => {
+        setJustAdded(false);
+        setCartStatus({ type: 'idle', message: '' });
+      }, 1800);
       trackAddToCart({
         sku: product.sku,
         name: label,
@@ -137,6 +185,18 @@ export default function ProductCard({
         unitPrice: metaUnitPrice,
       });
     }
+  };
+
+  const pressBox = () => {
+    if (choicesOpen) {
+      closeChoices();
+      return;
+    }
+    if (showSizeChoices) {
+      setChoicesOpen(true);
+      return;
+    }
+    addToCart();
   };
 
   return (
@@ -184,57 +244,75 @@ export default function ProductCard({
         </Link>
 
         <div
-          className={`${styles.cardActions} ${cartStatus.type === 'error' ? styles.cardActionsPinned : ''}`}
+          ref={actionsRef}
+          className={`${styles.cardActions} ${choicesOpen ? styles.cardActionsOpen : ''} ${justAdded ? styles.cardActionsAdded : ''} ${cartStatus.type === 'error' ? styles.cardActionsPinned : ''}`}
         >
-          {showSizeChoices ? (
+          {showSizeChoices && choicesOpen ? (
             <div
               ref={sizeListRef}
-              className={`${styles.sizeChoices} ${choicesOpen ? styles.sizeChoicesOpen : ''}`}
+              className={styles.sizePanel}
               role="group"
               aria-label={`Sizes for ${name}`}
             >
-              {sizeChoices.map((choice) => (
-                <button
-                  key={choice.size}
-                  type="button"
-                  className={`${styles.sizeChip} ${selectedSize === choice.size ? styles.sizeChipSelected : ''}`}
-                  onClick={() => chooseSize(choice.size)}
-                  disabled={!choice.variantId || cartStatus.type === 'adding'}
-                  aria-pressed={selectedSize === choice.size}
-                  aria-label={`${choice.size}${choice.variantId ? '' : ' unavailable'}`}
-                >
-                  {choice.size}
-                </button>
-              ))}
+              <p className={styles.sizePanelTitle}>Choose a size</p>
+              <div className={styles.sizeChoices}>
+                {sizeChoices.map((choice) => (
+                  <button
+                    key={choice.size}
+                    type="button"
+                    className={`${styles.sizeChip} ${selectedSize === choice.size ? styles.sizeChipSelected : ''}`}
+                    onClick={() => addToCart(choice.size)}
+                    disabled={!choice.variantId || cartStatus.type === 'adding'}
+                    aria-pressed={selectedSize === choice.size}
+                    aria-label={`${choice.size}${choice.variantId ? '' : ' unavailable'}`}
+                  >
+                    {choice.size}
+                  </button>
+                ))}
+              </div>
             </div>
           ) : null}
 
           <button
+            ref={addButtonRef}
             type="button"
-            className={styles.addButton}
-            onClick={addToCart}
+            className={`${styles.addButton} ${choicesOpen ? styles.addButtonOpen : ''} ${justAdded ? styles.addButtonAdded : ''}`}
+            onClick={pressBox}
             disabled={buttonState.disabled}
-            aria-label={buttonAriaLabel}
+            aria-label={boxAriaLabel}
+            aria-expanded={showSizeChoices ? choicesOpen : undefined}
             aria-busy={cartStatus.type === 'adding' || undefined}
           >
             <svg
               className={styles.addIcon}
-              viewBox="0 0 64 64"
+              viewBox="0 0 24 24"
               fill="none"
               aria-hidden="true"
               focusable="false"
             >
-              <path
-                d="M20 21.3h2.4l3.3 13.9q.35 1.2 1.6 1.2h11.7q1.25 0 1.6-1.15l3.8-9.15H23.5"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <circle cx="29.05" cy="41.1" r="2.25" fill="currentColor" />
-              <circle cx="39.63" cy="41.1" r="2.25" fill="currentColor" />
-              <circle cx="44.8" cy="17.75" r="8.9" fill="currentColor" />
-              <path d="M40.9 17.75h7.8M44.8 13.85v7.8" stroke="#fff" strokeWidth="2" />
+              {choicesOpen ? (
+                <path
+                  d="M6 6l12 12M18 6 6 18"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              ) : justAdded ? (
+                <path
+                  d="M5 12.5l4.2 4.2L19 7"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              ) : (
+                <path
+                  d="M12 5v14M5 12h14"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              )}
             </svg>
           </button>
 
