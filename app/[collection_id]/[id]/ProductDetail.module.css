@@ -24,6 +24,16 @@
 }
 
 .gallery {
+  /* Gallery frame look: one place to change the matte, keyline or padding if
+     the captain asks for another finish. Matches the ST-50 product photo frame. */
+  --gallery-matte: radial-gradient(120% 95% at 50% 10%, #403428 0%, #2b241c 55%, #1e1813 100%);
+  --gallery-matte-edge: #6b563a;
+  --gallery-keyline: #d4af6a8c;
+  --gallery-keyline-inset: 0.45rem;
+  --gallery-photo-padding: clamp(0.85rem, 4.5%, 1.35rem);
+  --gallery-photo-shadow: drop-shadow(0 0 1px #d4af6a) drop-shadow(0 14px 22px #140e09b3);
+  --gallery-frame-shadow: inset 0 0 0 1px #ffffff0d, 0 18px 36px -26px #1a130bcc;
+  --gallery-radius: var(--sufiyana-radius-card);
   position: relative;
   width: 100%;
   background: var(--sand);
@@ -49,38 +59,40 @@
   height: 100%;
   overflow: hidden;
   scroll-snap-align: start;
-  background: var(--sand);
+  border: 1px solid var(--gallery-matte-edge);
+  border-radius: var(--gallery-radius);
+  background: var(--gallery-matte);
+  box-shadow: var(--gallery-frame-shadow);
 }
 
-/* Same approach as the main product photo on the ST-50 page: the full photo
-   is contained so no part of the garment is cropped, and a blurred copy behind
-   fills the side spaces instead of page-background bars. */
-.slideBackdrop {
+.slide::after {
   position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 38%;
-  filter: blur(20px);
-  transform: scale(1.16);
+  inset: var(--gallery-keyline-inset);
+  z-index: 2;
+  border: 1px solid var(--gallery-keyline);
+  border-radius: calc(var(--gallery-radius) - 5px);
+  content: '';
   pointer-events: none;
 }
 
+/* The full photo stays uncropped inside the matte frame, like a mounted
+   portrait, with a soft shadow separating it from the deep ink ground. */
 .slideImage {
   position: absolute;
   inset: 0;
   z-index: 1;
+  box-sizing: border-box;
   display: block;
   width: 100%;
   height: 100%;
+  padding: var(--gallery-photo-padding);
   object-fit: contain;
   object-position: 50% 50%;
+  filter: var(--gallery-photo-shadow);
 }
 
 .videoSlide {
-  background: #2b241c;
+  background: var(--gallery-matte);
 }
 
 .videoOverlay {
@@ -126,10 +138,12 @@
   position: absolute;
   inset: 0;
   z-index: 1;
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
+  padding: var(--gallery-photo-padding);
   border: 0;
-  background: #000;
+  background: transparent;
   object-fit: contain;
 }
 
@@ -137,7 +151,7 @@
   position: absolute;
   right: 12px;
   bottom: 12px;
-  z-index: 2;
+  z-index: 3;
   padding: 6px 12px;
   border: 0;
   background: rgba(20, 15, 10, 0.72);
@@ -161,7 +175,7 @@
   position: absolute;
   left: 12px;
   top: 12px;
-  z-index: 2;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -183,7 +197,7 @@
   position: absolute;
   right: 12px;
   top: 12px;
-  z-index: 2;
+  z-index: 3;
   padding: 3px 8px;
   background: rgba(255, 253, 249, 0.92);
   color: var(--ink);

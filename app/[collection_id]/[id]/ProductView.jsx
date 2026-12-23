@@ -325,16 +325,6 @@ export default function ProductView({
           <>
             <ResponsiveImage
               src={video.poster}
-              alt=""
-              aria-hidden="true"
-              fill
-              sizes={GALLERY_SIZES}
-              className={styles.slideBackdrop}
-              loading="eager"
-              fetchPriority="low"
-            />
-            <ResponsiveImage
-              src={video.poster}
               alt={`${name} product video cover`}
               fill
               sizes={GALLERY_SIZES}
@@ -405,18 +395,11 @@ export default function ProductView({
               if (slide.type === 'video') return videoSlide();
               return (
                 <div key={`${slide.src}-${index}`} className={styles.slide}>
-                  {/* The whole garment stays in view at this frame's ratio, and a
-                      blurred copy fills the side spaces the photo does not reach. */}
-                  <ResponsiveImage
-                    src={slide.src}
-                    alt=""
-                    aria-hidden="true"
-                    fill
-                    sizes={GALLERY_SIZES}
-                    className={styles.slideBackdrop}
-                    loading={slide.index === 0 ? 'eager' : 'lazy'}
-                    fetchPriority="low"
-                  />
+                  {/* The frame stays at its gallery ratio and the contained photo
+                      sits on the ink matte with a gold keyline, so tall garments
+                      keep their full length and the frame reads as a mounted
+                      portrait. The matte, keyline and padding live in CSS variables
+                      on .gallery so the look can change in one place. */}
                   <ResponsiveImage
                     src={slide.src}
                     alt={`${name} ${slide.index + 1}`}
