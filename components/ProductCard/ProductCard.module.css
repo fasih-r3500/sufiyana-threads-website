@@ -78,7 +78,7 @@
 
 .addIcon{display:block;width:1.125rem;height:1.125rem}
 
-.cartMessage{max-width:min(13rem,100%);margin:0;padding:.35rem .5rem;border:1px solid #e8e0d4e6;border-radius:var(--sufiyana-radius-control);background:#fffdf9f2;box-shadow:0 4px 12px #2b241c24;font-size:.64rem;line-height:1.3;text-align:right;overflow-wrap:anywhere}
+.cartMessage{order:-1;max-width:min(13rem,100%);margin:0;padding:.35rem .5rem;border:1px solid #e8e0d4e6;border-radius:var(--sufiyana-radius-control);background:#fffdf9f2;box-shadow:0 4px 12px #2b241c24;font-size:.64rem;line-height:1.3;text-align:right;overflow-wrap:anywhere}
 
 .cartSuccess{color:#0e6b3a}
 
