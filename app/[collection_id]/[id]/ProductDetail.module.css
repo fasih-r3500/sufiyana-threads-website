@@ -624,10 +624,17 @@
 
 .reviewList {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
   gap: 12px;
 }
 
+.reviewList[data-count='1'] {
+  grid-template-columns: minmax(0, 720px);
+}
+
 .reviewCard {
+  min-width: 0;
   padding: 18px;
   border: 1px solid var(--line);
   background: #fff;
@@ -639,12 +646,14 @@
   font-size: 19px;
   font-weight: 500;
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .reviewBy {
   margin: 0;
   color: var(--muted);
   font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
 .reviewEmpty {
@@ -982,6 +991,10 @@
 
   .reviewList {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reviewList[data-count='1'] {
+    grid-template-columns: minmax(0, 720px);
   }
 
   .moreGrid {
