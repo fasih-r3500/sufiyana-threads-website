@@ -25,6 +25,7 @@ const {
   moreFromCollection,
   pieceTypeLabel,
   productVideo,
+  descriptionStorage,
   readDescriptionOpen,
   stockLabel,
   writeDescriptionOpen,
@@ -191,6 +192,20 @@ describe('description open memory across pieces (captain asked for it)', () => {
     assert.equal(readDescriptionOpen(broken), false);
     assert.doesNotThrow(() => writeDescriptionOpen(broken, true));
     assert.equal(readDescriptionOpen(null), false);
+  });
+
+  test('a throwing localStorage getter stays closed and writes nothing', () => {
+    const host = {};
+    Object.defineProperty(host, 'localStorage', {
+      get() {
+        throw new Error('blocked');
+      },
+    });
+    const storage = descriptionStorage(host);
+    assert.equal(storage, null);
+    assert.equal(readDescriptionOpen(storage), false);
+    assert.doesNotThrow(() => writeDescriptionOpen(storage, true));
+    assert.equal(descriptionStorage(null), null);
   });
 
   test('the pre-paint script opens the row when the saved choice is open and leaves it closed otherwise', () => {

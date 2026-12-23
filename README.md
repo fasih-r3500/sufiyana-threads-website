@@ -214,8 +214,8 @@ lib/
     looped on phones and computers, but only after the page has loaded and the film is
     within about one screen of view. It pauses off screen or in a hidden tab and keeps a
     visible play/pause button; reduced motion, data saver, 2G or 3G and browsers that
-    refuse autoplay keep the poster with a play button. The About page's origins film and
-    product videos keep the stricter `useDeferredVideo` rule.
+    refuse autoplay keep the poster with a play button. The About page's origins film keeps
+    the stricter `useDeferredVideo` rule.
   - **Customer reviews**: one large quote at a time from the review route with previous and
     next controls. All quotes share one grid cell so the section keeps the tallest quote's
     height and the active quote fades in without resizing the section. **Questions**: seven

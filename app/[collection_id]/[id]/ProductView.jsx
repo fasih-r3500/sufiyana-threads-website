@@ -26,6 +26,7 @@ import {
   isMadeToOrderPiece,
   productPrice,
   productVideo,
+  descriptionStorage,
   readDescriptionOpen,
   stockLabel,
   videoMimeType,
@@ -151,7 +152,7 @@ export default function ProductView({
   // The saved Description choice is already on the row from the inline script;
   // this keeps React's state and the attribute aligned before paint too.
   useIsomorphicLayoutEffect(() => {
-    const open = readDescriptionOpen(window.localStorage);
+    const open = readDescriptionOpen(descriptionStorage(window));
     setDescOpen(open);
     descRowRef.current?.setAttribute('data-open', open ? 'true' : 'false');
   }, []);
@@ -216,7 +217,7 @@ export default function ProductView({
   const toggleDescription = () => {
     const next = !descOpen;
     setDescOpen(next);
-    writeDescriptionOpen(window.localStorage, next);
+    writeDescriptionOpen(descriptionStorage(window), next);
     descRowRef.current?.setAttribute('data-open', next ? 'true' : 'false');
   };
 
