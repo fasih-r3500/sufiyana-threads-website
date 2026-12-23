@@ -70,6 +70,20 @@ describe('product page garment details (ST-60 fabric and embroidery rule)', () =
     assert.equal(pieceTypeLabel(' 2-Piece Suit '), '2-piece suit');
     assert.equal(pieceTypeLabel(''), '');
   });
+
+  test('non-suit product types never become a Pieces line', () => {
+    assert.equal(pieceTypeLabel('DUPATTA'), '');
+    assert.equal(pieceTypeLabel('KURTI'), '');
+    assert.equal(pieceTypeLabel('HIJAB'), '');
+    assert.deepEqual(
+      garmentLines({ details: { fabric: 'Chiffon', embroidery: '' }, productType: 'DUPATTA' }),
+      [{ label: 'Fabric', value: 'Chiffon' }],
+    );
+    assert.deepEqual(
+      garmentLines({ details: { fabric: '', embroidery: '' }, productType: 'KURTI' }),
+      [],
+    );
+  });
 });
 
 describe('product page disclaimer (captain asked for the fabric line)', () => {
