@@ -6,8 +6,8 @@ import styles from './HomeCraft.module.css';
 /**
  * Maison "How each piece is made" band: three making steps on a gold line,
  * then the framed hand embroidery film beside the story from the About page.
- * The film follows the existing useDeferredVideo rule: it plays on desktop,
- * and phones, slow connections and reduced motion get a play control.
+ * The film follows its own policy in HomeFilm: muted inline autoplay on
+ * phones and computers once the page has loaded and it is near view.
  */
 export default function HomeCraft() {
   return (

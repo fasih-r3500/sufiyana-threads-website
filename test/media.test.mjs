@@ -96,8 +96,8 @@ test('local pre-encoded artwork maps under public/derived at each width', () => 
     '/derived/w320/collection-banner-AC26.avif',
   );
   assert.equal(
-    derivedLocalUrl('/videos/main-brand-hero-poster.webp', 800, 'webp'),
-    '/derived/w800/videos/main-brand-hero-poster.webp',
+    derivedLocalUrl('/videos/sufiyana-origins-poster.jpg', 800, 'webp'),
+    '/derived/w800/videos/sufiyana-origins-poster.webp',
   );
   assert.equal(
     derivedLocalUrl('/videos/My Poster.webp', 480, 'avif'),

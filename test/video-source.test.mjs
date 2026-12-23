@@ -7,11 +7,11 @@ const { MOBILE_MEDIA_QUERY, chooseVideoSource, shouldAutoplayVideo } = await imp
 
 // The storefront films each ship as a mobile/desktop pair of WebM and MP4
 // encodes; the component asks these pure rules which single file to use.
-const BRAND_CANDIDATES = [
-  { src: '/videos/hero-720w.webm', type: 'video/webm', media: 'mobile' },
-  { src: '/videos/hero-720w.mp4', type: 'video/mp4', media: 'mobile' },
-  { src: '/videos/hero-720.webm', type: 'video/webm', media: 'desktop' },
-  { src: '/videos/hero-720.mp4', type: 'video/mp4', media: 'desktop' },
+const ORIGINS_CANDIDATES = [
+  { src: '/videos/origins-360.webm', type: 'video/webm', media: 'mobile' },
+  { src: '/videos/origins-360.mp4', type: 'video/mp4', media: 'mobile' },
+  { src: '/videos/origins-720.webm', type: 'video/webm', media: 'desktop' },
+  { src: '/videos/origins-720.mp4', type: 'video/mp4', media: 'desktop' },
 ];
 
 const webmOnly = (type) => type === 'video/webm';
@@ -29,23 +29,23 @@ describe('MOBILE_MEDIA_QUERY', () => {
 
 describe('chooseVideoSource', () => {
   test('mobile picks the mobile WebM encode when the browser supports it', () => {
-    const chosen = chooseVideoSource(BRAND_CANDIDATES, { mobile: true, canPlayType: webmOnly });
-    assert.equal(chosen.src, '/videos/hero-720w.webm');
+    const chosen = chooseVideoSource(ORIGINS_CANDIDATES, { mobile: true, canPlayType: webmOnly });
+    assert.equal(chosen.src, '/videos/origins-360.webm');
   });
 
   test('mobile falls back to the mobile MP4 encode when WebM is unsupported', () => {
-    const chosen = chooseVideoSource(BRAND_CANDIDATES, { mobile: true, canPlayType: mp4Only });
-    assert.equal(chosen.src, '/videos/hero-720w.mp4');
+    const chosen = chooseVideoSource(ORIGINS_CANDIDATES, { mobile: true, canPlayType: mp4Only });
+    assert.equal(chosen.src, '/videos/origins-360.mp4');
   });
 
   test('desktop picks the desktop WebM encode and never the phone file', () => {
-    const chosen = chooseVideoSource(BRAND_CANDIDATES, { mobile: false, canPlayType: everything });
-    assert.equal(chosen.src, '/videos/hero-720.webm');
+    const chosen = chooseVideoSource(ORIGINS_CANDIDATES, { mobile: false, canPlayType: everything });
+    assert.equal(chosen.src, '/videos/origins-720.webm');
   });
 
   test('desktop falls back to the desktop MP4 encode when WebM is unsupported', () => {
-    const chosen = chooseVideoSource(BRAND_CANDIDATES, { mobile: false, canPlayType: mp4Only });
-    assert.equal(chosen.src, '/videos/hero-720.mp4');
+    const chosen = chooseVideoSource(ORIGINS_CANDIDATES, { mobile: false, canPlayType: mp4Only });
+    assert.equal(chosen.src, '/videos/origins-720.mp4');
   });
 
   test('a size-independent candidate (media omitted) is chosen on both viewports', () => {
@@ -58,12 +58,12 @@ describe('chooseVideoSource', () => {
 
   test('returns null when no candidate matches the viewport or codec support', () => {
     assert.equal(
-      chooseVideoSource(BRAND_CANDIDATES, { mobile: true, canPlayType: () => false }),
+      chooseVideoSource(ORIGINS_CANDIDATES, { mobile: true, canPlayType: () => false }),
       null,
     );
     assert.equal(
       chooseVideoSource(
-        [{ src: '/videos/hero-720.webm', type: 'video/webm', media: 'desktop' }],
+        [{ src: '/videos/origins-720.webm', type: 'video/webm', media: 'desktop' }],
         { mobile: true, canPlayType: everything },
       ),
       null,
@@ -76,10 +76,10 @@ describe('chooseVideoSource', () => {
       null,
       { src: '', type: 'video/mp4' },
       { src: '/videos/no-type.mp4' },
-      { src: '/videos/hero-720.mp4', type: 'video/mp4', media: 'desktop' },
+      { src: '/videos/origins-720.mp4', type: 'video/mp4', media: 'desktop' },
     ];
     const chosen = chooseVideoSource(candidates, { mobile: false, canPlayType: mp4Only });
-    assert.equal(chosen.src, '/videos/hero-720.mp4');
+    assert.equal(chosen.src, '/videos/origins-720.mp4');
   });
 });
 
