@@ -103,7 +103,17 @@ const CRAFT_SOURCES = [
   { src: '/videos/craft-handwork.mp4', type: 'video/mp4' },
 ];
 
-export default function ProductView({ product, reviews = [], rating = null }) {
+/** Most of the catalog's photos are 2:3; used only until an unmeasured photo has loaded. */
+const USUAL_PHOTO_RATIO = 2 / 3;
+
+const MAIN_PHOTO_SIZES =
+  '(max-width: 480px) 100vw, (max-width: 768px) calc(100vw - 2.5rem), 608px';
+
+function naturalRatio(node) {
+  return node.naturalHeight > 0 ? node.naturalWidth / node.naturalHeight : null;
+}
+
+export default function ProductView({ product, photoRatios = [], reviews = [], rating = null }) {
   const consent = useMarketingConsent();
   const [selectedImage, setSelectedImage] = useState(0);
   // A one-size piece has exactly one variant: preselect it so the bag button works.
@@ -114,6 +124,8 @@ export default function ProductView({ product, reviews = [], rating = null }) {
   const [bagState, setBagState] = useState({ status: 'idle', message: '' });
   const [reviewsOpen, setReviewsOpen] = useState(false);
   const [mainLoaded, setMainLoaded] = useState(false);
+  // The photo whose shape the frame has now, and its ratio as loaded.
+  const [framed, setFramed] = useState({ index: 0, loadedRatio: null });
   const mainImage = useRef(null);
   // The craft clip is click-to-play on every connection and device.
   const {
@@ -125,12 +137,26 @@ export default function ProductView({ product, reviews = [], rating = null }) {
     onPause: onCraftPause,
   } = useDeferredVideo({ candidates: CRAFT_SOURCES, auto: false });
 
-  // A cached image may finish before hydration, so `onLoad` alone is not enough.
+  // The frame changes shape once the chosen photo is in, not on the tap, so the photo it
+  // replaces is never cropped to the new shape.
+  const showLoadedPhoto = (node) => {
+    setMainLoaded(true);
+    setFramed({ index: selectedImage, loadedRatio: naturalRatio(node) });
+  };
+
+  // A cached image may finish before hydration, so `onLoad` alone is not enough. This runs for
+  // the first photo only: right after a tap, `complete` can still describe the previous one.
   useEffect(() => {
     const node = mainImage.current;
-    if (!node) return;
-    if (node.complete) setMainLoaded(true);
-  }, [selectedImage]);
+    if (!node?.complete) return;
+    setMainLoaded(true);
+    setFramed({ index: 0, loadedRatio: naturalRatio(node) });
+  }, []);
+
+  // The measured ratio wins over the loaded one: each derivative width rounds its height, and
+  // switching between the two would nudge the page by a pixel as the photo arrives.
+  const firstRatio = photoRatios[0] ?? USUAL_PHOTO_RATIO;
+  const frameRatio = photoRatios[framed.index] ?? framed.loadedRatio ?? USUAL_PHOTO_RATIO;
 
   const path = productPath(product);
   const name = product.name ?? product.title;
@@ -196,7 +222,10 @@ export default function ProductView({ product, reviews = [], rating = null }) {
       </Link>
 
       <div className={styles.container}>
-        <div className={styles.gallery}>
+        <div
+          className={styles.gallery}
+          style={{ '--first-ratio': firstRatio, '--frame-ratio': frameRatio }}
+        >
           {images.length > 1 ? (
             <div className={styles.thumbnails}>
               {images.map((image, index) => (
@@ -219,10 +248,6 @@ export default function ProductView({ product, reviews = [], rating = null }) {
           ) : null}
 
           <div className={styles.mainImageArea}>
-            {/* The frame stays at its CSS 4/5 ratio: resizing it to the loaded image
-                moves the thumbnails below it and shows as a layout shift on phones.
-                The contained main photo sits uncropped on the ink matte so tall
-                garments keep their full length inside the fixed frame. */}
             <div className={styles.mainImage}>
               {saleBadge ? <span className={styles.imageSaleBadge}>{saleBadge}</span> : null}
               {images[selectedImage] === '/suit.png' ? (
@@ -231,9 +256,9 @@ export default function ProductView({ product, reviews = [], rating = null }) {
                   src="/suit.png"
                   alt={name}
                   fill
-                  sizes="(max-width: 768px) calc(100vw - 2.5rem), 550px"
+                  sizes={MAIN_PHOTO_SIZES}
                   className={`${styles.mainImg} ${mainLoaded ? styles.mainImgLoaded : ''}`}
-                  onLoad={() => setMainLoaded(true)}
+                  onLoad={(event) => showLoadedPhoto(event.currentTarget)}
                   preload
                 />
               ) : (
@@ -242,9 +267,9 @@ export default function ProductView({ product, reviews = [], rating = null }) {
                   src={images[selectedImage]}
                   alt={name}
                   fill
-                  sizes="(max-width: 768px) calc(100vw - 2.5rem), 550px"
+                  sizes={MAIN_PHOTO_SIZES}
                   className={`${styles.mainImg} ${mainLoaded ? styles.mainImgLoaded : ''}`}
-                  onLoad={() => setMainLoaded(true)}
+                  onLoad={(event) => showLoadedPhoto(event.currentTarget)}
                   preload
                   loading="eager"
                   fetchPriority="high"

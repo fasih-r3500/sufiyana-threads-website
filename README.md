@@ -104,7 +104,8 @@ lib/
   collection-page-data.js   server data: one limit=50 review read, own-first reviews, More collections
   hero.js                   the three home hero slides in fixed order and the sale slide price
   collection-extras.js      collection size chart from store metadata (validated)
-  banner-dimensions.js      legacy banner measurement helper and the image width hints
+  banner-dimensions.js      reads an image's size from its first bytes, and the image width hints
+  photo-shapes.js           width / height of each product photo, for the product page's photo frame
   display.js                storefront display rules (see below)
   media.js                  rewrites stored media URLs onto the media host and maps them to pre-built derivatives
   meta/                     Meta Pixel and Conversions API payloads, consent, client and server senders
@@ -363,6 +364,11 @@ What changed, and why:
   high priority, its second card is eager at auto priority, and grid links no longer prefetch
   RSC payloads for every card (that alone was 38 extra requests on a collection page). The
   ProductCard hover image is fetched only on hover-capable devices on pointerenter or focus.
+- **Product photos keep their own shape** on the product page: edge to edge on phones, as tall
+  as the window allows beside the details on desktop, never cropped or padded.
+  `lib/photo-shapes.js` reads each photo's shape from the first bytes of its 320 px derivative
+  (cached for six hours), so the HTML already holds the photo's space and nothing below it moves
+  when it loads. A photo that could not be measured opens at 2:3 and takes its shape on load.
 - **Local collection banners and hero crops** ship as pre-encoded AVIF and WebP files under
   `public/derived/w<width>/` with full-size JPEG fallbacks under `public/hero/` and the
   earlier banner WebPs in `public/`. `ResponsiveImage` maps both local paths and remote
