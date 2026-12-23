@@ -216,7 +216,6 @@ export default function CollectionBrowser({ collection }) {
                   priority={index === 0}
                   eager={index < 2}
                   variant="home"
-                  serifName
                   sizes={CARD_SIZES}
                 />
               ))}
