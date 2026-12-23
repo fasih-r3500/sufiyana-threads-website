@@ -75,7 +75,7 @@ export default function ProductBrowser({
     setShown(SHOP_BATCH_SIZE);
   }, [options]);
 
-  // Next 16.2.4 learns the initial static page under the bare pathname with
+  // Next 16 learns the initial static page under the bare pathname with
   // the filtered address as its canonical URL. A later push to /shop reuses
   // that entry and leaves the filtered address in place. Replacing the current
   // address once rebuilds the entry without changing the visible URL.
