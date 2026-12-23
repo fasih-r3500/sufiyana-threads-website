@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { readCheckoutState } from '@/lib/checkout/cart-service';
+import { turnstileConfig } from '@/lib/checkout/turnstile';
 import { formatMoney } from '@/lib/money';
 import { whatsappEnabled, whatsappUrl } from '@/lib/whatsapp';
 import AddressForm from './AddressForm';
@@ -83,6 +84,7 @@ export default async function CheckoutPage() {
   const { cart, view, address, countries, hasAddress, options, optionsError } = state;
   const { selectedOption, staleShippingOption, paymentMethods, cashOnDeliveryNotice } = state;
   const { methodsError, regionError } = state;
+  const turnstile = turnstileConfig();
   const currency = view.currencyCode;
   const metaItems = view.items.map((item) => ({
     sku: item.productSku || item.sku,
@@ -218,6 +220,7 @@ export default async function CheckoutPage() {
                 cashOnDeliveryNotice={cashOnDeliveryNotice}
                 currencyCode={currency}
                 total={view.total}
+                turnstileSiteKey={turnstile.configured ? turnstile.siteKey : ''}
               />
             ) : (
               <p className={styles.hint}>
