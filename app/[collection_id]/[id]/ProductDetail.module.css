@@ -1,4 +1,4 @@
-.page{max-width:1280px;margin:0 auto;padding:2.5rem 2rem 5.5rem;font-family:var(--font-poppins),sans-serif}
+.page{max-width:1280px;margin:0 auto;padding:1.75rem 2rem 5.5rem;font-family:var(--font-poppins),sans-serif}
 
 .srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
@@ -46,11 +46,11 @@
 
 }
 
-.container{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2.5rem,5vw,5rem);align-items:flex-start}
+.container{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(2.5rem,5vw,5rem);align-items:flex-start}
 
-.gallery{display:flex;gap:1rem;position:sticky;top:80px;z-index:2}
+.gallery{display:flex;gap:1rem;position:sticky;top:80px;z-index:2;min-width:0}
 
-.thumbnails{display:flex;flex-direction:column;gap:.75rem}
+.thumbnails{display:flex;flex-direction:column;gap:.75rem;min-width:0}
 
 .thumb{position:relative;width:76px;height:96px;border:1px solid var(--sufiyana-line);border-radius:var(--sufiyana-radius-control);background:transparent;cursor:pointer;padding:0;overflow:hidden;transition:border-color .2s ease;flex-shrink:0}
 
@@ -60,11 +60,16 @@
 
 .thumbImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 
-.mainImageArea{position:relative;flex:1;min-width:0}
+/* The photo fills the window below the header (9.5rem is the header, the collection link and the
+   margins). The first photo sets the column's width, so the details beside it stay put when a
+   photo of another shape is chosen. The 62vw limit keeps room for the details on small laptops. */
+.mainImageArea{--photo-height:max(30rem,calc(100svh - 9.5rem));position:relative;flex:none;width:min(calc(var(--photo-height) * var(--first-ratio)),calc(62vw - 12rem),38rem);min-width:0}
 
-.mainImage{position:relative;width:100%;aspect-ratio:4 / 5;height:auto;border:1px solid var(--sufiyana-line);border-radius:var(--sufiyana-radius-card);background:transparent;overflow:hidden}
+/* The frame is the photo's own shape, so the photo fills it with nothing cropped and nothing to fill. */
+.mainImage{position:relative;width:min(100%,calc(var(--photo-height) * var(--frame-ratio)));aspect-ratio:var(--frame-ratio);height:auto;border-radius:var(--sufiyana-radius-card);background:var(--sufiyana-sand);overflow:hidden;transition:width .35s ease,aspect-ratio .35s ease}
 
-.mainImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;opacity:0;transition:opacity .25s ease}
+/* `cover` matters only while the frame changes shape and for a derivative's rounded pixel. */
+.mainImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0;transition:opacity .25s ease}
 
 .mainImgLoaded{opacity:1}
 
@@ -72,7 +77,7 @@
 
 .zoomPanel{position:absolute;top:0;left:calc(100% + 1rem);z-index:10;width:360px;height:520px;border:1px solid #e4e4e7;background-color:var(--sufiyana-paper);background-repeat:no-repeat;background-size:220% auto;box-shadow:0 12px 30px #09090b24;pointer-events:none}
 
-.info{display:flex;flex-direction:column;gap:1.15rem}
+.info{display:flex;flex-direction:column;gap:1.15rem;min-width:0}
 
 .nameBlock{display:flex;flex-direction:column;gap:.4375rem}
 
@@ -80,7 +85,7 @@
 
 .newBadge{align-self:flex-start;display:inline-block;padding:.3rem .8rem;border:1px solid #997c3c;border-radius:var(--sufiyana-radius-pill);color:#997c3c;font-size:.62rem;font-weight:600;letter-spacing:.18em;line-height:1;text-transform:uppercase}
 
-.collection{font-size:.75rem;color:#a1a1aa;text-transform:uppercase;letter-spacing:.08em;font-weight:400;padding-bottom:10px}
+.collection{font-size:.75rem;color:#a1a1aa;text-transform:uppercase;letter-spacing:.08em;font-weight:400;display:inline-block;padding-bottom:14px}
 
 .collection:hover{color:#997c3c;cursor:pointer}
 
@@ -212,7 +217,7 @@
 
 }
 
-@media(max-width:768px){.page{padding:2rem 1.25rem 4.5rem}
+@media(max-width:768px){.page{padding:1rem 1.25rem 4.5rem}
 
 .container,.loadingContainer{grid-template-columns:1fr}
 
@@ -222,19 +227,25 @@
 
 .gallery{position:static;flex-direction:column-reverse}
 
-.thumbnails{flex-direction:row;overflow-x:auto;justify-content:center}
+.thumbnails{flex-direction:row;overflow-x:auto;justify-content:flex-start;justify-content:safe center;overscroll-behavior-x:contain}
 
 .thumb{flex-shrink:0}
 
-.mainImage{aspect-ratio:4 / 5}
+.mainImageArea{--photo-height:44rem;width:auto}
+
+.mainImage{margin-inline:auto}
 
 .loadingButtons{grid-template-columns:1fr}
 
 }
 
-@media(max-width:480px){.page{padding:1.5rem 1rem 4rem}
+@media(max-width:480px){.page{padding:1rem 1rem 4rem}
 
-.mainImage{aspect-ratio:4 / 5}
+/* The photo runs past the page margins to both screen edges. At 190vw only photos slimmer than
+   10:19 stop short of them, instead of running to several screens tall. */
+.mainImageArea{--photo-height:190vw;margin-inline:-1rem}
+
+.mainImage{border-radius:0}
 
 .trustStrip{grid-template-columns:1fr;gap:.8rem}
 
@@ -430,3 +441,5 @@
 .addToBagError{margin:0;font-size:.82rem;line-height:1.6;color:#a12f2f}
 
 .addToBagLink{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+@media(prefers-reduced-motion:reduce){.mainImage{transition:none}}
