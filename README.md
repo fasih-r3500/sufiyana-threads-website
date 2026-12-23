@@ -123,21 +123,21 @@ lib/
 - A product whose variants allow backorder with an empty inventory pool renders as
   **made to order**; a product at zero stock without backorder renders as **sold out**. Both
   states show on the product card and the product page.
-- The product page follows the Bag bar layout: a 660 px swipe gallery with photo count and a
-  bottom bar pinned on phones (thumbnail, name, sizes, price, stock and button on desktop;
-  two made-to-order buttons at zero stock with Made for you steps under the photos). Gallery
-  photos run edge to edge on phones at each photo's own height, and sit in the approved
-  three-column grid on desktop, each whole at its own shape; nothing is cropped, padded,
-  blurred or placed on a coloured ground. The sand tile shows the collection link, name,
-  Urdu name, subtitle, always-open Fabric and
+- The product page follows the Bag bar layout: a full-width swipe gallery with photo count
+  and a bottom bar pinned on phones (thumbnail, name, sizes, price, stock and button on
+  desktop; two made-to-order buttons at zero stock with Made for you steps under the
+  photos). Gallery photos run edge to edge on phones at each photo's own height, and sit in
+  the approved three-column grid on desktop, each whole at its own shape; nothing is
+  cropped, padded, blurred or placed on a coloured ground. Photo shapes are measured on the
+  server through `lib/photo-shapes.js` so each photo's space is held before it loads. The
+  sand tile shows the collection link, name, Urdu name, subtitle, always-open Fabric and
   embroidery from `metadata.product_details` (`fabric`, `embroidery`) plus Pieces from
   recognized 2- or 3-piece suit product types, a Description row remembered on the device, a
   folded Size guide row with the product or collection size chart and the default garment
   measurements table, a folded Delivery and payment row, the WhatsApp link and the product
   code. Disclaimer, reviews, More from the collection, HomeCraft and the footer follow. A
-  piece with
-  `metadata.video_url` (and optional `video_poster_url`) shows its video second in the
-  gallery behind a Video chip; nothing loads before the tap, then it plays muted with an
+  piece with `metadata.video_url` (and optional `video_poster_url`) shows its video second in
+  the gallery behind a Video chip; nothing loads before the tap, then it plays muted with an
   unmute control.
 - The cart, delivery options and payment methods are read from the store every time. Prices,
   line totals and the order total are displayed from the cart/order object the store returned;

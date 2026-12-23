@@ -8,7 +8,8 @@ import {
   getReviewsForSku,
 } from '@/lib/catalog';
 import { SHOP_SEGMENT, productLabel, productPath } from '@/lib/display';
-import { moreFromCollection } from '@/lib/product-page';
+import { moreFromCollection, productVideo } from '@/lib/product-page';
+import { measurePhotoRatios } from '@/lib/photo-shapes';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import HomeCraft from '@/components/HomeCraft/HomeCraft';
 import ProductView from './ProductView';
@@ -76,7 +77,15 @@ export default async function ProductPage({ params }) {
 
   // Reviews and rating come from the review route; `rating` is null when a
   // product has no reviews, and nothing falls back to the imported numbers.
-  const { reviews, rating } = await getReviewsForSku(product.sku);
+  // Photo shapes come from the server so the gallery holds each photo's space
+  // before it loads; the video poster follows product.images in the same order.
+  const productImages = product.images.length > 0 ? product.images : ['/suit.png'];
+  const video = productVideo(product);
+  const photoUrls = video ? [...productImages, video.poster] : productImages;
+  const [{ reviews, rating }, photoRatios] = await Promise.all([
+    getReviewsForSku(product.sku),
+    measurePhotoRatios(photoUrls),
+  ]);
   const collectionProducts = product.collectionId
     ? await getProductsByCollection(product.collectionId)
     : [];
@@ -121,6 +130,7 @@ export default async function ProductPage({ params }) {
       <ProductView
         key={product.sku}
         product={product}
+        photoRatios={photoRatios}
         reviews={reviews}
         rating={rating}
         moreProducts={moreProducts}
