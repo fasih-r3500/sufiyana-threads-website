@@ -218,8 +218,9 @@ lib/
     refuse autoplay keep the poster with a play button. The About page's origins film keeps
     the stricter `useDeferredVideo` rule.
   - **Customer reviews**: one large quote at a time from the review route with previous and
-    next controls. All quotes share one grid cell so the section keeps the tallest quote's
-    height and the active quote fades in without resizing the section. **Questions**: seven
+    next controls. The active quote sits in normal flow so the section hugs its height;
+    moving to another quote animates the section height over 0.28 s to match the quote fade
+    and rise, then returns to auto height, and reduced motion switches instantly. **Questions**: seven
     questions with answers from the shop's own pages (cash on delivery in Karachi, bank
     transfer and cash on delivery payment, delivery across Pakistan and to the UK, USA,
     Canada, Qatar, UAE and more with delivery outside Pakistan quoted on request, the product

@@ -27,16 +27,21 @@
   text-align: center;
 }
 
-/* Every quote sits in the same grid cell, so the stage is as tall as the
-   longest quote and stepping between reviews never moves the section below. */
+/* The active quote sits in normal flow so the stage hugs its height at rest;
+   inactive quotes stay stacked out of flow and hidden. During a step the
+   component sets an explicit stage height so the change animates smoothly and
+   the content below moves with it, then clears it back to auto. */
 .stage {
-  display: grid;
+  position: relative;
   overflow: hidden;
+  transition: height 0.28s ease;
 }
 
 .slide {
-  grid-area: 1 / 1;
-  align-self: start;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   padding: 0 4px;
   opacity: 0;
   visibility: hidden;
@@ -48,6 +53,7 @@
 }
 
 .slideActive {
+  position: relative;
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
@@ -149,6 +155,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .stage {
+    transition: none;
+  }
+
   .slide,
   .slideActive {
     transform: none;
