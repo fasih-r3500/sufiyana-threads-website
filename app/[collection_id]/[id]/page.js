@@ -1,9 +1,16 @@
 import { notFound } from 'next/navigation';
 import StoreUnavailable from '@/components/StoreState/StoreUnavailable';
-import { getAllProducts, getCatalog, getProduct, getReviewsForSku } from '@/lib/catalog';
+import {
+  getAllProducts,
+  getCatalog,
+  getProduct,
+  getProductsByCollection,
+  getReviewsForSku,
+} from '@/lib/catalog';
 import { SHOP_SEGMENT, productLabel, productPath } from '@/lib/display';
-import { measurePhotoRatios } from '@/lib/photo-shapes';
+import { moreFromCollection } from '@/lib/product-page';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
+import HomeCraft from '@/components/HomeCraft/HomeCraft';
 import ProductView from './ProductView';
 import styles from './ProductDetail.module.css';
 
@@ -69,10 +76,11 @@ export default async function ProductPage({ params }) {
 
   // Reviews and rating come from the review route; `rating` is null when a
   // product has no reviews, and nothing falls back to the imported numbers.
-  const [{ reviews, rating }, photoRatios] = await Promise.all([
-    getReviewsForSku(product.sku),
-    measurePhotoRatios(product.images),
-  ]);
+  const { reviews, rating } = await getReviewsForSku(product.sku);
+  const collectionProducts = product.collectionId
+    ? await getProductsByCollection(product.collectionId)
+    : [];
+  const moreProducts = moreFromCollection({ product, products: collectionProducts });
   const path = productPath(product);
 
   const jsonLd = {
@@ -110,7 +118,14 @@ export default async function ProductPage({ params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <ProductView product={product} photoRatios={photoRatios} reviews={reviews} rating={rating} />
+      <ProductView
+        key={product.sku}
+        product={product}
+        reviews={reviews}
+        rating={rating}
+        moreProducts={moreProducts}
+        craft={<HomeCraft />}
+      />
     </>
   );
 }

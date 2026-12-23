@@ -1,287 +1,457 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
-import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import Markdown from 'react-markdown';
+import ProductCard from '@/components/ProductCard/ProductCard';
+import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
 import { collectionPath, productLabel, productPath, productReference } from '@/lib/display';
 import { formatPkr } from '@/lib/money';
 import { SITE_URL } from '@/lib/site';
 import { whatsappEnabled, whatsappUrl } from '@/lib/whatsapp';
-import useDeferredVideo from '@/components/Motion/useDeferredVideo';
 import { addItemAction } from '@/lib/checkout/actions';
 import { useMarketingConsent } from '@/components/MarketingConsent/useMarketingConsent';
 import { effectiveUnitPrice } from '@/lib/meta/core';
 import { trackAddToCart, trackContact, trackViewContent } from '@/lib/meta/client';
+import { MOBILE_MEDIA_QUERY, chooseVideoSource } from '@/lib/video-source';
+import {
+  DESCRIPTION_INIT_SCRIPT,
+  DESCRIPTION_ROW_ID,
+  deliveryAndPayment,
+  deliverySummary,
+  descriptionParagraphs,
+  disclaimerLines,
+  gallerySlides,
+  garmentLines,
+  isDupattaOnly,
+  isMadeToOrderPiece,
+  productPrice,
+  productVideo,
+  readDescriptionOpen,
+  stockLabel,
+  videoMimeType,
+  writeDescriptionOpen,
+} from '@/lib/product-page';
 import styles from './ProductDetail.module.css';
-import reviewStyles from '@/components/LatestReviews/ReviewCards.module.css';
 
-const SIZE_GUIDE_ROWS = [
-  ['Chest', '20', '22', '24'],
-  ['Waist', '19', '21', '23'],
-  ['Hip', '23', '24', '25'],
-  ['Shoulder', '15', '15.5', '16'],
-  ['Daman', '25', '26', '27'],
-  ['Sleeves', '22', '22', '22'],
-  ['Trouser length', '38', '39', '40'],
-];
-
-const PauseIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="11"
-    height="11"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <rect x="14" y="3" width="5" height="18" rx="1" />
-    <rect x="5" y="3" width="5" height="18" rx="1" />
-  </svg>
-);
+const GALLERY_SIZES = '(max-width: 767px) 100vw, (min-width: 1280px) 410px, 33vw';
+const MORE_CARD_SIZES =
+  '(max-width: 767px) calc(50vw - 22px), (min-width: 1280px) 286px, calc((100vw - 136px) / 4)';
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 const PlayIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="11"
-    height="11"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <polygon points="6 3 20 12 6 21 6 3" />
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
   </svg>
 );
 
-const TRUST = [
-  {
-    label: 'Empowering Women Through Craft',
-    icon: (
-      <>
-        <path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" />
-        <circle cx="12" cy="8" r="2" />
-        <path d="M12 10v12" />
-        <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" />
-        <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" />
-      </>
-    ),
-  },
-  {
-    label: 'Premium Materials, Thoughtfully Chosen',
-    icon: (
-      <>
-        <path d="M10.5 3 8 9l4 13 4-13-2.5-6" />
-        <path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z" />
-        <path d="M2 9h20" />
-      </>
-    ),
-  },
-  {
-    label: 'Handmade Artistry, Weeks in the Making',
-    icon: (
-      <>
-        <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />
-        <path d="M20 2v4" />
-        <path d="M22 4h-4" />
-        <circle cx="4" cy="20" r="2" />
-      </>
-    ),
-  },
+const CheckIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const STEPS = [
+  { title: 'You order', detail: 'Today' },
+  { title: 'Embroidered by hand', detail: '2 to 3 weeks' },
+  { title: 'Sent to you', detail: 'We email you when it ships' },
 ];
 
-const CRAFT_SOURCES = [
-  { src: '/videos/craft-handwork.webm', type: 'video/webm' },
-  { src: '/videos/craft-handwork.mp4', type: 'video/mp4' },
-];
-
-/** Most of the catalog's photos are 2:3; used only until an unmeasured photo has loaded. */
-const USUAL_PHOTO_RATIO = 2 / 3;
-
-const MAIN_PHOTO_SIZES =
-  '(max-width: 480px) 100vw, (max-width: 768px) calc(100vw - 2.5rem), 608px';
-
-function naturalRatio(node) {
-  return node.naturalHeight > 0 ? node.naturalWidth / node.naturalHeight : null;
+function MadeForYouSteps() {
+  return (
+    <section className={styles.madeForYou} aria-labelledby="made-for-you-heading">
+      <h3 id="made-for-you-heading" className={styles.madeHeading}>
+        Made for you
+      </h3>
+      <p className={styles.madeLead}>This piece is embroidered after you order it.</p>
+      <ol className={styles.timeline}>
+        {STEPS.map((step) => (
+          <li key={step.title} className={styles.timelineStep}>
+            <span className={styles.timelineDot} aria-hidden="true" />
+            <b>{step.title}</b>
+            <span>{step.detail}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
 }
 
-export default function ProductView({ product, photoRatios = [], reviews = [], rating = null }) {
+export default function ProductView({
+  product,
+  reviews = [],
+  rating = null,
+  moreProducts = [],
+  craft = null,
+}) {
   const consent = useMarketingConsent();
-  const [selectedImage, setSelectedImage] = useState(0);
-  // A one-size piece has exactly one variant: preselect it so the bag button works.
-  const [selectedSize, setSelectedSize] = useState(
-    product.sizes.length === 1 ? product.sizes[0] : null,
-  );
-  const [quantity, setQuantity] = useState(1);
-  const [bagState, setBagState] = useState({ status: 'idle', message: '' });
-  const [reviewsOpen, setReviewsOpen] = useState(false);
-  const [mainLoaded, setMainLoaded] = useState(false);
-  // The photo whose shape the frame has now, and its ratio as loaded.
-  const [framed, setFramed] = useState({ index: 0, loadedRatio: null });
-  const mainImage = useRef(null);
-  // The craft clip is click-to-play on every connection and device.
-  const {
-    videoRef: craftVideoRef,
-    src: craftSrc,
-    playing: craftPlaying,
-    toggle: toggleCraftVideo,
-    onPlay: onCraftPlay,
-    onPause: onCraftPause,
-  } = useDeferredVideo({ candidates: CRAFT_SOURCES, auto: false });
-
-  // The frame changes shape once the chosen photo is in, not on the tap, so the photo it
-  // replaces is never cropped to the new shape.
-  const showLoadedPhoto = (node) => {
-    setMainLoaded(true);
-    setFramed({ index: selectedImage, loadedRatio: naturalRatio(node) });
-  };
-
-  // A cached image may finish before hydration, so `onLoad` alone is not enough. This runs for
-  // the first photo only: right after a tap, `complete` can still describe the previous one.
-  useEffect(() => {
-    const node = mainImage.current;
-    if (!node?.complete) return;
-    setMainLoaded(true);
-    setFramed({ index: 0, loadedRatio: naturalRatio(node) });
-  }, []);
-
-  // The measured ratio wins over the loaded one: each derivative width rounds its height, and
-  // switching between the two would nudge the page by a pixel as the photo arrives.
-  const firstRatio = photoRatios[0] ?? USUAL_PHOTO_RATIO;
-  const frameRatio = photoRatios[framed.index] ?? framed.loadedRatio ?? USUAL_PHOTO_RATIO;
-
-  const path = productPath(product);
+  const images = product.images.length > 0 ? product.images : ['/suit.png'];
   const name = product.name ?? product.title;
   const label = productLabel(product);
   const reference = productReference(product);
+  const path = productPath(product);
+  const collectionName =
+    product.collectionDisplayName || product.collectionName || product.collectionId || 'Shop';
   const metaSku = product.sku;
-  const metaName = label;
   const metaCategory = product.category;
   const metaUnitPrice = effectiveUnitPrice(product.price, product.salePrice);
-  // The size chart from store metadata (the product's own, else its collection's), already
-  // validated in lib/store.js. Null means the product keeps the storefront's default guide.
-  const sizeChart = product.sizeChart ?? null;
+
+  const video = productVideo(product);
+  const slides = gallerySlides(images, video);
+  const videoIndex = slides.findIndex((slide) => slide.type === 'video');
+  const garmentDetailLines = garmentLines({
+    details: product.garmentDetails,
+    productType: product.productType,
+  });
+  const paragraphs = descriptionParagraphs(product.description);
+  const madeToOrder = isMadeToOrderPiece(product);
+  const price = productPrice(product);
+  const deliveryCopy = deliveryAndPayment({ price, madeToOrder });
+  const deliveryRowSummary = deliverySummary(price);
+  const disclaimers = disclaimerLines({ dupattaOnly: isDupattaOnly(product) });
+
+  const [selectedSize, setSelectedSize] = useState(
+    product.sizes.length === 1 ? product.sizes[0] : null,
+  );
+  const [bagState, setBagState] = useState({ status: 'idle', message: '' });
+  const [descOpen, setDescOpen] = useState(false);
+  const [deliveryOpen, setDeliveryOpen] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [videoMode, setVideoMode] = useState('cover');
+  const [videoSrc, setVideoSrc] = useState(null);
+  const [videoMuted, setVideoMuted] = useState(true);
+  const descRowRef = useRef(null);
+  const trackRef = useRef(null);
+  const videoRef = useRef(null);
 
   useEffect(() => {
     if (consent !== 'accepted' || !metaSku) return;
     trackViewContent({
       sku: metaSku,
-      name: metaName,
+      name: label,
       category: metaCategory,
       unitPrice: metaUnitPrice,
     });
-  }, [consent, metaSku, metaName, metaCategory, metaUnitPrice]);
-  const saleBadge = product.discount != null ? `SALE \u00a0 ${product.discount}% OFF` : null;
-  const images = product.images.length > 0 ? product.images : ['/suit.png'];
+  }, [consent, metaSku, label, metaCategory, metaUnitPrice]);
 
-  // Only what the review route reports: no seeded or imported rating is shown.
-  const reviewCount = rating?.count ?? reviews.length;
-  const reviewScore = rating?.average ?? null;
+  // The saved Description choice is already on the row from the inline script;
+  // this keeps React's state and the attribute aligned before paint too.
+  useIsomorphicLayoutEffect(() => {
+    const open = readDescriptionOpen(window.localStorage);
+    setDescOpen(open);
+    descRowRef.current?.setAttribute('data-open', open ? 'true' : 'false');
+  }, []);
+
+  useEffect(() => {
+    if (videoMode !== 'playing' || !videoSrc) return;
+    const node = videoRef.current;
+    if (!node) return;
+    node.muted = true;
+    const attempt = node.play();
+    if (attempt?.catch) attempt.catch(() => {});
+  }, [videoMode, videoSrc]);
 
   const chosenVariant =
     product.sizeVariants?.find((entry) => entry.size === selectedSize) ??
     (product.sizeVariants?.length === 1 ? product.sizeVariants[0] : null);
 
-  const addToBag = async () => {
-    if (!chosenVariant || bagState.status === 'adding') return;
-    setBagState({ status: 'adding', message: '' });
+  const reviewCount = rating?.count ?? reviews.length;
+  const reviewScore =
+    rating?.average ??
+    (reviews.length
+      ? reviews.reduce((sum, review) => sum + (Number(review.rating) || 0), 0) / reviews.length
+      : null);
 
+  const askHref = whatsappEnabled
+    ? whatsappUrl(
+        `Hello Sufiyana Threads! I have a question about ${reference}. ${SITE_URL}${path}`,
+      )
+    : null;
+  const discussHref = whatsappEnabled
+    ? whatsappUrl(
+        `Hello Sufiyana Threads! I'm interested in a custom order of ${reference}. ${SITE_URL}${path}`,
+      )
+    : null;
+
+  const addToBag = async () => {
+    if (product.soldOut || bagState.status === 'adding') return;
+    if (!chosenVariant) {
+      setBagState({ status: 'hint', message: 'Choose a size first.' });
+      return;
+    }
+    setBagState({ status: 'adding', message: '' });
     const result = await addItemAction({
       variantId: chosenVariant.variantId,
-      quantity,
+      quantity: 1,
     });
-
     if (!result.ok) {
       setBagState({ status: 'error', message: result.error });
       return;
     }
-
     setBagState({ status: 'added', message: 'Added to your bag.' });
     trackAddToCart({
       sku: metaSku,
-      name: metaName,
+      name: label,
       category: metaCategory,
-      quantity,
+      quantity: 1,
       unitPrice: metaUnitPrice,
     });
     window.dispatchEvent(new CustomEvent('cart:open'));
   };
 
+  const toggleDescription = () => {
+    const next = !descOpen;
+    setDescOpen(next);
+    writeDescriptionOpen(window.localStorage, next);
+    descRowRef.current?.setAttribute('data-open', next ? 'true' : 'false');
+  };
+
+  const handleTrackScroll = () => {
+    const track = trackRef.current;
+    if (!track) return;
+    const index = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+    setActiveSlide(Math.max(0, Math.min(slides.length - 1, index)));
+  };
+
+  const jumpToVideo = () => {
+    const track = trackRef.current;
+    const slide = track?.querySelector('[data-video-slide]');
+    if (!track || !slide) return;
+    track.scrollTo({ left: slide.offsetLeft, behavior: 'smooth' });
+  };
+
+  const startVideo = () => {
+    if (!video) return;
+    if (video.embedUrl) {
+      setVideoMode('embed');
+      return;
+    }
+    const probe = videoRef.current ?? document.createElement('video');
+    const chosen = chooseVideoSource([{ src: video.url, type: videoMimeType(video.url) }], {
+      mobile: window.matchMedia(MOBILE_MEDIA_QUERY).matches,
+      canPlayType: (type) => {
+        try {
+          return probe.canPlayType(type) !== '';
+        } catch {
+          return false;
+        }
+      },
+    });
+    if (!chosen) {
+      setVideoMode('unavailable');
+      return;
+    }
+    setVideoSrc(chosen.src);
+    setVideoMode('playing');
+  };
+
+  const toggleMute = () => {
+    const node = videoRef.current;
+    if (!node) return;
+    node.muted = !node.muted;
+    setVideoMuted(node.muted);
+  };
+
+  const sizeButtons = product.sizes.map((size) => (
+    <button
+      key={size}
+      type="button"
+      onClick={() => setSelectedSize(size)}
+      className={`${styles.sizeButton} ${selectedSize === size ? styles.sizeButtonActive : ''}`}
+      disabled={product.soldOut}
+      aria-pressed={selectedSize === size}
+    >
+      {size}
+    </button>
+  ));
+
+  const priceNode = product.onSale ? (
+    <>
+      <span className={styles.salePrice}>{formatPkr(product.salePrice)}</span>
+      <span className={styles.oldPrice}>{formatPkr(product.price)}</span>
+    </>
+  ) : (
+    formatPkr(product.price)
+  );
+
+  const addButton = (
+    <button
+      type="button"
+      className={styles.primaryButton}
+      onClick={addToBag}
+      disabled={product.soldOut || bagState.status === 'adding'}
+      aria-busy={bagState.status === 'adding' || undefined}
+    >
+      {bagState.status === 'adding'
+        ? 'Adding…'
+        : product.soldOut
+          ? 'Sold out'
+          : 'Add to bag'}
+    </button>
+  );
+
+  const orderButton = (
+    <button
+      type="button"
+      className={styles.primaryButton}
+      onClick={addToBag}
+      disabled={bagState.status === 'adding'}
+      aria-busy={bagState.status === 'adding' || undefined}
+    >
+      {bagState.status === 'adding' ? 'Adding…' : 'Order, made for you'}
+    </button>
+  );
+
+  const discussButton = discussHref ? (
+    <a
+      href={discussHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={styles.secondaryButton}
+      onClick={() => trackContact('product_custom_order_whatsapp')}
+    >
+      Discuss on WhatsApp
+    </a>
+  ) : null;
+
+  const videoSlide = () => {
+    if (!video) return null;
+    return (
+      <div
+        key="video-slide"
+        className={`${styles.slide} ${styles.videoSlide}`}
+        data-video-slide
+      >
+        {videoMode === 'cover' ? (
+          <>
+            <ResponsiveImage
+              src={video.poster}
+              alt=""
+              aria-hidden="true"
+              fill
+              sizes={GALLERY_SIZES}
+              className={styles.slideBackdrop}
+              loading="eager"
+              fetchPriority="low"
+            />
+            <ResponsiveImage
+              src={video.poster}
+              alt={`${name} product video cover`}
+              fill
+              sizes={GALLERY_SIZES}
+              className={styles.slideImage}
+              loading="eager"
+              fetchPriority="high"
+            />
+            <button
+              type="button"
+              className={styles.videoOverlay}
+              onClick={startVideo}
+              aria-label={`Play ${name} product video, sound off`}
+            >
+              <span className={styles.videoPlayCircle}>
+                <PlayIcon />
+              </span>
+              <span className={styles.videoPlayLabel}>Tap to play, sound off</span>
+            </button>
+          </>
+        ) : null}
+        {videoMode === 'playing' ? (
+          <>
+            <video
+              ref={videoRef}
+              className={styles.videoPlayer}
+              src={videoSrc ?? undefined}
+              poster={video.poster}
+              controls
+              playsInline
+              muted
+              preload="metadata"
+              onVolumeChange={(event) => setVideoMuted(event.currentTarget.muted)}
+              aria-label={`${name} product video`}
+            />
+            <button type="button" className={styles.unmuteButton} onClick={toggleMute}>
+              {videoMuted ? 'Unmute' : 'Mute'}
+            </button>
+          </>
+        ) : null}
+        {videoMode === 'embed' ? (
+          <iframe
+            className={styles.videoPlayer}
+            src={video.embedUrl}
+            title={`${name} product video`}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowFullScreen
+          />
+        ) : null}
+        {videoMode === 'unavailable' ? (
+          <p className={styles.videoUnavailable}>This video cannot play in this browser.</p>
+        ) : null}
+      </div>
+    );
+  };
+
   return (
-    <div className={styles.page}>
-      <Link href={collectionPath(product)} className={styles.collection} prefetch={false}>
-        ← To {product.collectionDisplayName || product.collectionName || 'Shop'}
-      </Link>
-
-      <div className={styles.container}>
-        <div
-          className={styles.gallery}
-          style={{ '--first-ratio': firstRatio, '--frame-ratio': frameRatio }}
-        >
-          {images.length > 1 ? (
-            <div className={styles.thumbnails}>
-              {images.map((image, index) => (
-                <button
-                  key={image}
-                  type="button"
-                  onClick={() => setSelectedImage(index)}
-                  className={`${styles.thumb} ${selectedImage === index ? styles.thumbActive : ''}`}
-                >
+    <div className={styles.page} data-product-page>
+      <div className={styles.top}>
+        <div className={styles.gallery}>
+          <div
+            ref={trackRef}
+            className={styles.track}
+            onScroll={handleTrackScroll}
+            tabIndex={0}
+            aria-label={`${name} photos, swipe to see more`}
+          >
+            {slides.map((slide, index) => {
+              if (slide.type === 'video') return videoSlide();
+              return (
+                <div key={`${slide.src}-${index}`} className={styles.slide}>
+                  {/* The whole garment stays in view at this frame's ratio, and a
+                      blurred copy fills the side spaces the photo does not reach. */}
                   <ResponsiveImage
-                    src={image}
-                    alt={`${name} ${index + 1}`}
+                    src={slide.src}
+                    alt=""
+                    aria-hidden="true"
                     fill
-                    sizes="76px"
-                    className={styles.thumbImg}
+                    sizes={GALLERY_SIZES}
+                    className={styles.slideBackdrop}
+                    loading={slide.index === 0 ? 'eager' : 'lazy'}
+                    fetchPriority="low"
                   />
-                </button>
-              ))}
-            </div>
-          ) : null}
-
-          <div className={styles.mainImageArea}>
-            <div className={styles.mainImage}>
-              {saleBadge ? <span className={styles.imageSaleBadge}>{saleBadge}</span> : null}
-              {images[selectedImage] === '/suit.png' ? (
-                <Image
-                  ref={mainImage}
-                  src="/suit.png"
-                  alt={name}
-                  fill
-                  sizes={MAIN_PHOTO_SIZES}
-                  className={`${styles.mainImg} ${mainLoaded ? styles.mainImgLoaded : ''}`}
-                  onLoad={(event) => showLoadedPhoto(event.currentTarget)}
-                  preload
-                />
-              ) : (
-                <ResponsiveImage
-                  ref={mainImage}
-                  src={images[selectedImage]}
-                  alt={name}
-                  fill
-                  sizes={MAIN_PHOTO_SIZES}
-                  className={`${styles.mainImg} ${mainLoaded ? styles.mainImgLoaded : ''}`}
-                  onLoad={(event) => showLoadedPhoto(event.currentTarget)}
-                  preload
-                  loading="eager"
-                  fetchPriority="high"
-                />
-              )}
-            </div>
+                  <ResponsiveImage
+                    src={slide.src}
+                    alt={`${name} ${slide.index + 1}`}
+                    fill
+                    sizes={GALLERY_SIZES}
+                    className={styles.slideImage}
+                    preload={slide.index === 0}
+                    loading={slide.index === 0 ? 'eager' : 'lazy'}
+                    fetchPriority={slide.index === 0 ? 'high' : 'auto'}
+                  />
+                  {slide.index === 0 && video && activeSlide !== videoIndex ? (
+                    <button type="button" className={styles.videoChip} onClick={jumpToVideo}>
+                      <PlayIcon />
+                      Video
+                    </button>
+                  ) : null}
+                </div>
+              );
+            })}
           </div>
+          <span className={styles.count} aria-live="polite">
+            {activeSlide + 1} / {slides.length}
+          </span>
         </div>
 
-        <div className={styles.info}>
-          {product.isNewArrival ? <span className={styles.newBadge}>New Arrival</span> : null}
-          <div className={styles.nameBlock}>
+        {madeToOrder ? <MadeForYouSteps /> : null}
+
+        <section className={styles.tile} aria-label={`About ${name}`}>
+          <div className={styles.tileIntro}>
+            <p className={styles.eyebrow}>
+              <Link href={collectionPath(product)} className={styles.collectionLink} prefetch={false}>
+                {collectionName}
+              </Link>
+              {product.isNewArrival ? <span className={styles.newArrival}>New arrival</span> : null}
+            </p>
             <div className={styles.nameRow}>
               <h1 className={styles.name}>{name}</h1>
               {product.urdu ? (
@@ -291,378 +461,287 @@ export default function ProductView({ product, photoRatios = [], reviews = [], r
               ) : null}
             </div>
             {product.subtitle ? <p className={styles.subtitle}>{product.subtitle}</p> : null}
-            {product.codeBasedTitle ? null : <p className={styles.code}>Code {product.sku}</p>}
           </div>
 
-          <div className={styles.banner} data-testid="banner-product-craft">
-            <div
-              className={styles.media}
-              aria-hidden="true"
-              onClick={toggleCraftVideo}
-              data-testid="craft-video-media"
-            >
-              {/* A 3-second, 240 px close-up cut for this banner: the 12 s hero
-                  film was 83-85% of this page's bytes. */}
-              <video
-                ref={craftVideoRef}
-                className={styles.video}
-                src={craftSrc ?? undefined}
-                onPlay={onCraftPlay}
-                onPause={onCraftPause}
-                loop
-                muted
-                playsInline
-                preload="none"
-                poster="/videos/craft-handwork-poster.jpg"
-              />
-            </div>
-            <div className={styles.copy}>
-              <p className={styles.headline}>100% Handmade Artisanal Clothing</p>
-              <p className={styles.sub}>
-                <span className={styles.diamond} aria-hidden="true" />
-                Hand-Embroidered
-              </p>
-            </div>
-            <button
-              type="button"
-              className={styles.toggle}
-              aria-label={craftPlaying ? 'Pause embroidery video' : 'Play embroidery video'}
-              title={craftPlaying ? 'Pause embroidery video' : 'Play embroidery video'}
-              onClick={toggleCraftVideo}
-              data-testid="button-craft-video-toggle"
-            >
-              {craftPlaying ? <PauseIcon /> : <PlayIcon />}
-            </button>
-          </div>
+          <div className={styles.tileRows}>
+            {garmentDetailLines.length > 0 ? (
+              <div className={`${styles.row} ${styles.rowFixed}`}>
+                <p className={styles.rowHeading}>
+                  <span>Fabric and embroidery</span>
+                </p>
+                <div className={styles.rowBody}>
+                  <dl className={styles.facts}>
+                    {garmentDetailLines.map((line) => (
+                      <div key={line.label}>
+                        <dt>{line.label}</dt>
+                        <dd>{line.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </div>
+            ) : null}
 
-          <p className={styles.price}>
-            {product.onSale ? (
-              <>
-                <span className={styles.oldPrice}>{formatPkr(product.price)}</span>{' '}
-                <span className={styles.salePrice}>{formatPkr(product.salePrice)}</span>
-                <span className={styles.saleTag}>SALE · {product.discount}% OFF</span>
-              </>
-            ) : (
-              formatPkr(product.price)
-            )}
-          </p>
-
-          {product.soldOut ? (
-            <div className={styles.customOrderNote}>
-              <span className={styles.availabilityOut}>Sold out</span>
-              <p className={styles.customOrderText}>
-                This piece is sold out for now. Message us and we will tell you if it can be
-                remade.
-              </p>
-            </div>
-          ) : product.madeToOrder && product.stock <= 0 ? (
-            <div className={styles.customOrderNote}>
-              <span className={styles.availabilityOut}>Made to order</span>
-              <p className={styles.customOrderText}>
-                This dress can be prepared in 2–3 weeks as a custom order. Place your order and we
-                will craft it especially for you.
-              </p>
-              {whatsappEnabled ? (
-                <a
-                  href={whatsappUrl(
-                    `Hello Sufiyana Threads! I'm interested in a custom order of ${reference}. ${SITE_URL}${path}`,
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.whatsappCustomLink}
-                  onClick={() => trackContact('product_custom_order_whatsapp')}
+            {paragraphs.length > 0 ? (
+              <div id={DESCRIPTION_ROW_ID} ref={descRowRef} className={`${styles.row} ${styles.descRow}`}>
+                <button
+                  type="button"
+                  className={styles.rowToggle}
+                  aria-expanded={descOpen}
+                  aria-controls="product-description-body"
+                  onClick={toggleDescription}
                 >
-                  Discuss your custom order on WhatsApp →
-                </a>
-              ) : null}
-            </div>
-          ) : product.lowStock ? (
-            <div className={styles.lowStockNotice} role="status" aria-live="polite">
-              <p className={styles.lowStockText}>
-                Hurry! Only <strong>{product.stock}</strong> left in stock.
-              </p>
-              <div
-                className={styles.stockMeter}
-                role="progressbar"
-                aria-label={`${product.stock} items left in stock`}
-                aria-valuemin={0}
-                aria-valuemax={12}
-                aria-valuenow={product.stock}
+                  <span>Description</span>
+                  <span className={styles.rowIcon} aria-hidden="true" />
+                </button>
+                <div id="product-description-body" className={styles.rowBody}>
+                  {paragraphs.map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            <div className={`${styles.row} ${deliveryOpen ? styles.rowOpen : ''}`}>
+              <button
+                type="button"
+                className={styles.rowToggle}
+                aria-expanded={deliveryOpen}
+                aria-controls="product-delivery-body"
+                onClick={() => setDeliveryOpen((open) => !open)}
               >
-                <span
-                  className={styles.stockMeterFill}
-                  style={{ width: `${Math.min(100, (product.stock / 12) * 100)}%` }}
-                />
+                <span>
+                  Delivery and payment
+                  <small className={styles.rowSummary}>{deliveryRowSummary}</small>
+                </span>
+                <span className={styles.rowIcon} aria-hidden="true" />
+              </button>
+              <div id="product-delivery-body" className={styles.rowBody}>
+                <div className={styles.deliveryGroup}>
+                  <h3>Delivery</h3>
+                  <dl className={styles.deliveryList}>
+                    {deliveryCopy.delivery.map((entry) => (
+                      <div key={entry.term}>
+                        <dt>{entry.term}</dt>
+                        <dd>{entry.detail}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+                <div className={styles.deliveryGroup}>
+                  <h3>Payment</h3>
+                  <dl className={styles.deliveryList}>
+                    {deliveryCopy.payment.map((entry) => (
+                      <div key={entry.term}>
+                        <dt>{entry.term}</dt>
+                        <dd>{entry.detail}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p className={styles.note}>{deliveryCopy.note}</p>
+                </div>
               </div>
             </div>
+          </div>
+
+          <div className={styles.tileFoot}>
+            {askHref ? (
+              <a
+                href={askHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.whatsappAsk}
+                onClick={() => trackContact('product_question_whatsapp')}
+              >
+                Ask about this piece on WhatsApp
+              </a>
+            ) : null}
+            {!product.codeBasedTitle ? <p className={styles.code}>Code {product.sku}</p> : null}
+          </div>
+        </section>
+      </div>
+
+      <script dangerouslySetInnerHTML={{ __html: DESCRIPTION_INIT_SCRIPT }} />
+
+      <div className={styles.sections}>
+        <section className={styles.section} aria-labelledby="product-disclaimer-heading">
+          <h2 id="product-disclaimer-heading" className={styles.sectionHeading}>
+            Disclaimer
+          </h2>
+          <ul className={styles.disclaimerList}>
+            {disclaimers.map((line) => (
+              <li key={line}>
+                <span className={styles.tick} aria-hidden="true">
+                  <CheckIcon />
+                </span>
+                {line}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className={styles.section} aria-labelledby="product-reviews-heading">
+          <h2 id="product-reviews-heading" className={styles.sectionHeading}>
+            Customer reviews
+          </h2>
+          {reviews.length > 0 ? (
+            <>
+              {reviewScore != null ? (
+                <p className={styles.reviewScore}>
+                  <b>{reviewScore.toFixed(1)}</b>
+                  <span
+                    className={styles.reviewStars}
+                    aria-label={`${reviewScore} out of 5 stars`}
+                  >
+                    {'★★★★★'.slice(0, Math.round(reviewScore))}
+                  </span>
+                  <span>
+                    {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}
+                  </span>
+                </p>
+              ) : null}
+              <div className={styles.reviewList}>
+                {reviews.map((review) => (
+                  <article key={review.id} className={styles.reviewCard}>
+                    <span
+                      className={styles.reviewStars}
+                      aria-label={`${review.rating} out of 5 stars`}
+                    >
+                      {'★★★★★'.slice(0, review.rating)}
+                    </span>
+                    <p className={styles.reviewQuote}>{`\u201c${review.comment}\u201d`}</p>
+                    <p className={styles.reviewBy}>
+                      {review.author}
+                      {review.date ? ` · ${review.date}` : ''}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </>
           ) : (
-            <p className={styles.availabilityIn}>In stock</p>
+            <p className={styles.reviewEmpty}>No reviews for {name} yet.</p>
           )}
+        </section>
 
-          <div className={styles.divider} />
-
-          <div className={styles.selectorGroup}>
-            <p className={styles.selectorLabel}>
-              Size <span className={styles.selectorValue}>{selectedSize ?? 'Select a size'}</span>
-            </p>
-            <div className={styles.sizes}>
-              {product.sizes.map((size) => (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => setSelectedSize(size)}
-                  className={`${styles.sizeBtn} ${selectedSize === size ? styles.sizeActive : ''}`}
-                  disabled={product.soldOut}
-                >
-                  {size}
-                </button>
+        {moreProducts.length > 0 ? (
+          <section className={styles.section} aria-labelledby="more-from-heading">
+            <div className={styles.moreHeader}>
+              <h2 id="more-from-heading" className={styles.sectionHeading}>
+                More from {collectionName}
+              </h2>
+              <Link href={collectionPath(product)} className={styles.viewAll} prefetch={false}>
+                View all
+              </Link>
+            </div>
+            <div className={styles.moreGrid}>
+              {moreProducts.map((item) => (
+                <ProductCard
+                  key={item.sku}
+                  product={item}
+                  variant="home"
+                  sizes={MORE_CARD_SIZES}
+                />
               ))}
             </div>
+          </section>
+        ) : null}
+      </div>
 
-            <details className={styles.guide}>
-              <summary>Size guide</summary>
-              {sizeChart ? (
-                <>
-                  <div className={styles.tableWrapper}>
-                    <table>
-                      {sizeChart.caption ? <caption>{sizeChart.caption}</caption> : null}
-                      <thead>
-                        <tr>
-                          <th scope="col">Measurement</th>
-                          {sizeChart.sizes.map((size, index) => (
-                            <th key={`${size}-${index}`} scope="col">
-                              {size}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {sizeChart.rows.map((row, rowIndex) => (
-                          <tr key={`${row.label}-${rowIndex}`}>
-                            <th scope="row">{row.label}</th>
-                            {row.values.map((value, valueIndex) => (
-                              <td key={valueIndex}>{value}</td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  {/* The caption is printed verbatim above; the unit is stated on its own so
-                      the measurements cannot be read in the wrong unit. */}
-                  {sizeChart.unit ? <p>All measurements in {sizeChart.unit}.</p> : null}
-                </>
-              ) : (
-                <>
-                  <div className={styles.tableWrapper}>
-                    <table>
-                      <caption>Garment measurements in inches</caption>
-                      <thead>
-                        <tr>
-                          <th scope="col">Measurement</th>
-                          <th scope="col">Small</th>
-                          <th scope="col">Medium</th>
-                          <th scope="col">Large</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {SIZE_GUIDE_ROWS.map((row) => (
-                          <tr key={row[0]}>
-                            <th scope="row">{row[0]}</th>
-                            <td>{row[1]}</td>
-                            <td>{row[2]}</td>
-                            <td>{row[3]}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  <p>Shirt length varies by design.</p>
-                </>
-              )}
-            </details>
-          </div>
+      <div className={styles.craftWrap}>{craft}</div>
 
-          {/* Quantity and Add to Bag: every price and total still comes from the store. */}
-          <div className={styles.purchase}>
-            <div className={styles.quantityRow}>
-              <span className={styles.quantityLabel}>Quantity</span>
-              <div className={styles.quantityStepper}>
-                <button
-                  type="button"
-                  className={styles.quantityButton}
-                  onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-                  disabled={quantity <= 1}
-                  aria-label="Decrease quantity"
-                >
-                  −
-                </button>
-                <span className={styles.quantityValue} aria-live="polite">
-                  {quantity}
-                </span>
-                <button
-                  type="button"
-                  className={styles.quantityButton}
-                  onClick={() => setQuantity((value) => Math.min(10, value + 1))}
-                  disabled={quantity >= 10}
-                  aria-label="Increase quantity"
-                >
-                  +
-                </button>
+      <div className={styles.bar} data-product-bar>
+        <div className={styles.barInner}>
+          <div className={styles.barPhone}>
+            <div className={styles.barPhoneTop}>
+              <div className={styles.barNameRow}>
+                <span className={styles.barName}>{name}</span>
+                {product.urdu ? (
+                  <span className={styles.barUrdu} lang="ur" dir="rtl">
+                    {product.urdu}
+                  </span>
+                ) : null}
               </div>
+              <span className={styles.barPrice}>{priceNode}</span>
             </div>
-
-            <button
-              type="button"
-              className={styles.addToBag}
-              onClick={addToBag}
-              disabled={product.soldOut || !chosenVariant || bagState.status === 'adding'}
-              title={!chosenVariant ? 'Choose a size first' : undefined}
-            >
-              {bagState.status === 'adding'
-                ? 'Adding…'
-                : product.soldOut
-                  ? 'Sold out'
-                  : !chosenVariant
-                    ? 'Choose a size'
-                    : 'Add to bag'}
-            </button>
-
-            {bagState.status === 'added' ? (
-              <p className={styles.addToBagMessage} role="status">
-                {bagState.message}{' '}
-                <Link href="/cart" className={styles.addToBagLink}>
-                  View your bag
-                </Link>
-              </p>
-            ) : null}
-            {bagState.status === 'error' ? (
-              <p className={styles.addToBagError} role="alert">
-                {bagState.message}
-              </p>
-            ) : null}
-          </div>
-
-          {whatsappEnabled ? (
-            <a
-              href={whatsappUrl(
-                `Hello Sufiyana Threads! I have a question about ${reference}. ${SITE_URL}${path}`,
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.whatsappAsk}
-              onClick={() => trackContact('product_question_whatsapp')}
-            >
-              Ask about this piece on WhatsApp
-            </a>
-          ) : null}
-
-          <div className={styles.trustStrip} role="list" aria-label="Sufiyana Threads promises">
-            {TRUST.map((item) => (
-              <div key={item.label} className={styles.trustFeature} role="listitem">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.45"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className={styles.trustIcon}
-                  aria-hidden="true"
-                >
-                  {item.icon}
-                </svg>
-                <span className={styles.trustLabel}>{item.label}</span>
+            {madeToOrder ? (
+              <>
+                {product.sizes.length > 1 ? (
+                  <div className={styles.barSizes}>{sizeButtons}</div>
+                ) : null}
+                <div className={styles.twoButtons}>
+                  {orderButton}
+                  {discussButton}
+                </div>
+              </>
+            ) : (
+              <div className={styles.barPhoneBottom}>
+                <div className={styles.barSizes}>{sizeButtons}</div>
+                {addButton}
               </div>
-            ))}
+            )}
           </div>
 
-          <div className={styles.descGroup}>
-            <h3 className={styles.descHeading}>Product Description</h3>
-            <div className={styles.description}>
-              <Markdown>{product.description}</Markdown>
+          <div className={styles.barDesktop}>
+            <div className={styles.barThumb}>
+              <ResponsiveImage
+                src={images[0]}
+                alt=""
+                fill
+                sizes="46px"
+                className={styles.barThumbImage}
+              />
+            </div>
+            <div className={styles.barWho}>
+              <div className={styles.barNameRow}>
+                <span className={styles.barName}>{name}</span>
+                {product.urdu ? (
+                  <span className={styles.barUrdu} lang="ur" dir="rtl">
+                    {product.urdu}
+                  </span>
+                ) : null}
+              </div>
+              {product.subtitle ? <p className={styles.barSub}>{product.subtitle}</p> : null}
+            </div>
+            <div className={styles.barSizes}>
+              {product.sizes.length > 1 ? (
+                sizeButtons
+              ) : (
+                <span className={styles.barSizeText}>
+                  Size <b>{product.sizes[0] ?? ''}</b>
+                </span>
+              )}
+            </div>
+            <div className={styles.barPriceBlock}>
+              <span className={styles.barPrice}>{priceNode}</span>
+              <span className={styles.barStock}>{stockLabel(product)}</span>
+            </div>
+            <div className={styles.barAction}>
+              {madeToOrder ? (
+                <div className={styles.twoButtons}>
+                  {orderButton}
+                  {discussButton}
+                </div>
+              ) : (
+                addButton
+              )}
             </div>
           </div>
         </div>
-      </div>
-
-      <div className={styles.reviews}>
-        <button
-          type="button"
-          className={styles.reviewsToggle}
-          aria-expanded={reviewsOpen}
-          aria-controls="customer-reviews-content"
-          onClick={() => setReviewsOpen((open) => !open)}
-        >
-          <h2 className={styles.reviewsHeading}>Customer Reviews</h2>
-          <span
-            className={`${styles.reviewsChevron} ${reviewsOpen ? styles.reviewsChevronOpen : ''}`}
+        {bagState.status !== 'idle' && bagState.message ? (
+          <p
+            className={`${styles.barMessage} ${bagState.status === 'error' ? styles.barMessageError : ''}`}
+            role={bagState.status === 'error' ? 'alert' : 'status'}
           >
-            ⌄
-          </span>
-        </button>
-
-        {reviewsOpen ? (
-          <div id="customer-reviews-content" className={styles.reviewContent}>
-            {/* The summary only exists when the review route reports a rating. */}
-            {reviewScore != null && reviews.length > 0 ? (
-              <div className={styles.reviewSummary}>
-                <div className={styles.reviewScore}>
-                  <span className={styles.scoreBig}>{reviewScore.toFixed(1)}</span>
-                  <div className={styles.stars} aria-label={`${reviewScore} out of 5 stars`}>
-                    {Array.from({ length: 5 }).map((_, index) => (
-                      <span
-                        key={index}
-                        className={
-                          index < Math.round(reviewScore) ? styles.starFilled : styles.starEmpty
-                        }
-                      >
-                        ★
-                      </span>
-                    ))}
-                  </div>
-                  <span className={styles.reviewCount}>
-                    {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}
-                  </span>
-                </div>
-              </div>
+            {bagState.message}
+            {bagState.status === 'added' ? (
+              <>
+                {' '}
+                <Link href="/cart" className={styles.barMessageLink}>
+                  View your bag
+                </Link>
+              </>
             ) : null}
-
-            <div className={styles.reviewList}>
-              {reviews.length === 0 ? (
-                <p className={styles.reviewNotice}>No written reviews for this piece yet.</p>
-              ) : (
-                <div className={reviewStyles.carousel} data-controls-placement="above">
-                  <div
-                    className={reviewStyles.track}
-                    tabIndex={0}
-                    aria-label="Customer review cards, scroll to see more"
-                  >
-                    {reviews.map((review) => (
-                      <article key={review.id} className={reviewStyles.card}>
-                        <div className={reviewStyles.copy}>
-                          <span
-                            className={reviewStyles.stars}
-                            aria-label={`${review.rating} out of 5 stars`}
-                          >
-                            {'★★★★★'.slice(0, review.rating)}
-                          </span>
-                          <p className={reviewStyles.comment}>“{review.comment}”</p>
-                          <p className={reviewStyles.byline}>
-                            {review.author}
-                            <span> · {review.date}</span>
-                          </p>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+          </p>
         ) : null}
       </div>
     </div>
