@@ -24,16 +24,6 @@
 }
 
 .gallery {
-  /* Gallery frame look: one place to change the matte, keyline or padding if
-     the captain asks for another finish. Matches the ST-50 product photo frame. */
-  --gallery-matte: radial-gradient(120% 95% at 50% 10%, #403428 0%, #2b241c 55%, #1e1813 100%);
-  --gallery-matte-edge: #6b563a;
-  --gallery-keyline: #d4af6a8c;
-  --gallery-keyline-inset: 0.45rem;
-  --gallery-photo-padding: clamp(0.85rem, 4.5%, 1.35rem);
-  --gallery-photo-shadow: drop-shadow(0 0 1px #d4af6a) drop-shadow(0 14px 22px #140e09b3);
-  --gallery-frame-shadow: inset 0 0 0 1px #ffffff0d, 0 18px 36px -26px #1a130bcc;
-  --gallery-radius: var(--sufiyana-radius-card);
   position: relative;
   width: 100%;
   background: var(--sand);
@@ -59,40 +49,23 @@
   height: 100%;
   overflow: hidden;
   scroll-snap-align: start;
-  border: 1px solid var(--gallery-matte-edge);
-  border-radius: var(--gallery-radius);
-  background: var(--gallery-matte);
-  box-shadow: var(--gallery-frame-shadow);
+  background: var(--sand);
 }
 
-.slide::after {
-  position: absolute;
-  inset: var(--gallery-keyline-inset);
-  z-index: 2;
-  border: 1px solid var(--gallery-keyline);
-  border-radius: calc(var(--gallery-radius) - 5px);
-  content: '';
-  pointer-events: none;
-}
-
-/* The full photo stays uncropped inside the matte frame, like a mounted
-   portrait, with a soft shadow separating it from the deep ink ground. */
+/* The full photo stays uncropped until the shared gallery frame is chosen. */
 .slideImage {
   position: absolute;
   inset: 0;
   z-index: 1;
-  box-sizing: border-box;
   display: block;
   width: 100%;
   height: 100%;
-  padding: var(--gallery-photo-padding);
   object-fit: contain;
   object-position: 50% 50%;
-  filter: var(--gallery-photo-shadow);
 }
 
 .videoSlide {
-  background: var(--gallery-matte);
+  background: var(--sand);
 }
 
 .videoOverlay {
@@ -138,10 +111,8 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  box-sizing: border-box;
   width: 100%;
   height: 100%;
-  padding: var(--gallery-photo-padding);
   border: 0;
   background: transparent;
   object-fit: contain;
@@ -446,6 +417,50 @@
 
 .rowBody p:last-child {
   margin-bottom: 0;
+}
+
+.tableWrapper {
+  margin-top: 2px;
+  overflow-x: auto;
+}
+
+.tableWrapper table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 13px;
+}
+
+.tableWrapper caption {
+  padding-bottom: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-align: left;
+}
+
+.tableWrapper th,
+.tableWrapper td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tableWrapper th {
+  font-weight: 500;
+}
+
+.tableWrapper th:first-child {
+  text-align: left;
+}
+
+.tableWrapper thead {
+  background: var(--sand);
+}
+
+.rowBody .tableNote {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
 }
 
 .facts {

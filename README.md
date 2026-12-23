@@ -75,7 +75,7 @@ app/
   checkout/                 address, delivery, payment, order placement
   checkout/confirmation/    order reference, next steps and the WhatsApp hand-off
   [collection_id]/          collection listing (Quiet index grid, kind tabs, sort, end sections)
-  [collection_id]/[id]/     product detail (Bag bar gallery, garment details, Description, delivery and payment, product video, stock state, add to bag, reviews)
+  [collection_id]/[id]/     product detail (Bag bar gallery, garment details, Description, Size guide, delivery and payment, product video, stock state, add to bag, reviews)
   robots.js, sitemap.js     SEO
 components/                 one folder per UI component, with its CSS Module
   ResponsiveImage/           picture element for AVIF/WebP derivatives with original fallback
@@ -126,13 +126,14 @@ lib/
 - The product page follows the Bag bar layout: a 660 px swipe gallery with photo count and a
   bottom bar pinned on phones (thumbnail, name, sizes, price, stock and button on desktop;
   two made-to-order buttons at zero stock with Made for you steps under the photos). Gallery
-  photos stay uncropped on a deep ink matte with a fine gold keyline, with the matte, keyline
-  and padding kept in CSS variables on the gallery so the finish changes in one place. The
-  sand tile shows the collection link, name, Urdu name, subtitle, always-open Fabric and
+  photos stay uncropped on the sand ground until the shared product photo frame is chosen.
+  The sand tile shows the collection link, name, Urdu name, subtitle, always-open Fabric and
   embroidery from `metadata.product_details` (`fabric`, `embroidery`) plus Pieces from
   recognized 2- or 3-piece suit product types, a Description row remembered on the device, a
-  folded Delivery and payment row, the WhatsApp link and the product code. Disclaimer,
-  reviews, More from the collection, HomeCraft and the footer follow. A piece with
+  folded Size guide row with the product or collection size chart and the default garment
+  measurements table, a folded Delivery and payment row, the WhatsApp link and the product
+  code. Disclaimer, reviews, More from the collection, HomeCraft and the footer follow. A
+  piece with
   `metadata.video_url` (and optional `video_poster_url`) shows its video second in the
   gallery behind a Video chip; nothing loads before the tap, then it plays muted with an
   unmute control.

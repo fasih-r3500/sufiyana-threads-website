@@ -56,6 +56,16 @@ const STEPS = [
   { title: 'Sent to you', detail: 'We email you when it ships' },
 ];
 
+const SIZE_GUIDE_ROWS = [
+  ['Chest', '20', '22', '24'],
+  ['Waist', '19', '21', '23'],
+  ['Hip', '23', '24', '25'],
+  ['Shoulder', '15', '15.5', '16'],
+  ['Daman', '25', '26', '27'],
+  ['Sleeves', '22', '22', '22'],
+  ['Trouser length', '38', '39', '40'],
+];
+
 function MadeForYouSteps() {
   return (
     <section className={styles.madeForYou} aria-labelledby="made-for-you-heading">
@@ -108,12 +118,14 @@ export default function ProductView({
   const deliveryCopy = deliveryAndPayment({ price, madeToOrder });
   const deliveryRowSummary = deliverySummary(price);
   const disclaimers = disclaimerLines({ dupattaOnly: isDupattaOnly(product) });
+  const sizeChart = product.sizeChart ?? null;
 
   const [selectedSize, setSelectedSize] = useState(
     product.sizes.length === 1 ? product.sizes[0] : null,
   );
   const [bagState, setBagState] = useState({ status: 'idle', message: '' });
   const [descOpen, setDescOpen] = useState(false);
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [deliveryOpen, setDeliveryOpen] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const [videoMode, setVideoMode] = useState('cover');
@@ -395,11 +407,8 @@ export default function ProductView({
               if (slide.type === 'video') return videoSlide();
               return (
                 <div key={`${slide.src}-${index}`} className={styles.slide}>
-                  {/* The frame stays at its gallery ratio and the contained photo
-                      sits on the ink matte with a gold keyline, so tall garments
-                      keep their full length and the frame reads as a mounted
-                      portrait. The matte, keyline and padding live in CSS variables
-                      on .gallery so the look can change in one place. */}
+                  {/* The whole garment stays uncropped in the gallery; the shared
+                      frame look waits on the chosen gallery finish. */}
                   <ResponsiveImage
                     src={slide.src}
                     alt={`${name} ${slide.index + 1}`}
@@ -484,6 +493,80 @@ export default function ProductView({
                 </div>
               </div>
             ) : null}
+
+            <div className={`${styles.row} ${sizeGuideOpen ? styles.rowOpen : ''}`}>
+              <button
+                type="button"
+                className={styles.rowToggle}
+                aria-expanded={sizeGuideOpen}
+                aria-controls="product-size-guide-body"
+                onClick={() => setSizeGuideOpen((open) => !open)}
+              >
+                <span>Size guide</span>
+                <span className={styles.rowIcon} aria-hidden="true" />
+              </button>
+              <div id="product-size-guide-body" className={styles.rowBody}>
+                {sizeChart ? (
+                  <>
+                    <div className={styles.tableWrapper}>
+                      <table>
+                        {sizeChart.caption ? <caption>{sizeChart.caption}</caption> : null}
+                        <thead>
+                          <tr>
+                            <th scope="col">Measurement</th>
+                            {sizeChart.sizes.map((size, index) => (
+                              <th key={`${size}-${index}`} scope="col">
+                                {size}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sizeChart.rows.map((row, rowIndex) => (
+                            <tr key={`${row.label}-${rowIndex}`}>
+                              <th scope="row">{row.label}</th>
+                              {row.values.map((value, valueIndex) => (
+                                <td key={valueIndex}>{value}</td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    {sizeChart.unit ? (
+                      <p className={styles.tableNote}>All measurements in {sizeChart.unit}.</p>
+                    ) : null}
+                  </>
+                ) : (
+                  <>
+                    <div className={styles.tableWrapper}>
+                      <table>
+                        <caption>Garment measurements in inches</caption>
+                        <thead>
+                          <tr>
+                            <th scope="col">Measurement</th>
+                            <th scope="col">Small</th>
+                            <th scope="col">Medium</th>
+                            <th scope="col">Large</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {SIZE_GUIDE_ROWS.map((row) => (
+                            <tr key={row[0]}>
+                              <th scope="row">{row[0]}</th>
+                              <td>{row[1]}</td>
+                              <td>{row[2]}</td>
+                              <td>{row[3]}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <p className={styles.tableNote}>Shirt length varies by design.</p>
+                  </>
+                )}
+              </div>
+            </div>
 
             <div className={`${styles.row} ${deliveryOpen ? styles.rowOpen : ''}`}>
               <button
