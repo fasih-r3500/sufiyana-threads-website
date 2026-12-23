@@ -38,15 +38,15 @@
 
 /* Quick add: hover/focus reveals the box on a pointer device; a touch screen
    always shows it. The control is a 44 px paper square with a gold hairline and
-   an ink plus, anchored in the photo's bottom-right corner. Its size panel and
-   status message stack above it in flow so the box stays put; the panel stays
+   an ink plus, anchored in the photo's top-right corner. Its size panel and
+   status message stack below it in flow so the box stays put; the panel stays
    open when the pointer leaves. When the card has an availability badge the
-   controls sit above it so its text stays readable. */
-.cardActions{position:absolute;right:.65rem;bottom:.65rem;right:calc(clamp(.75rem,6.8cqw,1.35rem) - 4px);bottom:calc(clamp(.75rem,6.8cqw,1.35rem) - 4px);z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:.375rem;max-width:calc(100% - .5rem);max-height:calc(100% - 1.25rem);padding:4px;overflow-x:hidden;overflow-y:auto;opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+   controls end above it so its text stays readable. */
+.cardActions{position:absolute;right:.65rem;top:.65rem;right:calc(clamp(.75rem,6.8cqw,1.35rem) - 4px);top:calc(clamp(.75rem,6.8cqw,1.35rem) - 4px);z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:.375rem;max-width:calc(100% - .5rem);max-height:calc(100% - 1.25rem);padding:4px;overflow-x:hidden;overflow-y:auto;opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
 
 .card:hover .cardActions,.card:focus-within .cardActions,.cardActionsOpen,.cardActionsAdded,.cardActionsPinned{opacity:1;transform:translateY(0);pointer-events:auto}
 
-.cardWithStatusBadge .cardActions{bottom:calc(2.65rem - 4px);max-height:calc(100% - 2.5rem)}
+.cardWithStatusBadge .cardActions{max-height:calc(100% - 3rem)}
 
 .sizePanel{flex:0 0 auto;width:max-content;max-width:100%;padding:6px;border:1px solid var(--sufiyana-gold);background:#fffdf9fa;box-shadow:0 6px 18px #2b241c2e}
 
@@ -60,7 +60,7 @@
 
 .sizeChip:disabled{opacity:.38;cursor:not-allowed}
 
-.addButton{flex:0 0 auto;display:grid;place-items:center;width:2.75rem;height:2.75rem;min-width:2.75rem;min-height:2.75rem;padding:0;border:1px solid var(--sufiyana-gold);border-radius:0;background:var(--sufiyana-paper);color:var(--sufiyana-ink);box-shadow:0 3px 10px #2b241c29;cursor:pointer;transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,opacity .18s ease}
+.addButton{flex:0 0 auto;order:-1;display:grid;place-items:center;width:2.75rem;height:2.75rem;min-width:2.75rem;min-height:2.75rem;padding:0;border:1px solid var(--sufiyana-gold);border-radius:0;background:var(--sufiyana-paper);color:var(--sufiyana-ink);box-shadow:0 3px 10px #2b241c29;cursor:pointer;transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,opacity .18s ease}
 
 @media (hover:hover){.sizeChip:hover:not(:disabled){border-color:var(--sufiyana-ink)}
 
@@ -78,7 +78,7 @@
 
 .addIcon{display:block;width:1.125rem;height:1.125rem}
 
-.cartMessage{order:-1;max-width:min(13rem,100%);margin:0;padding:.35rem .5rem;border:1px solid #e8e0d4e6;border-radius:var(--sufiyana-radius-control);background:#fffdf9f2;box-shadow:0 4px 12px #2b241c24;font-size:.64rem;line-height:1.3;text-align:right;overflow-wrap:anywhere}
+.cartMessage{max-width:min(13rem,100%);margin:0;padding:.35rem .5rem;border:1px solid #e8e0d4e6;border-radius:var(--sufiyana-radius-control);background:#fffdf9f2;box-shadow:0 4px 12px #2b241c24;font-size:.64rem;line-height:1.3;text-align:right;overflow-wrap:anywhere}
 
 .cartSuccess{color:#0e6b3a}
 
