@@ -119,8 +119,8 @@ export default function ReviewCarousel({
     }, HEIGHT_CLEAR_DELAY_MS);
   }, [current]);
 
-  // Width changes, zoom, orientation and font swaps can change the active quote
-  // while a step is animating; keep the held height pointed at the measured quote.
+  // While a step animates, ResizeObserver on the slides re-measures the active quote
+  // when width, zoom, orientation or font load changes its height.
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -151,39 +151,12 @@ export default function ReviewCarousel({
         if (node) observer.observe(node);
       }
     }
-    window.addEventListener('resize', remeasure);
-    window.addEventListener('orientationchange', remeasure);
-    window.visualViewport?.addEventListener('resize', remeasure);
-
-    const fonts = document.fonts;
-    const onFontsDone = () => remeasure();
-    fonts?.addEventListener?.('loadingdone', onFontsDone);
-    if (fonts?.ready?.then) fonts.ready.then(remeasure).catch(() => {});
 
     return () => {
       cancelled = true;
       observer?.disconnect();
-      window.removeEventListener('resize', remeasure);
-      window.removeEventListener('orientationchange', remeasure);
-      window.visualViewport?.removeEventListener('resize', remeasure);
-      fonts?.removeEventListener?.('loadingdone', onFontsDone);
     };
   }, [reviews]);
-
-  // If the visitor switches to reduced motion mid-step, finish the switch now.
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = () => {
-      if (!query.matches) return;
-      clearTimeout(clearTimerRef.current);
-      clearTimerRef.current = null;
-      pendingHeightRef.current = false;
-      clearStageHeight(stageRef.current);
-    };
-    query.addEventListener?.('change', onChange);
-    return () => query.removeEventListener?.('change', onChange);
-  }, []);
 
   useEffect(
     () => () => {
