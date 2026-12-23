@@ -1,6 +1,7 @@
 // Intent: ST-78 finding 5 and the captain's brief ask for a free Cloudflare
 // Turnstile check verified on the server that guards Place order while keeping
-// every shopper able to order when Cloudflare is slow or down.
+// every shopper able to order when Cloudflare is slow or down. The captain chose
+// that a missing token is put to Cloudflare, so a client's claim never skips it.
 
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,10 +10,9 @@ import {
   TURNSTILE_ACTION,
   TURNSTILE_MESSAGES,
   TURNSTILE_TOKEN_FIELD,
-  TURNSTILE_UNAVAILABLE_FIELD,
   TURNSTILE_VERIFY_URL,
   decideTurnstileOutcome,
-  readTurnstileFields,
+  readTurnstileToken,
   turnstileConfig,
   verifyTurnstileSubmission,
   verifyTurnstileToken,
@@ -65,15 +65,12 @@ describe('Turnstile configuration and form fields', () => {
     );
   });
 
-  test('the form reads the token and the unavailable marker', () => {
+  test('the form reads the token, trimmed, and empty when absent', () => {
     const form = new FormData();
     form.set(TURNSTILE_TOKEN_FIELD, '  token-1  ');
-    form.set(TURNSTILE_UNAVAILABLE_FIELD, '1');
-    assert.deepEqual(readTurnstileFields(form), { token: 'token-1', unavailable: true });
-
-    const empty = new FormData();
-    assert.deepEqual(readTurnstileFields(empty), { token: '', unavailable: false });
-    assert.deepEqual(readTurnstileFields(null), { token: '', unavailable: false });
+    assert.equal(readTurnstileToken(form), 'token-1');
+    assert.equal(readTurnstileToken(new FormData()), '');
+    assert.equal(readTurnstileToken(null), '');
   });
 });
 
@@ -92,28 +89,42 @@ describe('Turnstile verification with Cloudflare Siteverify', () => {
     assert.equal(called, false);
   });
 
-  test('a missing token is refused unless the client reported the widget unavailable', async () => {
-    let called = false;
-    const config = { siteKey: 'site', secretKey: 'test-secret', configured: true };
-    const fetchImpl = async () => {
-      called = true;
-      return jsonResponse({ success: true });
-    };
-
-    const missing = await verifyTurnstileToken({ token: '', config, fetchImpl });
-    assert.equal(missing.ok, false);
-    assert.equal(missing.code, 'bot_check_failed');
-    assert.equal(missing.error, TURNSTILE_MESSAGES.botCheckFailed);
-    assert.equal(called, false);
-
-    const unavailable = await verifyTurnstileToken({
+  test('a missing token is put to Cloudflare and refused when Cloudflare answers', async () => {
+    const sent = [];
+    const result = await verifyTurnstileToken({
       token: '',
-      unavailable: true,
-      config,
-      fetchImpl,
+      config: { siteKey: 'site', secretKey: 'test-secret', configured: true },
+      fetchImpl: async (url, options) => {
+        sent.push(new URLSearchParams(options.body).get('response'));
+        // Siteverify's answer to an empty response, read with the published test secret.
+        return jsonResponse({ success: false, 'error-codes': ['missing-input-response'] });
+      },
     });
-    assert.deepEqual(unavailable, { ok: true, skipped: 'unavailable' });
-    assert.equal(called, false);
+    assert.deepEqual(sent, ['']);
+    assert.equal(result.ok, false);
+    assert.equal(result.code, 'bot_check_failed');
+    assert.equal(result.error, TURNSTILE_MESSAGES.botCheckFailed);
+  });
+
+  test('a missing token lets the shopper order when Siteverify is unavailable', async () => {
+    const config = { siteKey: 'site', secretKey: 'test-secret', configured: true };
+    const outages = {
+      network: async () => {
+        throw new Error('network down');
+      },
+      server: async () => new Response('upstream failed', { status: 503 }),
+      timeout: (url, { signal }) =>
+        new Promise((resolve, reject) => {
+          signal.addEventListener('abort', () =>
+            reject(new DOMException('The operation was aborted.', 'AbortError')),
+          );
+        }),
+    };
+    for (const [name, fetchImpl] of Object.entries(outages)) {
+      const result = await verifyTurnstileToken({ token: '', timeoutMs: 25, config, fetchImpl });
+      assert.equal(result.ok, true, name);
+      assert.equal(result.skipped, 'verify_error', name);
+    }
   });
 
   test('a valid token is sent to Cloudflare with the server secret and action', async () => {

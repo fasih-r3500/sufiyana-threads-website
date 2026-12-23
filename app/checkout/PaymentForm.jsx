@@ -35,7 +35,6 @@ export default function PaymentForm({
   const widgetContainerRef = useRef(null);
   const widgetIdRef = useRef(null);
   const tokenInputRef = useRef(null);
-  const unavailableInputRef = useRef(null);
   const tokenRef = useRef('');
   const unavailableRef = useRef(false);
   const bypassRef = useRef(false);
@@ -53,15 +52,14 @@ export default function PaymentForm({
       tokenRef.current = token;
       unavailableRef.current = false;
       if (tokenInputRef.current) tokenInputRef.current.value = token;
-      if (unavailableInputRef.current) unavailableInputRef.current.value = '';
       resolveWaiters();
     },
     [resolveWaiters],
   );
 
+  // Stops the wait for a token; the server decides what an empty token means.
   const markUnavailable = useCallback(() => {
     unavailableRef.current = true;
-    if (unavailableInputRef.current) unavailableInputRef.current.value = '1';
     resolveWaiters();
   }, [resolveWaiters]);
 
@@ -69,7 +67,6 @@ export default function PaymentForm({
     tokenRef.current = '';
     unavailableRef.current = false;
     if (tokenInputRef.current) tokenInputRef.current.value = '';
-    if (unavailableInputRef.current) unavailableInputRef.current.value = '';
     if (widgetIdRef.current != null && window.turnstile) {
       try {
         window.turnstile.reset(widgetIdRef.current);
@@ -261,12 +258,6 @@ export default function PaymentForm({
         <>
           <div ref={widgetContainerRef} className={styles.turnstile} data-turnstile-widget />
           <input ref={tokenInputRef} type="hidden" name="cf-turnstile-response" defaultValue="" />
-          <input
-            ref={unavailableInputRef}
-            type="hidden"
-            name="turnstile_unavailable"
-            defaultValue=""
-          />
         </>
       ) : null}
 

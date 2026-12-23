@@ -493,18 +493,20 @@ Cloudflare's Managed mode, so most shoppers never see it and only a suspected bo
 interactive check. The client sends the token in `cf-turnstile-response`; the server posts it
 to Cloudflare Siteverify with `TURNSTILE_SECRET_KEY` and expects the `place_order` action.
 
-The check fails open so a slow or unavailable Cloudflare never blocks a shopper:
+The check fails open when Cloudflare itself is slow or down. The server decides this from its
+own call to Siteverify, never from anything the browser claims:
 
 - If Cloudflare Siteverify times out (5 seconds), is unreachable, returns a non-200 response,
   an invalid secret or `internal-error`, the order continues and the server logs the skip.
 - If the widget script fails or no token arrives within 5 seconds of pressing Place order, the
-  form submits with `turnstile_unavailable=1` and no token; the server allows the order and
-  logs the skip.
-- If Cloudflare explicitly rejects a token (`invalid-input-response`,
-  `timeout-or-duplicate`, `bad-request`, `missing-input-response`, or a token issued for a
-  different action), or a token is missing without the unavailable marker, Place order shows
-  "We could not confirm this order was placed by a person. Nothing has been charged. Please
-  try again in a moment." and creates no order.
+  form submits without a token and the server still asks Siteverify. The order continues only
+  if Siteverify is unavailable as above.
+- If Cloudflare is reachable and rejects the token or its absence (`missing-input-response`,
+  `invalid-input-response`, `timeout-or-duplicate`, `bad-request`, or a token issued for a
+  different action), Place order shows "We could not confirm this order was placed by a person.
+  Nothing has been charged. Please try again, reloading the page if this keeps happening, or
+  contact us on WhatsApp and we will help." and creates no order. A shopper whose browser blocks
+  the widget is therefore refused while Cloudflare is up.
 
 With either environment variable unset the widget is not rendered and the check is skipped, so
 deploying the code before adding the keys changes nothing for shoppers. Cloudflare's published

@@ -1,6 +1,7 @@
 // Intent: ST-78 finding 5 and the captain's brief ask for the Turnstile check
 // to guard placeOrderAction on the server, and for the checkout to show the
-// ST-112 open-order cap refusal with its code and wording intact.
+// ST-112 open-order cap refusal with its code and wording intact. The captain
+// chose that no client claim skips Cloudflare for an order with no token.
 
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
@@ -43,7 +44,7 @@ registerHooks({
 });
 
 const { placeOrderAction } = await import('../lib/checkout/actions.js');
-const { TURNSTILE_MESSAGES, TURNSTILE_TOKEN_FIELD, TURNSTILE_UNAVAILABLE_FIELD } =
+const { TURNSTILE_MESSAGES, TURNSTILE_TOKEN_FIELD } =
   await import('../lib/checkout/turnstile.js');
 
 const CAP_MESSAGE =
@@ -103,20 +104,18 @@ describe('placeOrderAction bot check and cap display contract', () => {
     assert.equal(globalThis.__redirectPath, undefined);
   });
 
-  test('a missing token with no unavailable marker is refused before the store', async () => {
-    let fetched = false;
-    globalThis.fetch = async () => {
-      fetched = true;
-      return jsonResponse({ success: true });
-    };
+  test('a client claiming the widget failed is still refused while Cloudflare answers', async () => {
+    globalThis.fetch = async () =>
+      jsonResponse({ success: false, 'error-codes': ['missing-input-response'] });
 
     const state = await placeOrderAction(
       {},
-      formData({ provider_id: 'pp_bank_transfer_manual' }),
+      formData({ provider_id: 'pp_bank_transfer_manual', turnstile_unavailable: '1' }),
     );
+
     assert.equal(state.code, 'bot_check_failed');
-    assert.equal(fetched, false);
     assert.deepEqual(globalThis.__placeOrderCalls, []);
+    assert.equal(globalThis.__redirectPath, undefined);
   });
 
   test('a valid token lets Place order continue to the store and confirmation', async () => {
@@ -155,22 +154,13 @@ describe('placeOrderAction bot check and cap display contract', () => {
     assert.match(String(warnings[0][1]), /verify_error/);
   });
 
-  test('a widget that could not load still reaches the store', async () => {
-    let fetched = false;
+  test('an order with no token reaches the store when Cloudflare is down', async () => {
     globalThis.fetch = async () => {
-      fetched = true;
-      return jsonResponse({ success: true });
+      throw new Error('cloudflare unreachable');
     };
 
-    await placeOrderAction(
-      {},
-      formData({
-        provider_id: 'pp_bank_transfer_manual',
-        [TURNSTILE_UNAVAILABLE_FIELD]: '1',
-      }),
-    );
+    await placeOrderAction({}, formData({ provider_id: 'pp_bank_transfer_manual' }));
 
-    assert.equal(fetched, false);
     assert.deepEqual(globalThis.__placeOrderCalls, ['pp_bank_transfer_manual']);
     assert.equal(globalThis.__redirectPath, '/checkout/confirmation');
   });
