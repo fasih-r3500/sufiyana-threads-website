@@ -44,7 +44,7 @@
 
 .sortButton{background:none;border:0;padding:4px 0;cursor:pointer;white-space:nowrap;font-size:14px;color:var(--sufiyana-ink)}
 
-.sortChevron{vertical-align:-2px;margin-left:4px}
+.sortChevron{display:inline-block;vertical-align:-2px;margin-left:4px}
 
 .sortMenu{position:absolute;right:0;top:100%;z-index:4;margin-top:6px;min-width:190px;background:#fff;border:1px solid var(--sufiyana-line);box-shadow:0 8px 24px rgba(43,36,28,.12);padding:6px 0;text-align:left}
 
