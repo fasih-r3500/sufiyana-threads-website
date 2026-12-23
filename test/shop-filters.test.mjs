@@ -44,11 +44,11 @@ describe('shop filter options from the catalog', () => {
       options.map((group) => group.label),
       ['Collection', 'Type', 'Availability', 'Price'],
     );
-    // The fixture has only 2-piece and 3-piece suits, so no Dupattas or Kurtis row appears.
-    assert.deepEqual(optionIds('type'), ['3-piece-suit', '2-piece-suit']);
+    // The fixture has suits and the Modest hijabs, so no Dupattas or Kurtis row appears.
+    assert.deepEqual(optionIds('type'), ['3-piece-suit', '2-piece-suit', 'hijab']);
     assert.deepEqual(
       options.find((group) => group.id === 'type').options.map((option) => option.label),
-      ['3-piece suits', '2-piece suits'],
+      ['3-piece suits', '2-piece suits', 'Hijabs'],
     );
     assert.deepEqual(optionIds('availability'), ['ready', 'made-to-order']);
     assert.deepEqual(optionIds('price'), ['under-10000', '10000-20000', 'over-20000']);
@@ -65,7 +65,7 @@ describe('shop filter options from the catalog', () => {
   test('option counts apply the other groups but not their own', () => {
     const all = filterCounts(catalog.products, emptyFilters(), options);
     assert.deepEqual(all.collection, { SC26: 3, MD: 3, AC26: 2, NB: 2, AT: 2 });
-    assert.deepEqual(all.type, { '2-piece-suit': 7, '3-piece-suit': 5 });
+    assert.deepEqual(all.type, { '2-piece-suit': 4, '3-piece-suit': 5, hijab: 3 });
     assert.deepEqual(all.availability, { ready: 11, 'made-to-order': 1 });
     assert.deepEqual(all.price, { 'under-10000': 7, '10000-20000': 3, 'over-20000': 2 });
 
@@ -121,17 +121,23 @@ describe('availability and price bands follow ProductCard', () => {
 });
 
 describe('ticks widen within a group and narrow across groups', () => {
-  test('two ticks in Type widen, while a Collection tick narrows them', () => {
+  test('more Type ticks widen, while a Collection tick narrows them', () => {
     const oneType = filterProducts(catalog.products, {
       ...emptyFilters(),
       type: ['3-piece-suit'],
     });
-    const bothTypes = filterProducts(catalog.products, {
+    const allTypes = filterProducts(catalog.products, {
       ...emptyFilters(),
-      type: ['3-piece-suit', '2-piece-suit'],
+      type: ['3-piece-suit', '2-piece-suit', 'hijab'],
     });
     assert.equal(oneType.length, 5);
-    assert.equal(bothTypes.length, catalog.products.length);
+    assert.equal(allTypes.length, catalog.products.length);
+
+    const hijabs = filterProducts(catalog.products, {
+      ...emptyFilters(),
+      type: ['hijab'],
+    });
+    assert.deepEqual(skus(hijabs), ['ST-MD-017', 'ST-MD-016', 'ST-MD-015']);
 
     const sc26AndBothTypes = filterProducts(catalog.products, {
       ...emptyFilters(),

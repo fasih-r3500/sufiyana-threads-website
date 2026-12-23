@@ -47,7 +47,7 @@ describe('collection page kind tabs appear only where kinds mix', () => {
     const groups = collectionKindGroups(membersOf('MD'));
 
     assert.equal(groups.length, 1);
-    assert.deepEqual(groups[0], { key: '2-PIECE-SUIT', count: 3, label: '2-piece suits' });
+    assert.deepEqual(groups[0], { key: 'HIJAB', count: 3, label: 'Hijabs' });
   });
 
   test('a collection with no products has no kind groups', () => {

@@ -145,7 +145,10 @@ lib/
     cropped to cover from the centre, with the breadcrumb, name, sale tag (sale collection
     only) and facts overlaid near the bottom. The name appears once; there is no repeated
     heading. Kinds, piece count and lowest prices are computed from the collection's Medusa
-    products, never stored as copy in code.
+    products, never stored as copy in code. A product's confirmed description line saved in
+    Medusa names its garment: when that line calls the piece a hijab, its kind is Hijab even
+    while the source category still says Dupatta or Kurti, so the 17 Modest pieces read
+    Hijabs in the banner, kind tabs and Shop Type filter.
   - **Collection page body (Quiet index)**: below the banner, every piece sits on one page
     in the home card style (square corners, 3:4 photo, red sale tag, Cormorant name with
     the gold Urdu spelling): four across on desktop and two across on phone, with no Load

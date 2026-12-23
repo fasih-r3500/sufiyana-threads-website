@@ -77,6 +77,24 @@ describe('catalog reader on the captured Store API fixture', async () => {
     assert.equal(product.category, '2-PIECE-SUIT');
     assert.deepEqual(product.images, ['/sample/sc26-051-1.jpg', '/sample/sc26-051-2.jpg']);
   });
+
+  test('a confirmed hijab description line sets the product kind to HIJAB despite a stale source category', () => {
+    const product = bySku(catalog, 'ST-MD-017');
+    assert.equal(product.subtitle, 'Beige paisley cotton silk hijab');
+    assert.equal(product.category, 'HIJAB');
+  });
+
+  test('a stale Dupatta or Kurti source category keeps its kind when the line does not end in hijab', () => {
+    const payload = structuredClone(fixture);
+    const dupatta = payload.products.find((entry) => entry.metadata.source_sku === 'ST-SC26-051');
+    dupatta.metadata.source_category = 'DUPATTA';
+    const kurti = payload.products.find((entry) => entry.metadata.source_sku === 'ST-SC26-048');
+    kurti.metadata.source_category = 'KURTI';
+    const mapped = catalogFromStore(payload);
+
+    assert.equal(bySku(mapped, 'ST-SC26-051').category, 'DUPATTA');
+    assert.equal(bySku(mapped, 'ST-SC26-048').category, 'KURTI');
+  });
 });
 
 describe('a product with no collection', async () => {
