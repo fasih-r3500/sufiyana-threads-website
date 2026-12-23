@@ -25,6 +25,7 @@ const configured = patternFor(mediaBase);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   images: {
     remotePatterns: configured ? [configured] : [],
     // Local logos and the product fallback still use next/image; catalog photos serve
@@ -40,6 +41,17 @@ const nextConfig = {
   },
   async headers() {
     return [
+      {
+        // Storefront baseline. No Content-Security-Policy here: the Meta pixel
+        // needs its own allowance and is a later change.
+        source: '/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
       {
         // File names are not content-hashed, so a re-encode can reuse a name:
         // cache for a day and revalidate rather than pinning a copy for a year.
