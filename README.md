@@ -48,6 +48,8 @@ Names and dummy values live in `.env.example`; never commit a real value.
 | `NEXT_PUBLIC_MEDIA_BASE_URL` | Media host in front of the R2 bucket (default `https://media.sufiyanathreads.com`); stored `*.r2.dev` URLs are rewritten to it, and pre-built `derived/w<width>/…` image URLs are built from it |
 | `MEDUSA_BACKEND_URL` | Store API base URL |
 | `MEDUSA_PUBLISHABLE_KEY` | Store publishable key (server-side only — no `NEXT_PUBLIC_` prefix) |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key for the invisible bot check at Place order; with the secret key set, the widget loads at checkout |
+| `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile secret key, server-side only (no `NEXT_PUBLIC_` prefix); verifies the token with Cloudflare Siteverify at Place order |
 
 ## Meta tracking
 
@@ -93,6 +95,7 @@ lib/
     address.js              per-country address rules (PK city list + province, UK postcode)
     lanes.js                delivery/payment decisions (unpriced lane, COD restriction)
     flow.js                 order placement orchestration (testable with a mock client)
+    turnstile.js            server-side Cloudflare Turnstile verification for Place order
     cart-service.js         cart/checkout reads and mutations, cookie-backed cart id
     actions.js              Server Actions used by the forms and the drawer
     session.js              the cart and order cookies (HttpOnly)
@@ -465,11 +468,14 @@ What the flow does:
   the store's completion guard checks. When cash on delivery is not on offer, the option is not
   rendered and one sentence says why and what to do instead (pay by bank transfer, or choose
   the Karachi delivery option). Card is not offered.
-- **Order placement** creates the payment collection/session for the chosen provider, then
-  completes the cart. It reports only what the store answered: an order redirects to the
-  confirmation page; a refusal (unpriced lane, COD outside Karachi, sold-out race, backend
-  error) comes back as a readable message on `/checkout`. Nothing is reported as a success
-  unless the store returned an order.
+- **Order placement** first runs the Cloudflare Turnstile bot check when both keys are set,
+  then creates the payment collection/session for the chosen provider and completes the cart.
+  It reports only what the store answered: an order redirects to the confirmation page; a
+  refusal (unpriced lane, COD outside Karachi, sold-out race, backend error, open-order cap or
+  failed bot check) comes back as a readable message on `/checkout`. Nothing is reported as a
+  success unless the store returned an order. An `open_order_cap` refusal from the store
+  (ST-112) keeps the store's own wording in a distinct alert, whether it is the cap reached,
+  missing email or phone, or the brief busy-lock message.
 - **Confirmation** (`/checkout/confirmation`) reads the order back from the store, shows the
   `#ST-<display_id>` reference, the order's own totals, the delivery address and the payment
   instructions the store's payment session published (bank details when configured, the
@@ -479,6 +485,34 @@ What the flow does:
 
 Failure states are explicit: no delivery option for the address, an option with no price, and
 any backend error each render a sentence a buyer can act on — never a silent success.
+
+### Bot check at Place order
+
+`placeOrderAction` verifies Cloudflare Turnstile on the server before the store is called.
+The widget is rendered with `appearance: interaction-only` and the site is meant to use
+Cloudflare's Managed mode, so most shoppers never see it and only a suspected bot gets the
+interactive check. The client sends the token in `cf-turnstile-response`; the server posts it
+to Cloudflare Siteverify with `TURNSTILE_SECRET_KEY` and expects the `place_order` action.
+
+The check fails open when Cloudflare itself is slow or down. The server decides this from its
+own call to Siteverify, never from anything the browser claims:
+
+- If Cloudflare Siteverify times out (5 seconds), is unreachable, returns a non-200 response,
+  an invalid secret or `internal-error`, the order continues and the server logs the skip.
+- If the widget script fails or no token arrives within 5 seconds of pressing Place order, the
+  form submits without a token and the server still asks Siteverify. The order continues only
+  if Siteverify is unavailable as above.
+- If Cloudflare is reachable and rejects the token or its absence (`missing-input-response`,
+  `invalid-input-response`, `timeout-or-duplicate`, `bad-request`, or a token issued for a
+  different action), Place order shows "We could not confirm this order was placed by a person.
+  Nothing has been charged. Please try again, reloading the page if this keeps happening, or
+  contact us on WhatsApp and we will help." and creates no order. A shopper whose browser blocks
+  the widget is therefore refused while Cloudflare is up.
+
+With either environment variable unset the widget is not rendered and the check is skipped, so
+deploying the code before adding the keys changes nothing for shoppers. Cloudflare's published
+test keys work for local proof and never verify a live order. The backend's open-order cap
+remains the separate limit on open unpaid orders per buyer.
 
 ## Display rules
 

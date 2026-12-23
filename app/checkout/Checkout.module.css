@@ -108,6 +108,25 @@
   line-height: 1.65;
 }
 
+.capAlert {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  border-width: 1.5px;
+}
+
+.capAlert p {
+  margin: 0;
+}
+
+.capAlertTitle {
+  font-weight: 600;
+}
+
+.turnstile {
+  min-height: 0;
+}
+
 .notice {
   margin: 0;
   padding: 0.9rem 1rem;
