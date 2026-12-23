@@ -46,6 +46,16 @@ function visitGreeted() {
   }
 }
 
+/** False when the browser refuses the write, as it does when its storage is full. */
+function rememberGreeted() {
+  try {
+    window.sessionStorage.setItem(GREETED_KEY, '1');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Real buttons, form fields, and links drawn as buttons: a fill or an outline, and no photo. */
 function visibleButtons(label) {
   return [...document.querySelectorAll('button, input, select, textarea, a')]
@@ -74,7 +84,7 @@ function readPage(label) {
       document.querySelector('[role="dialog"]:not([aria-hidden="true"]), [role="menu"]') !== null,
     // The wrapper keeps the strip's open position while the label itself is moved aside.
     line: label.parentElement.getBoundingClientRect(),
-    buttons: visibleButtons(label),
+    findButtons: () => visibleButtons(label),
   };
 }
 
@@ -111,7 +121,10 @@ function useVisitLine(labelRef) {
       if (page.tabHidden) inViewSince = now;
       if (!lineHasRoom(page)) stillSince = now;
       if (!lineMayOpen({ ...page, inViewFor: now - inViewSince, stillFor: now - stillSince })) return;
-      window.sessionStorage.setItem(GREETED_KEY, '1');
+      if (!rememberGreeted()) {
+        stop();
+        return;
+      }
       outSince = now;
       setOut(true);
     };

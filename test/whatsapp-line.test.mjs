@@ -18,7 +18,7 @@ const quietShopPage = {
   tabHidden: false,
   panelOpen: false,
   line: LINE,
-  buttons: [ADD_BOX_ABOVE],
+  findButtons: () => [ADD_BOX_ABOVE],
 };
 
 describe('when the WhatsApp line may come out by itself', () => {
@@ -29,8 +29,15 @@ describe('when the WhatsApp line may come out by itself', () => {
     assert.equal(lineMayOpen({ ...quietShopPage, inViewFor: 20000, stillFor: 1200 }), true);
   });
 
+  test('never while an add box lies where it would open', () => {
+    const findButtons = () => [ADD_BOX_ABOVE, ADD_BOX_IN_THE_WAY];
+    assert.equal(lineMayOpen({ ...quietShopPage, inViewFor: 60000, findButtons }), false);
+  });
+
+  // The search measures every button on the page and the component asks five times a
+  // second, so a held page must never reach it (it once did, for the whole stay).
+  const findButtons = () => assert.fail('searched the page for buttons');
   const holds = {
-    'an add box lies where it would open': { buttons: [ADD_BOX_ABOVE, ADD_BOX_IN_THE_WAY] },
     'the bag, a menu or the cookie banner is open': { panelOpen: true },
     'the tab is hidden': { tabHidden: true },
     'the shopper asked for less motion': { reducedMotion: true },
@@ -42,8 +49,8 @@ describe('when the WhatsApp line may come out by itself', () => {
     'the shopper has just ordered': { pathname: '/checkout/confirmation' },
   };
   for (const [name, change] of Object.entries(holds)) {
-    test(`never while ${name}`, () => {
-      assert.equal(lineMayOpen({ ...quietShopPage, inViewFor: 60000, ...change }), false);
+    test(`never while ${name}, and without searching the page`, () => {
+      assert.equal(lineMayOpen({ ...quietShopPage, inViewFor: 60000, findButtons, ...change }), false);
     });
   }
 });
