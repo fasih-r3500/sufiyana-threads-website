@@ -207,7 +207,7 @@ export default function ProductCard({
     >
       <div className={styles.imageWrap}>
         {/* A finger resting on a draggable photo or link picks it up instead of scrolling the page.
-            Card and row photos opt out; the product page's main photos keep hold-to-save. */}
+            Card and row photos opt out of that and of the long-press menu. */}
         <Link
           href={href}
           className={styles.mediaLink}

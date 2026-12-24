@@ -34,6 +34,8 @@
   display: flex;
   aspect-ratio: var(--frame-ratio, 2 / 3);
   overflow-x: auto;
+  /* overflow-x alone computes overflow-y to auto, a box a touch browser may treat as movable both ways. */
+  overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;

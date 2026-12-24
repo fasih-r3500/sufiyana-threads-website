@@ -471,6 +471,8 @@ export default function ProductView({
                   <ResponsiveImage
                     src={slide.src}
                     alt={`${name} ${slide.index + 1}`}
+                    // Stops the drag only: the hold-to-save menu follows -webkit-touch-callout, left on here.
+                    draggable={false}
                     fill
                     sizes={GALLERY_SIZES}
                     className={styles.slideImage}
