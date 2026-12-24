@@ -23,6 +23,17 @@ function patternFor(base) {
 
 const configured = patternFor(mediaBase);
 
+// The bot check at Place order only accepts sufiyanathreads.com and its subdomains, so
+// shoppers must leave these before the bag (its cookie is per host). Match exact names only:
+// pull request previews are also vercel.app hosts. The bare project name is not currently
+// served by this project; it is listed so that it redirects if it is assigned here.
+const PRODUCTION_VERCEL_HOSTS = [
+  'sufiyana-threads-website-nine.vercel.app',
+  'sufiyana-threads-website-sufiyana.vercel.app',
+  'sufiyana-threads-website-git-main-sufiyana.vercel.app',
+  'sufiyana-threads-website.vercel.app',
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
@@ -38,6 +49,15 @@ const nextConfig = {
     // imageSizes because Next expects imageSizes smaller than deviceSizes).
     deviceSizes: [800, 1200, 1600],
     imageSizes: [320, 480],
+  },
+  async redirects() {
+    return PRODUCTION_VERCEL_HOSTS.map((host) => ({
+      source: '/:path*',
+      has: [{ type: 'host', value: host }],
+      destination: 'https://sufiyanathreads.com/:path*',
+      // Temporary, so no browser keeps the redirect if an address changes hands.
+      permanent: false,
+    }));
   },
   async headers() {
     return [
