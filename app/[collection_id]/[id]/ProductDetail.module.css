@@ -45,10 +45,11 @@
   display: none;
 }
 
+/* No height here: the slide stretches to the track. iOS Safari makes a percentage of an
+   aspect-ratio track a few percent too tall, which drops the photo below its frame. */
 .slide {
   position: relative;
   flex: 0 0 100%;
-  height: 100%;
   overflow: hidden;
   scroll-snap-align: start;
   background: transparent;
