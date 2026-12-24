@@ -70,6 +70,14 @@
   background: transparent;
 }
 
+/* On phones the photo is full width, so any space under it reads as a white strip. The wider
+   layout keeps the gap between its photo grid and the description. */
+@media (max-width: 767px) {
+  .gallery + .tile {
+    margin-top: 0;
+  }
+}
+
 .videoOverlay {
   position: absolute;
   inset: 0;
