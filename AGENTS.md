@@ -31,8 +31,10 @@ Do not push to or reset the `staging` branch.
 
 ## What a preview can and cannot do
 
-Preview deployments read the live catalog and reviews only. The cart and checkout
-store client is disabled when `VERCEL_ENV` is `preview`
+Preview deployments only read from the live shop: its catalog, its reviews and the
+photos, hero words and slide order staff published on the Site images page. A
+preview can therefore show other photos and words than the files on its branch.
+The cart and checkout store client is disabled when `VERCEL_ENV` is `preview`
 (`lib/checkout/store-client.js`), so a preview never creates a live cart, customer
 or order. Previews are for checking website changes (layout, copy, collections,
 product pages and other storefront code) before they go live.
@@ -51,8 +53,8 @@ the pull request branch after changing Preview settings.
 ## Environment and cost
 
 `MEDUSA_BACKEND_URL`, `MEDUSA_PUBLISHABLE_KEY` and `NEXT_PUBLIC_WHATSAPP_NUMBER`
-target both Production and Preview; preview deployments read the live catalog
-through the existing read-only store client. Production values and the live
+target both Production and Preview; preview deployments read the live catalog,
+reviews and site images through read-only requests. Production values and the live
 domains are not part of preview work. Preview has `NEXT_PUBLIC_SITE_URL` set in
 Vercel for canonical links, robots and the sitemap; check it is not the retired
 staging link.
