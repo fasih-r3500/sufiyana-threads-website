@@ -1,21 +1,32 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import Reveal from '@/components/Reveal/Reveal';
+import { TWITTER_CARD } from '@/lib/site';
+import { getSharePicture, getSiteImages } from '@/lib/site-images-request';
 import AboutAmbience from './AboutAmbience';
 import styles from './About.module.css';
 
-export const metadata = {
-  title: 'Our Story',
-  description:
-    'The hands behind every thread: how Sufiyana Threads began with one woman’s embroidery and became a place for Pakistani artisans to work from home.',
-  alternates: { canonical: '/about' },
-  openGraph: {
-    title: 'Our Story | Sufiyana Threads',
+// Only the staff-chosen pictures change here without a deploy.
+export const revalidate = 60;
+
+export async function generateMetadata() {
+  const picture = await getSharePicture();
+
+  return {
+    title: 'Our Story',
     description:
       'The hands behind every thread: how Sufiyana Threads began with one woman’s embroidery and became a place for Pakistani artisans to work from home.',
-    url: '/about',
-  },
-};
+    alternates: { canonical: '/about' },
+    openGraph: {
+      title: 'Our Story | Sufiyana Threads',
+      description:
+        'The hands behind every thread: how Sufiyana Threads began with one woman’s embroidery and became a place for Pakistani artisans to work from home.',
+      url: '/about',
+      images: [picture],
+    },
+    twitter: { ...TWITTER_CARD, images: [picture] },
+  };
+}
 
 const ArrowDown = () => (
   <svg
@@ -100,10 +111,13 @@ const CRAFT_PROMISES = [
   },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { images } = await getSiteImages();
+
   return (
     <main className={styles.page}>
       <AboutAmbience
+        photo={images.about?.photo}
         className={styles.visual}
         videoClassName={styles.video}
         veilClassName={styles.videoVeil}

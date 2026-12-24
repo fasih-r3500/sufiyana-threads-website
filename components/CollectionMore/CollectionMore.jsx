@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
+import { phoneCropProps } from '@/lib/media';
 import styles from './CollectionMore.module.css';
 
 const CARD_SIZES = '(max-width: 767px) 150px, (min-width: 1280px) 230px, calc((100vw - 128px) / 5)';
@@ -39,6 +40,7 @@ export default function CollectionMore({ collections = [] }) {
                 <ResponsiveImage
                   src={collection.art.src}
                   draggable={false}
+                  {...phoneCropProps(collection.art, 767)}
                   alt=""
                   width={collection.art.width}
                   height={collection.art.height}

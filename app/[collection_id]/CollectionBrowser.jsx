@@ -6,6 +6,7 @@ import Link from 'next/link';
 import ProductCard from '@/components/ProductCard/ProductCard';
 import { SALE_BANNER_TEXT, collectionBannerArt } from '@/lib/collections';
 import { collectionBannerCopy } from '@/lib/collection-banner';
+import { phoneCropProps } from '@/lib/media';
 import {
   COLLECTION_SORTS,
   collectionFilterState,
@@ -82,6 +83,7 @@ export default function CollectionBrowser({ collection }) {
         <div className={styles.banner}>
           <ResponsiveImage
             src={banner.src}
+            {...phoneCropProps(banner, 640)}
             alt={banner.alt}
             fill
             sizes="(max-width: 1280px) 100vw, 1280px"

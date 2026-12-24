@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
+import { phoneCropProps } from '@/lib/media';
 import PieceRail from './PieceRail';
 import styles from './HomeCollections.module.css';
 
@@ -83,6 +84,7 @@ export default function HomeCollections({ pair = [], more = [] }) {
                   <ResponsiveImage
                     src={collection.art.src}
                     draggable={false}
+                    {...phoneCropProps(collection.art, 767)}
                     alt={collection.art.alt}
                     width={collection.art.width}
                     height={collection.art.height}

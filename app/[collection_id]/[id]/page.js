@@ -10,7 +10,8 @@ import {
 import { SHOP_SEGMENT, productLabel, productPath } from '@/lib/display';
 import { moreFromCollection, productVideo } from '@/lib/product-page';
 import { measurePhotoRatios } from '@/lib/photo-shapes';
-import { SITE_NAME, SITE_URL } from '@/lib/site';
+import { SITE_NAME, SITE_URL, TWITTER_CARD } from '@/lib/site';
+import { getSharePicture } from '@/lib/site-images-request';
 import HomeCraft from '@/components/HomeCraft/HomeCraft';
 import ProductView from './ProductView';
 import styles from './ProductDetail.module.css';
@@ -56,6 +57,7 @@ export async function generateMetadata({ params }) {
       type: 'website',
       images: product.thumbnail ? [product.thumbnail] : undefined,
     },
+    twitter: { ...TWITTER_CARD, images: [await getSharePicture()] },
   };
 }
 

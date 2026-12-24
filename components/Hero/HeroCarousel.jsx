@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
+import { phoneCropProps } from '@/lib/media';
 import styles from './HeroCarousel.module.css';
 
 const AUTOPLAY_MS = 7000;
@@ -10,8 +11,8 @@ const AUTOPLAY_MS = 7000;
 /**
  * Home hero: three full-bleed collection photo slides with the carousel's
  * seven-second autoplay, arrows and slide dots in a white row along the bottom
- * of the photo. Slide words are code; photos and the sale price come from the
- * store through the server-built slide data.
+ * of the photo. Photos, words, links and order arrive in the server-built
+ * slide data (lib/hero.js).
  */
 export default function HeroCarousel({ slides = [] }) {
   const [index, setIndex] = useState(0);
@@ -41,10 +42,6 @@ export default function HeroCarousel({ slides = [] }) {
 
   const slide = slides[current];
   const firstSlidePhoto = current === 0 && !animate;
-  const phoneSource =
-    slide.phoneSrc && slide.phoneSrc !== slide.wideSrc
-      ? [{ src: slide.phoneSrc, media: '(max-width: 640px)' }]
-      : undefined;
 
   return (
     <section
@@ -61,9 +58,8 @@ export default function HeroCarousel({ slides = [] }) {
         <div className={styles.photo}>
           <ResponsiveImage
             src={slide.wideSrc}
-            artSources={phoneSource}
-            defaultMedia={phoneSource ? '(min-width: 641px)' : undefined}
-            alt=""
+            {...phoneCropProps({ src: slide.wideSrc, phoneSrc: slide.phoneSrc }, 640)}
+            alt={slide.alt}
             fill
             sizes="100vw"
             className={styles.photoImage}
@@ -79,7 +75,7 @@ export default function HeroCarousel({ slides = [] }) {
         <div className={styles.text}>
           {slide.tag ? <span className={styles.tag}>{slide.tag}</span> : null}
           <h1 className={styles.heading}>{slide.heading}</h1>
-          <p className={styles.line}>{slide.line}</p>
+          {slide.line ? <p className={styles.line}>{slide.line}</p> : null}
           <Link href={slide.href} className={styles.cta} prefetch={false}>
             {slide.cta}
           </Link>

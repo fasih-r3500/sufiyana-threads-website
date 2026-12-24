@@ -78,9 +78,11 @@ app/
   checkout/confirmation/    order reference, next steps and the WhatsApp hand-off
   [collection_id]/          collection listing (Quiet index grid, kind tabs, sort, end sections)
   [collection_id]/[id]/     product detail (Bag bar gallery, garment details, Description, Size guide, delivery and payment, product video, stock state, add to bag, reviews)
+  api/site-images/preview/  opens and leaves a private preview of a site photo
   robots.js, sitemap.js     SEO
 components/                 one folder per UI component, with its CSS Module
   ResponsiveImage/           picture element for AVIF/WebP derivatives with original fallback
+  SitePreviewBar/           the bar staff see during a private preview, with its Leave button
   CartDrawer/               the bag drawer opened by the header and by add-to-bag and card quick-add actions
 data/fixtures/              offline sample catalog
 lib/
@@ -105,7 +107,9 @@ lib/
   collection-banner.js      collection banner copy: kinds, piece count and lowest prices from products
   collection-page.js        client-safe collection grid rules: kind groups, price sort, review subline
   collection-page-data.js   server data: one limit=50 review read, own-first reviews, More collections
-  hero.js                   the three home hero slides in fixed order and the sale slide price
+  hero.js                   the three home hero slides: own words and order, staff changes, lowest price
+  site-images.js            read-only client for the store's site images route, picked by the clock
+  site-images-request.js    the site images one page shows, private preview included, and its share picture
   collection-extras.js      collection size chart from store metadata (validated)
   banner-dimensions.js      reads an image's size from its first bytes, and the image width hints
   photo-shapes.js           width / height of each product photo, for the product page's photo frame
@@ -152,8 +156,30 @@ lib/
   Karachi, and the selected delivery option is the Karachi lane. Card payment is not offered.
 - If the store stops answering after a catalog has loaded, the last good catalog keeps being
   served while it is refreshed in the background.
-- Collection photos come from Medusa collection metadata, with shipped crop photos as
-  defaults:
+- Staff swap the website's own photos on the Site images page of the shop admin, and the
+  website reads them from `GET /store/site-images` (`lib/site-images.js`): the three home hero
+  slides, the banner and the card of each of the six collections, the About picture and the
+  picture a shared link carries.
+  - **Read order**: the site photo, then the collection metadata photo below, then the file
+    shipped here. A photo saved under the bucket's `*.r2.dev` address is rewritten to the media
+    host first; a photo on any other host counts as none.
+  - **Timing**: the answer is reused for a minute, like the pages, so a published photo shows in
+    1 to 3 minutes on a page people are opening. After a quiet spell the first visitor still
+    gets the page as it was and the next one the new photo. The answer also carries the
+    scheduled versions with their times, and the website picks by the clock as it builds a page.
+  - **When the route fails** the last answer stays, and a server that never had one shows the
+    metadata and shipped photos, so no page fails over it.
+  - **Phone photos** show up to 640 px wide on the hero and the collection banner, 767 px on
+    cards and 900 px on the About page. Without one, phones show the computer photo.
+  - **Load speed**: a site photo comes from the media host over a second connection, so on a slow
+    phone line (1.6 Mbit/s, 150 ms) it arrives up to 2 seconds later than a photo shipped here.
+    Preloading it or holding back the product photos did not change that.
+  - **Private preview**: the admin's preview link opens `/api/site-images/preview?token=…`. The
+    store checks the token, which it signed and which lasts 30 minutes, and names the page to
+    open; the website then turns on Next.js Draft Mode for that browser. Previewed pages are
+    built per request and stored in no shared cache, and a bar with a Leave button marks them.
+- Without a site photo, collection photos come from Medusa collection metadata, with shipped
+  crop photos as defaults:
   - `banner_image` remains the collection card art for the home More collections row and the
     Shop collection cards, and is left untouched.
   - `banner_wide_image` (validated https URL on the media host) is the wide photo for the
@@ -234,9 +260,12 @@ lib/
     are Marcellus in sentence case with no eyebrow
     line; the section gap is 64 px on desktop and 44 px on phones, with no per-section reveal
     animation. New Arrival and Our Products are no longer on the home page.
-- The home hero shows three full-bleed photo slides in code order: Winter Collection 2026
-  (`/WC26`), Season End Sale (`/SC26`, with the red "Up to 50% off" tag and lowest sale
-  price from Medusa) and Autumn Collection 2026 (`/AC26`). Each slide fills the viewport
+- The home hero shows three full-bleed photo slides. Until staff change them, they are Winter
+  Collection 2026 (`/WC26`), Season End Sale (`/SC26`, with the lowest sale price from Medusa)
+  and Autumn Collection 2026 (`/AC26`), in that order. Staff can replace a slide's photos,
+  heading, line, button words, link and place in the order (`lib/hero.js`). `{lowest price}` in
+  a line becomes the lowest current price among the products the button opens, so no price is
+  ever typed. The red "Up to 50% off" tag shows on a slide that opens the sale. Each slide fills the viewport
   height on desktop and phones (`100dvh` when supported, with `100svh` and `100vh` fallbacks),
   keeps seven-second autoplay, arrows and slide dots in a white row at the bottom. On the home page only the header sits transparent over the hero with a white
   logo, links and icons; on phones the burger menu sits on the left, the logo is centered

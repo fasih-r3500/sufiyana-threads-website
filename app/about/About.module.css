@@ -147,7 +147,7 @@
 
 @media(prefers-reduced-motion:reduce){.scrollCue{animation:none}
 
-.visual{background:linear-gradient(180deg,#18130f33,#18130fbf),url(/videos/sufiyana-origins-poster.jpg) center / cover no-repeat}
+.visual:not([data-site-photo]){background:linear-gradient(180deg,#18130f33,#18130fbf),url(/videos/sufiyana-origins-poster.jpg) center / cover no-repeat}
 
 .chapterCard,.heroLead{backdrop-filter:none;-webkit-backdrop-filter:none}
 
