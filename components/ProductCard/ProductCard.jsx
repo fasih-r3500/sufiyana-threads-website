@@ -206,10 +206,19 @@ export default function ProductCard({
       onFocus={requestSecondary}
     >
       <div className={styles.imageWrap}>
-        <Link href={href} className={styles.mediaLink} aria-label={label} prefetch={false}>
+        {/* A finger resting on a draggable photo or link picks it up instead of scrolling the page.
+            Card and row photos opt out; the product page's main photos keep hold-to-save. */}
+        <Link
+          href={href}
+          className={styles.mediaLink}
+          aria-label={label}
+          prefetch={false}
+          draggable={false}
+        >
           {product.thumbnail ? (
             <ResponsiveImage
               ref={primaryRef}
+              draggable={false}
               src={product.thumbnail}
               alt={label}
               fill
@@ -228,6 +237,7 @@ export default function ProductCard({
           {secondaryImage && secondaryRequested ? (
             <ResponsiveImage
               ref={secondaryRef}
+              draggable={false}
               src={secondaryImage}
               alt=""
               fill

@@ -2,7 +2,7 @@
 
 .cardLink{display:block;color:inherit;text-decoration:none}
 
-.mediaLink{position:absolute;inset:0;display:block;color:inherit;text-decoration:none}
+.mediaLink{position:absolute;inset:0;display:block;color:inherit;text-decoration:none;-webkit-touch-callout:none}
 
 .imageWrap{position:relative;width:100%;aspect-ratio:4 / 5;overflow:hidden;background:var(--sufiyana-sand);border-radius:var(--sufiyana-radius-card);container-type:inline-size}
 

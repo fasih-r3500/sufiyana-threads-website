@@ -45,6 +45,7 @@
 }
 
 .card {
+  -webkit-touch-callout: none;
   display: block;
   min-width: 0;
   color: inherit;

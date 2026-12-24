@@ -34,6 +34,7 @@
 }
 
 .look {
+  -webkit-touch-callout: none;
   position: relative;
   display: block;
   aspect-ratio: 4 / 5;
@@ -170,6 +171,7 @@
 }
 
 .card {
+  -webkit-touch-callout: none;
   display: block;
   aspect-ratio: 1367 / 2048;
   overflow: hidden;
