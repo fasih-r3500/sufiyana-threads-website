@@ -1,21 +1,38 @@
 import Reveal from '@/components/Reveal/Reveal';
 import SectionHeading from '@/components/SectionHeading/SectionHeading';
-import { CONTACT_CITY, CONTACT_EMAIL, CONTACT_PHONE, SITE_NAME, SOCIAL_LINKS } from '@/lib/site';
+import {
+  CONTACT_CITY,
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  SITE_NAME,
+  SOCIAL_LINKS,
+  TWITTER_CARD,
+} from '@/lib/site';
+import { getSharePicture } from '@/lib/site-images-request';
 import ContactForm from './ContactForm';
 import styles from './Contact.module.css';
 
-export const metadata = {
-  title: 'Contact Us',
-  description:
-    'Get in touch with Sufiyana Threads for questions about orders, products, or collaborations.',
-  alternates: { canonical: '/contact' },
-  openGraph: {
-    title: `Contact Us | ${SITE_NAME}`,
+// Only the link-sharing picture changes here without a deploy.
+export const revalidate = 60;
+
+export async function generateMetadata() {
+  const picture = await getSharePicture();
+
+  return {
+    title: 'Contact Us',
     description:
       'Get in touch with Sufiyana Threads for questions about orders, products, or collaborations.',
-    url: '/contact',
-  },
-};
+    alternates: { canonical: '/contact' },
+    openGraph: {
+      title: `Contact Us | ${SITE_NAME}`,
+      description:
+        'Get in touch with Sufiyana Threads for questions about orders, products, or collaborations.',
+      url: '/contact',
+      images: [picture],
+    },
+    twitter: { ...TWITTER_CARD, images: [picture] },
+  };
+}
 
 export default function ContactPage() {
   return (

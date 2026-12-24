@@ -1,0 +1,40 @@
+/* Under the 64px header and on the right: the page titles and, on phones, the About film's button
+   are on the left, and at the bottom it would cover the hero's words and controls. */
+.bar {
+  position: fixed;
+  top: 76px;
+  right: 12px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--sufiyana-gold);
+  background: var(--sufiyana-paper);
+  color: var(--sufiyana-ink);
+  font: 500 13px/1.35 var(--font-poppins), sans-serif;
+  box-shadow: 0 3px 10px #2b241c1f;
+}
+
+.leave {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--sufiyana-ink);
+  color: var(--sufiyana-paper);
+  font: inherit;
+  cursor: pointer;
+}
+
+.leave:focus-visible {
+  outline: 2px solid var(--sufiyana-gold);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .detail {
+    display: none;
+  }
+}

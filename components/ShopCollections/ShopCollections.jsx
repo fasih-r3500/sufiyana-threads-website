@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import ResponsiveImage from '@/components/ResponsiveImage/ResponsiveImage';
 import { collectionCardArt, collectionCardSizes } from '@/lib/collections';
+import { phoneCropProps } from '@/lib/media';
 import { belongsToCollection } from '@/lib/store';
 import styles from './ShopCollections.module.css';
 
@@ -40,6 +41,7 @@ export default function ShopCollections({ collections = [], products = [] }) {
               <ResponsiveImage
                 src={art.src}
                 draggable={false}
+                {...phoneCropProps(art, 767)}
                 alt={art.alt ?? collection.name}
                 width={art.width}
                 height={art.height}

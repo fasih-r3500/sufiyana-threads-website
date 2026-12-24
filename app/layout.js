@@ -2,7 +2,8 @@ import Header from '@/components/Header/Header';
 import Footer from '@/components/Footer/Footer';
 import WhatsAppFloat from '@/components/WhatsAppFloat/WhatsAppFloat';
 import MarketingConsent from '@/components/MarketingConsent/MarketingConsent';
-import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL, SOCIAL_HANDLE } from '@/lib/site';
+import SitePreviewBar from '@/components/SitePreviewBar/SitePreviewBar';
+import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL, TWITTER_CARD } from '@/lib/site';
 import floating from '@/components/FloatingUI/FloatingUI.module.css';
 import './globals.css';
 import './fonts.css';
@@ -25,13 +26,7 @@ export const metadata = {
     siteName: SITE_NAME,
     images: [{ url: DEFAULT_OG_IMAGE }],
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: `${SITE_NAME} | Pakistani Clothing & Suits`,
-    description: SITE_DESCRIPTION,
-    images: [DEFAULT_OG_IMAGE],
-    site: SOCIAL_HANDLE,
-  },
+  twitter: { ...TWITTER_CARD, images: [DEFAULT_OG_IMAGE] },
   icons: {
     icon: [
       { url: '/favicon.png', type: 'image/png' },
@@ -54,6 +49,7 @@ export default function RootLayout({ children }) {
         <Header />
         {children}
         <Footer />
+        <SitePreviewBar />
         <div className={floating.consent}>
           <MarketingConsent />
         </div>

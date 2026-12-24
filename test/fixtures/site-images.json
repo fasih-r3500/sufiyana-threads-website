@@ -1,0 +1,503 @@
+{
+  "shoppers": {
+    "now": "2026-12-24T18:14:46.813Z",
+    "places": {
+      "hero-1": {
+        "live": {
+          "id": "simg_01MAMM4VWA8HPEH05XPXKRN2XX",
+          "from": "2026-12-24T18:13:53.158Z",
+          "until": null,
+          "wide_url": "https://pub-0123456789abcdef0123456789abcdef.r2.dev/site-hero-1-computer-01MAMM4T7WF7D89DZYBEDE69R8.jpg",
+          "phone_url": "https://pub-0123456789abcdef0123456789abcdef.r2.dev/site-hero-1-phone-01MAMM4VEA7QNNCSN5R4QTDD7S.jpg",
+          "alt_text": "Three printed hijabs with hand embroidery",
+          "words": {
+            "heading": "Winter Collection 2026",
+            "line": "Every piece is hand embroidered.",
+            "button_words": "Shop the collection",
+            "link": "/WC26"
+          },
+          "position": 3
+        },
+        "next": []
+      },
+      "hero-2": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": "2026-12-24T18:16:27.000Z",
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": 2
+        },
+        "next": [
+          {
+            "id": "simg_01MAMM6G8DANCY3N5YGVHXFA4P",
+            "from": "2026-12-24T18:16:27.000Z",
+            "until": "2026-12-24T18:19:47.000Z",
+            "wide_url": "https://media.sufiyanathreads.com/site-hero-2-computer-01MAMM6F0ZWAY404005ZBVNWT1.jpg",
+            "phone_url": "https://media.sufiyanathreads.com/site-hero-2-phone-01MAMM6FSJTFYABT4ZK60PYAQC.jpg",
+            "alt_text": "An artisan suit",
+            "words": {
+              "heading": "Artisan week",
+              "line": "Made slowly, by hand.",
+              "button_words": "See the pieces",
+              "link": "/AT"
+            },
+            "position": 2
+          },
+          {
+            "id": null,
+            "from": "2026-12-24T18:19:47.000Z",
+            "until": null,
+            "wide_url": null,
+            "phone_url": null,
+            "alt_text": null,
+            "words": null,
+            "position": 2
+          }
+        ]
+      },
+      "hero-3": {
+        "live": {
+          "id": "simg_01MAMM5PA17S685P1802VDHF3B",
+          "from": "2026-12-24T18:14:20.220Z",
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": {
+            "heading": "Eid Collection 2026",
+            "line": "Hand-embroidered suits from {lowest price}.",
+            "button_words": "Shop Eid",
+            "link": "/NB"
+          },
+          "position": 1
+        },
+        "next": []
+      },
+      "banner-WC26": {
+        "live": {
+          "id": "simg_01MAMM5PMD6498BMGYVCVJKYJK",
+          "from": "2026-12-24T18:14:20.554Z",
+          "until": null,
+          "wide_url": "https://media.sufiyanathreads.com/site-banner-WC26-computer-01MAMM5PAYJN6D7BV2P8JJGKNB.jpg",
+          "phone_url": null,
+          "alt_text": "A model in a beige suit beside flowers",
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "banner-SC26": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "banner-AC26": {
+        "live": {
+          "id": "simg_01MAMM5PMV2QDWHX6SGH34FZJW",
+          "from": "2026-12-24T18:14:20.569Z",
+          "until": null,
+          "wide_url": "https://media.sufiyanathreads.com/site-banner-AC26-computer-01MAMM5MY06TJAXC8J7QPNMQZR.jpg",
+          "phone_url": "https://media.sufiyanathreads.com/site-banner-AC26-phone-01MAMM5NWGD37XBT61M4052RX9.jpg",
+          "alt_text": "A model in an embroidered suit",
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "banner-MD": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "banner-AT": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "banner-NB": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "card-WC26": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "card-SC26": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "card-AC26": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "card-MD": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "card-AT": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "card-NB": {
+        "live": {
+          "id": "simg_01MAMM5RD33BRJBWA4XRM6ZDKF",
+          "from": "2026-12-24T18:14:22.368Z",
+          "until": null,
+          "wide_url": "https://media.sufiyanathreads.com/site-card-NB-computer-01MAMM5QJACMRRT5GAXJJPS6XM.jpg",
+          "phone_url": null,
+          "alt_text": "A beige linen suit with brown embroidery",
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "about": {
+        "live": {
+          "id": "simg_01MAMM5T16NE0B9MXZ7BXYQQYB",
+          "from": "2026-12-24T18:14:24.035Z",
+          "until": null,
+          "wide_url": "https://media.sufiyanathreads.com/site-about-computer-01MAMM5RDZPGWZXPFNM300Z5SD.jpg",
+          "phone_url": "https://media.sufiyanathreads.com/site-about-phone-01MAMM5SKZMXYKWY2S1CTZQAEM.jpg",
+          "alt_text": "A model in a beige linen suit",
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "share": {
+        "live": {
+          "id": "simg_01MAMM5TA5CWNQBCF5C4VVY36E",
+          "from": "2026-12-24T18:14:24.322Z",
+          "until": null,
+          "wide_url": "https://media.sufiyanathreads.com/site-share-computer-01MAMM5T2PRYWMV3BDG87G0CDN.jpg",
+          "phone_url": null,
+          "alt_text": "A model in a red winter suit",
+          "words": null,
+          "position": null
+        },
+        "next": []
+      }
+    }
+  },
+  "preview": {
+    "place": "banner-MD",
+    "path": "/MD",
+    "expires_at": "2026-12-24T18:44:48.821Z",
+    "now": "2026-12-24T18:14:48.830Z",
+    "places": {
+      "hero-1": {
+        "live": {
+          "id": "simg_01MAMM4VWA8HPEH05XPXKRN2XX",
+          "from": "2026-12-24T18:13:53.158Z",
+          "until": null,
+          "wide_url": "https://pub-0123456789abcdef0123456789abcdef.r2.dev/site-hero-1-computer-01MAMM4T7WF7D89DZYBEDE69R8.jpg",
+          "phone_url": "https://pub-0123456789abcdef0123456789abcdef.r2.dev/site-hero-1-phone-01MAMM4VEA7QNNCSN5R4QTDD7S.jpg",
+          "alt_text": "Three printed hijabs with hand embroidery",
+          "words": {
+            "heading": "Winter Collection 2026",
+            "line": "Every piece is hand embroidered.",
+            "button_words": "Shop the collection",
+            "link": "/WC26"
+          },
+          "position": 3
+        },
+        "next": []
+      },
+      "hero-2": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": 2
+        },
+        "next": []
+      },
+      "hero-3": {
+        "live": {
+          "id": "simg_01MAMM5PA17S685P1802VDHF3B",
+          "from": "2026-12-24T18:14:20.220Z",
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": {
+            "heading": "Eid Collection 2026",
+            "line": "Hand-embroidered suits from {lowest price}.",
+            "button_words": "Shop Eid",
+            "link": "/NB"
+          },
+          "position": 1
+        },
+        "next": []
+      },
+      "banner-WC26": {
+        "live": {
+          "id": "simg_01MAMM5PMD6498BMGYVCVJKYJK",
+          "from": "2026-12-24T18:14:20.554Z",
+          "until": null,
+          "wide_url": "https://media.sufiyanathreads.com/site-banner-WC26-computer-01MAMM5PAYJN6D7BV2P8JJGKNB.jpg",
+          "phone_url": null,
+          "alt_text": "A model in a beige suit beside flowers",
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "banner-SC26": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "banner-AC26": {
+        "live": {
+          "id": "simg_01MAMM5PMV2QDWHX6SGH34FZJW",
+          "from": "2026-12-24T18:14:20.569Z",
+          "until": null,
+          "wide_url": "https://media.sufiyanathreads.com/site-banner-AC26-computer-01MAMM5MY06TJAXC8J7QPNMQZR.jpg",
+          "phone_url": "https://media.sufiyanathreads.com/site-banner-AC26-phone-01MAMM5NWGD37XBT61M4052RX9.jpg",
+          "alt_text": "A model in an embroidered suit",
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "banner-MD": {
+        "live": {
+          "id": "preview",
+          "from": "2026-12-24T18:14:48.830Z",
+          "until": null,
+          "wide_url": "https://media.sufiyanathreads.com/site-banner-MD-computer-01MAMM6HSPHQEKBBSAWEDFG6TB.jpg",
+          "phone_url": null,
+          "alt_text": "A model in a red suit",
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "banner-AT": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "banner-NB": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "card-WC26": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "card-SC26": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "card-AC26": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "card-MD": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "card-AT": {
+        "live": {
+          "id": null,
+          "from": null,
+          "until": null,
+          "wide_url": null,
+          "phone_url": null,
+          "alt_text": null,
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "card-NB": {
+        "live": {
+          "id": "simg_01MAMM5RD33BRJBWA4XRM6ZDKF",
+          "from": "2026-12-24T18:14:22.368Z",
+          "until": null,
+          "wide_url": "https://media.sufiyanathreads.com/site-card-NB-computer-01MAMM5QJACMRRT5GAXJJPS6XM.jpg",
+          "phone_url": null,
+          "alt_text": "A beige linen suit with brown embroidery",
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "about": {
+        "live": {
+          "id": "simg_01MAMM5T16NE0B9MXZ7BXYQQYB",
+          "from": "2026-12-24T18:14:24.035Z",
+          "until": null,
+          "wide_url": "https://media.sufiyanathreads.com/site-about-computer-01MAMM5RDZPGWZXPFNM300Z5SD.jpg",
+          "phone_url": "https://media.sufiyanathreads.com/site-about-phone-01MAMM5SKZMXYKWY2S1CTZQAEM.jpg",
+          "alt_text": "A model in a beige linen suit",
+          "words": null,
+          "position": null
+        },
+        "next": []
+      },
+      "share": {
+        "live": {
+          "id": "simg_01MAMM5TA5CWNQBCF5C4VVY36E",
+          "from": "2026-12-24T18:14:24.322Z",
+          "until": null,
+          "wide_url": "https://media.sufiyanathreads.com/site-share-computer-01MAMM5T2PRYWMV3BDG87G0CDN.jpg",
+          "phone_url": null,
+          "alt_text": "A model in a red winter suit",
+          "words": null,
+          "position": null
+        },
+        "next": []
+      }
+    }
+  }
+}

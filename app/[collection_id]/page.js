@@ -4,7 +4,8 @@ import CollectionMore from '@/components/CollectionMore/CollectionMore';
 import CollectionReviews from '@/components/CollectionReviews/CollectionReviews';
 import CollectionCraft from '@/components/CollectionCraft/CollectionCraft';
 import { getCatalog, getCollection, getCollectionReviews, getCollections, getMoreCollections } from '@/lib/catalog';
-import { SITE_NAME, SITE_URL } from '@/lib/site';
+import { SITE_NAME, SITE_URL, TWITTER_CARD } from '@/lib/site';
+import { getSharePicture } from '@/lib/site-images-request';
 import CollectionBrowser from './CollectionBrowser';
 import styles from './CollectionDetail.module.css';
 
@@ -29,6 +30,7 @@ export async function generateMetadata({ params }) {
     };
   }
 
+  const cardPhoto = collection.siteCard?.wideSrc ?? collection.banner;
   const description = `Shop the ${collection.name} collection at Sufiyana Threads — handcrafted Pakistani suits and clothing.`;
 
   return {
@@ -39,14 +41,15 @@ export async function generateMetadata({ params }) {
       title: `${collection.name} | ${SITE_NAME}`,
       description,
       url: `/${collection.id}`,
-      // The collection's own banner leads when it has one; the first product's photo is the
+      // The collection's card photo leads when it has one; the first product's photo is the
       // unchanged fallback.
-      images: collection.banner
-        ? [collection.banner]
+      images: cardPhoto
+        ? [cardPhoto]
         : collection.products[0]?.thumbnail
           ? [collection.products[0].thumbnail]
           : undefined,
     },
+    twitter: { ...TWITTER_CARD, images: [await getSharePicture()] },
   };
 }
 
