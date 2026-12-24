@@ -514,6 +514,13 @@ deploying the code before adding the keys changes nothing for shoppers. Cloudfla
 test keys work for local proof and never verify a live order. The backend's open-order cap
 remains the separate limit on open unpaid orders per buyer.
 
+### Production vercel.app addresses
+
+The bot check only accepts `sufiyanathreads.com` and its subdomains, so `next.config.mjs`
+sends every request on the project's production `vercel.app` hosts to the same path on
+`https://sufiyanathreads.com` with a 307. Hosts are listed by exact name, which leaves pull
+request previews on their own links. Add any new production `vercel.app` host to that list.
+
 ## Display rules
 
 `lib/display.js` holds the storefront-only display rules:
