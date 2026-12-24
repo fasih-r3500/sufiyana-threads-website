@@ -21,6 +21,7 @@
 }
 
 .card {
+  -webkit-touch-callout: none;
   display: block;
   min-width: 0;
   color: inherit;
@@ -67,6 +68,7 @@
     display: flex;
     gap: 10px;
     overflow-x: auto;
+    overflow-y: hidden;
     overscroll-behavior-x: contain;
     padding-bottom: 4px;
     scrollbar-width: none;

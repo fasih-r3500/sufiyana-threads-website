@@ -28,6 +28,7 @@ export default function CollectionMore({ collections = [] }) {
           {collections.map((collection) => (
             <Link
               key={collection.id}
+              draggable={false}
               href={collection.href}
               className={styles.card}
               prefetch={false}
@@ -37,6 +38,7 @@ export default function CollectionMore({ collections = [] }) {
               <span className={styles.art}>
                 <ResponsiveImage
                   src={collection.art.src}
+                  draggable={false}
                   alt=""
                   width={collection.art.width}
                   height={collection.art.height}

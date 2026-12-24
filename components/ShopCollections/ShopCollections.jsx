@@ -30,6 +30,7 @@ export default function ShopCollections({ collections = [], products = [] }) {
         {cards.map(({ collection, art, count }) => (
           <Link
             key={collection.id}
+            draggable={false}
             href={collection.href ?? `/${collection.id}`}
             className={styles.card}
             prefetch={false}
@@ -38,6 +39,7 @@ export default function ShopCollections({ collections = [], products = [] }) {
             <span className={styles.imageWrap}>
               <ResponsiveImage
                 src={art.src}
+                draggable={false}
                 alt={art.alt ?? collection.name}
                 width={art.width}
                 height={art.height}

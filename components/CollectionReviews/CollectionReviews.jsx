@@ -33,6 +33,7 @@ export default function CollectionReviews({ reviews = [], collectionName = '' })
         return (
           <Link
             href={piece.href}
+            draggable={false}
             className={styles.piece}
             prefetch={false}
             tabIndex={active ? 0 : -1}
@@ -41,6 +42,7 @@ export default function CollectionReviews({ reviews = [], collectionName = '' })
               <span className={styles.pieceThumb}>
                 <ResponsiveImage
                   src={piece.thumbnail}
+                  draggable={false}
                   alt=""
                   fill
                   sizes="48px"

@@ -32,9 +32,15 @@ export default function HomeCollections({ pair = [], more = [] }) {
             <div className={styles.pair}>
               {pair.map((entry) => (
                 <div key={entry.id} className={styles.panel}>
-                  <Link href={entry.href} className={styles.look} prefetch={false}>
+                  <Link
+                    href={entry.href}
+                    className={styles.look}
+                    prefetch={false}
+                    draggable={false}
+                  >
                     <ResponsiveImage
                       src={entry.lookSrc}
+                      draggable={false}
                       alt=""
                       fill
                       sizes={LOOK_SIZES}
@@ -69,12 +75,14 @@ export default function HomeCollections({ pair = [], more = [] }) {
               {more.map((collection) => (
                 <Link
                   key={collection.id}
+                  draggable={false}
                   href={collection.href}
                   className={styles.card}
                   prefetch={false}
                 >
                   <ResponsiveImage
                     src={collection.art.src}
+                    draggable={false}
                     alt={collection.art.alt}
                     width={collection.art.width}
                     height={collection.art.height}

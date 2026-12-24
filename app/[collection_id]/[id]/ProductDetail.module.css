@@ -34,6 +34,8 @@
   display: flex;
   aspect-ratio: var(--frame-ratio, 2 / 3);
   overflow-x: auto;
+  /* overflow-x alone computes overflow-y to auto, a box a touch browser may treat as movable both ways. */
+  overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -43,10 +45,11 @@
   display: none;
 }
 
+/* No height here: the slide stretches to the track. iOS Safari makes a percentage of an
+   aspect-ratio track a few percent too tall, which drops the photo below its frame. */
 .slide {
   position: relative;
   flex: 0 0 100%;
-  height: 100%;
   overflow: hidden;
   scroll-snap-align: start;
   background: transparent;
@@ -66,6 +69,14 @@
 
 .videoSlide {
   background: transparent;
+}
+
+/* On phones the photo is full width, so any space under it reads as a white strip. The wider
+   layout keeps the gap between its photo grid and the description. */
+@media (max-width: 767px) {
+  .gallery + .tile {
+    margin-top: 0;
+  }
 }
 
 .videoOverlay {
