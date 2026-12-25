@@ -88,7 +88,7 @@ describe('menu collections from the shop', () => {
   });
 
   test('a card photo staff publish lists its collection and shows in the menu', () => {
-    const wideSrc = `${MEDIA}/site-images/new27.jpg`;
+    const wideSrc = `${MEDIA}/site-card-NEW27-computer-01MAMM5PAYJN6D7BV2P8JJGKNB.jpg`;
     const listed = menuCollections(collections, {
       'card-NEW27': { photo: { wideSrc, phoneSrc: wideSrc, alt: '' } },
     });
@@ -111,15 +111,15 @@ describe('menu photos staff publish', () => {
   const span = (wide) => ({ wide_url: wide, phone_url: null, alt_text: '', words: null });
   const answer = {
     places: {
-      'menu-hijabs': { live: span(`${MEDIA}/site-images/hijabs.jpg`), next: [] },
+      'menu-hijabs': { live: span(`${MEDIA}/site-menu-hijabs-computer-01MAMM5PAYJN6D7BV2P8JJGKNB.jpg`), next: [] },
       'menu-sale': { live: span(null), next: [] },
-      'card-MD': { live: span(`${MEDIA}/site-images/modest.jpg`), next: [] },
+      'card-MD': { live: span(`${MEDIA}/site-card-MD-computer-01MAMM5PAYJN6D7BV2P8JJGKNB.jpg`), next: [] },
     },
   };
 
   test('are listed by place, leaving places without a photo and other pages to their own', () => {
     assert.deepEqual(menuPhotos(siteImagesAt(answer, Date.parse('2026-12-25T12:00:00Z'))), {
-      'menu-hijabs': `${MEDIA}/site-images/hijabs.jpg`,
+      'menu-hijabs': `${MEDIA}/site-menu-hijabs-computer-01MAMM5PAYJN6D7BV2P8JJGKNB.jpg`,
     });
   });
 
