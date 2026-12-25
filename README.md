@@ -191,8 +191,8 @@ lib/
     built per request and stored in no shared cache, and a bar with a Leave button marks them.
 - Without a site photo, collection photos come from Medusa collection metadata, with shipped
   crop photos as defaults:
-  - `banner_image` remains the collection card art for the home More collections row and the
-    Shop collection cards, and is left untouched.
+  - `banner_image` remains the collection card art for the home More collections row, the
+    Shop collection cards and the menu's Collections panel, and is left untouched.
   - `banner_wide_image` (validated https URL on the media host) is the wide photo for the
     one-photo collection banner and the desktop home hero slide; when absent those surfaces
     use the shipped crop under `public/hero/` (`wide-<ID>.jpg`).
@@ -288,8 +288,9 @@ lib/
 - The menus and the footer list every collection the Shop page shows, in its order, without the
   word Collection. The names come from `/api/collections`, which the browser asks for once, when
   a menu opens or the footer comes near. Until it answers, and when it cannot, the built-in list
-  in `lib/site.js` shows, so no page and no checkout waits on it. A new type of clothes, and a
-  sale with its own collection, still need an edit in `lib/site.js`.
+  in `lib/site.js` (`MENU.collections.builtIn`) shows, so no page and no checkout waits on it.
+  A collection added, renamed, reordered or retired is edited in that list too, and a new type
+  of clothes and a sale with its own collection still need an edit in `lib/site.js`.
 - On the home page the bar starts see-through over the hero with a white logo, words and icons,
   leaves with the photo, and comes back on paper once the photo has passed.
 - Image `sizes` hints follow the box each image is really painted into. The full-width
@@ -582,7 +583,9 @@ request previews on their own links. Add any new production `vercel.app` host to
 
 - `COLLECTION_DISPLAY_NAMES` — collection titles shown on the site, keyed by collection id.
   SC26 shows the marketing name "Season End Sale" while the store keeps its own title.
-  **Change a display name here**; delete an entry to fall back to Medusa's title.
+  **Change a display name here**; delete an entry to fall back to Medusa's title. Give the
+  same collection in `MENU.collections.builtIn` (`lib/site.js`) the new name, without the word
+  Collection: every page's footer shows that list until the shop answers.
 - `NEW_ARRIVAL_WINDOW_DAYS` (120) — a product carries the "New Arrival" badge when its
   original creation date (`metadata.source_created_at`, carried through the import) is
   inside the window. 120 days reproduces the live shop today (ST-SC26-051, 106 days, shows

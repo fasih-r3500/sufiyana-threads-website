@@ -2,8 +2,8 @@ import { getCatalog } from '@/lib/catalog';
 import { menuCollections } from '@/lib/menu-collections';
 import { getSiteImages } from '@/lib/site-images-request';
 
-// Kept for a minute like the pages, so opening a menu never waits on the shop.
-export const dynamic = 'force-static';
+// Kept for a minute like the pages, so opening a menu never waits on the shop. Do not add
+// `dynamic = 'force-static'`: it empties cookies(), and a staff preview would lose its token.
 export const revalidate = 60;
 
 /**
