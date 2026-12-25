@@ -1,16 +1,15 @@
+import { MEDIA_BASE_URL, STAFF_PHOTO_REWRITE } from './lib/media-paths.mjs';
+
 /**
  * Next.js configuration.
  *
  * Catalog images are served directly from the media host's pre-built derivatives through
- * ResponsiveImage, so next/image now handles only local site artwork: the header and footer
- * logos, the About logo and the product fallback image. The optimiser's width list is reduced
- * to the same five derivative widths so any remaining image requests match them; remote
- * patterns stay for the media host fallback.
+ * ResponsiveImage, and staff photos from the same place through the rewrite below, so
+ * next/image now handles only local site artwork: the header and footer logos, the About logo
+ * and the product fallback image. The optimiser's width list is reduced to the same five
+ * derivative widths so any remaining image requests match them; remote patterns stay for the
+ * media host fallback.
  */
-
-// Single configurable media base; everything (image allow-list, URL rewriting)
-// derives from it. Defaults to the Cloudflare-backed media domain.
-const mediaBase = process.env.NEXT_PUBLIC_MEDIA_BASE_URL || 'https://media.sufiyanathreads.com';
 
 function patternFor(base) {
   try {
@@ -21,7 +20,7 @@ function patternFor(base) {
   }
 }
 
-const configured = patternFor(mediaBase);
+const configured = patternFor(MEDIA_BASE_URL);
 
 // The bot check at Place order only accepts sufiyanathreads.com and its subdomains, so
 // shoppers must leave these before the bag (its cookie is per host). Match exact names only:
@@ -59,6 +58,9 @@ const nextConfig = {
       permanent: false,
     }));
   },
+  async rewrites() {
+    return [STAFF_PHOTO_REWRITE];
+  },
   async headers() {
     return [
       {
@@ -87,6 +89,14 @@ const nextConfig = {
         // so cache for a day and revalidate like the films and fonts.
         source: '/derived/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, must-revalidate' }],
+      },
+      {
+        // Asks Vercel to keep copies of these photos, without relying on its default, which
+        // covers only projects made since 6 April 2026. No Cache-Control here: the media host
+        // sends its own, a year for a photo but four hours for a missing file, and one rule
+        // for both would keep a missing file for a year.
+        source: '/site-photos/:path*',
+        headers: [{ key: 'x-vercel-enable-rewrite-caching', value: '1' }],
       },
     ];
   },
