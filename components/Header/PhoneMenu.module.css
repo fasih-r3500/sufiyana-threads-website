@@ -1,0 +1,173 @@
+.menu {
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--sufiyana-paper);
+  color: var(--sufiyana-ink);
+  font-family: var(--font-poppins), sans-serif;
+}
+
+/* Only when open: any display value would otherwise undo the browser's own hiding. */
+.menu[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu:focus {
+  outline: none;
+}
+
+.menu::backdrop {
+  background: none;
+}
+
+.menu a {
+  text-decoration: none;
+}
+
+.menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex: none;
+  border-bottom: 1px solid var(--sufiyana-line);
+  background: var(--sufiyana-paper);
+}
+
+/* The photo rows share whatever height the words leave: they give way on a short phone so the
+   menu still fits one screen, and grow on a tall one. */
+.links {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.newIn {
+  --photo-shade: linear-gradient(90deg, #15110ce0, #15110ca6 48%, #15110c1f 88%);
+  flex: 1 0 72px;
+  align-items: center;
+  padding: 0 16px;
+  font-size: 36px;
+}
+
+.heading {
+  flex: none;
+  margin: 0;
+  padding: 12px 16px 8px;
+  color: #8a6d2f;
+  font: 400 15px/1 var(--font-marcellus);
+}
+
+.types {
+  display: grid;
+  flex: 2 0 147px;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 3px;
+}
+
+.type {
+  --photo-shade: linear-gradient(#15110c0d 20%, #15110cd1);
+  align-items: flex-end;
+  padding: 0 12px 10px 16px;
+  font-size: 21px;
+}
+
+.menu .collections {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 20px;
+  padding: 0 16px 4px;
+  font: 400 18px/1.2 var(--font-marcellus);
+}
+
+.collections a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-top: 1px solid var(--sufiyana-line);
+}
+
+.sale {
+  --photo-shade: linear-gradient(90deg, #15110ce0, #15110ca6 48%, #15110c1f 88%);
+  flex: 0.7 0 54px;
+  align-items: center;
+  padding: 0 16px;
+  font-size: 30px;
+}
+
+/* A margin, because a gap on the row would also fall between the empty photo box and the word. */
+.saleTag {
+  margin-left: 14px;
+  padding: 2px 8px;
+  background: #b02025;
+  font: 500 12px/1.45 var(--font-poppins), sans-serif;
+}
+
+.menu .lastLinks {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 20px;
+  padding: 4px 16px;
+  background: var(--sufiyana-sand);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.lastLinks a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.collections a:hover,
+.lastLinks a:hover {
+  color: #7d6228;
+}
+
+/* A phone on its side and a small tablet have width to spare and little height. */
+@media (min-width: 640px) and (orientation: landscape) {
+  .types {
+    flex-basis: 96px;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .menu .collections {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .menu .lastLinks {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Unrolls from under the bar, which stays still because it stands where the page's bar was. */
+@media (prefers-reduced-motion: no-preference) {
+  .menu[open] {
+    animation: unroll 0.26s cubic-bezier(0.22, 0.8, 0.24, 1);
+  }
+
+  @keyframes unroll {
+    from {
+      clip-path: inset(0 0 calc(100% - 64px) 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}

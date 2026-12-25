@@ -1,0 +1,38 @@
+/* The ground is dark before the photo arrives, so the white word can always be read. */
+.link {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  background: var(--sufiyana-ink);
+  color: #fff;
+  text-decoration: none;
+}
+
+.link::after {
+  position: absolute;
+  inset: 0;
+  background: var(--photo-shade);
+  content: '';
+}
+
+.link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -5px;
+}
+
+.photo {
+  object-fit: cover;
+  object-position: var(--photo-position, center);
+}
+
+.label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-marcellus);
+  line-height: 1.1;
+}
+
+.link > .label ~ * {
+  position: relative;
+  z-index: 1;
+}

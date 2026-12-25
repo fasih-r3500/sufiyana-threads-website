@@ -23,6 +23,7 @@ import {
   sortProducts,
   toggleFilter,
 } from '@/lib/shop-filters';
+import { PIECES_ID } from '@/lib/site';
 import styles from './ProductBrowser.module.css';
 
 /**
@@ -147,7 +148,7 @@ export default function ProductBrowser({
   const progress = sorted.length ? Math.round((visible.length / sorted.length) * 100) : 0;
 
   return (
-    <section className={styles.browser} aria-labelledby="all-products-heading">
+    <section id={PIECES_ID} className={styles.browser} aria-labelledby="all-products-heading">
       <Suspense fallback={null}>
         <AddressSync onSearch={applySearch} />
       </Suspense>

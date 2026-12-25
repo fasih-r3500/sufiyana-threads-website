@@ -1,5 +1,7 @@
 .band {
   padding: 64px 0;
+  /* The height of the bar that stands over the page here. */
+  scroll-margin-top: 64px;
   background: var(--sufiyana-sand);
   color: var(--sufiyana-ink);
 }

@@ -1,72 +1,90 @@
 import Image from 'next/image';
-import Link from 'next/link';
-import { CONTACT_CITY, CONTACT_EMAIL, CONTACT_PHONE, NAV_LINKS, SOCIAL_LINKS } from '@/lib/site';
+import TrackedContactLink from '@/components/MetaPixel/TrackedContactLink';
+import {
+  CONTACT_CITY,
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  MENU,
+  SITE_NAME,
+  SOCIAL_LINKS,
+  TYPE_LINKS,
+} from '@/lib/site';
+import { whatsappEnabled, whatsappUrl } from '@/lib/whatsapp';
+import FooterCollections from './FooterCollections';
+import FooterLinks from './FooterLinks';
 import styles from './Footer.module.css';
+
+const HELP_LINKS = [
+  { label: MENU.questions.footerLabel, href: MENU.questions.href },
+  MENU.contact,
+];
 
 export default function Footer() {
   return (
     <footer className={styles.footer}>
+      <div className={styles.hem} aria-hidden="true" />
       <div className={styles.container}>
-        <div className={styles.brand}>
+        <nav className={styles.columns} aria-label="Footer">
+          <div>
+            <h2 className={styles.heading}>Shop</h2>
+            <FooterLinks links={[MENU.newIn, ...TYPE_LINKS, MENU.sale]} />
+          </div>
+
+          <div>
+            <h2 className={styles.heading}>{MENU.collections.label}</h2>
+            <FooterCollections />
+          </div>
+
+          <div>
+            <h2 className={styles.heading}>Sufiyana</h2>
+            <FooterLinks links={[MENU.story]}>
+              {SOCIAL_LINKS.map((social) => (
+                <li key={social.href}>
+                  <a href={social.href} target="_blank" rel="noopener noreferrer">
+                    {social.label}
+                  </a>
+                </li>
+              ))}
+              <li>{CONTACT_CITY}</li>
+            </FooterLinks>
+          </div>
+
+          <div>
+            <h2 className={styles.heading}>Help</h2>
+            <FooterLinks links={HELP_LINKS}>
+              {whatsappEnabled ? (
+                <li>
+                  <TrackedContactLink
+                    placement="footer_whatsapp"
+                    href={whatsappUrl('Hello Sufiyana Threads! I have a question.')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    WhatsApp
+                  </TrackedContactLink>
+                </li>
+              ) : null}
+            </FooterLinks>
+          </div>
+        </nav>
+
+        <div className={styles.end}>
           <Image
             src="/logo-transparent.png"
-            alt="Sufiyana Threads logo"
+            alt={SITE_NAME}
             width={180}
             height={51}
-            className={styles.brandLogo}
+            className={styles.logo}
           />
-          <p className={styles.tagline}>
-            Thoughtfully handcrafted by Pakistani artisans, blending tradition with timeless
-            elegance.
-          </p>
+          <div className={styles.contacts}>
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+            <a href={`tel:${CONTACT_PHONE.replaceAll(' ', '')}`}>{CONTACT_PHONE}</a>
+          </div>
         </div>
 
-        <div>
-          <h4 className={styles.colHeading}>Karachi</h4>
-          <ul className={styles.list}>
-            <li>{CONTACT_EMAIL}</li>
-            <li>{CONTACT_PHONE}</li>
-            <li>{CONTACT_CITY}</li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 className={styles.colHeading}>Menu</h4>
-          <ul className={styles.list}>
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} className={styles.link} prefetch={false}>
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <h4 className={styles.colHeading}>Follow Us</h4>
-          <ul className={styles.list}>
-            {SOCIAL_LINKS.map((social) => (
-              <li key={social.href}>
-                <a
-                  href={social.href}
-                  className={styles.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {social.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      <div className={styles.bottomBar}>
         <p className={styles.copyright}>
-          © {new Date().getFullYear()} Sufiyana Threads. All rights reserved.
+          © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
         </p>
-        <div className={styles.legalLinks} />
       </div>
     </footer>
   );
