@@ -1,7 +1,7 @@
 /**
  * Intent: a page never shows a broken photo when its ready-made sizes cannot be loaded; it shows
- * the original instead (README, "Load speed"). Found broken on 25 December 2026: with the sizes
- * answering 502, first-screen photos stayed broken because they failed before React was listening.
+ * the original instead (README, "Load speed"). A first-screen photo can fail before React is
+ * listening, and must still show the original.
  */
 
 import assert from 'node:assert/strict';

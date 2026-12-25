@@ -50,8 +50,6 @@ test('a page asks the website for every size of a staff photo, read from the med
             testing.getRewrittenUrl(response),
             `https://media.sufiyanathreads.com/derived/w${width}/${file}.${format}`,
           );
-          // Without it Vercel reads the photo again for every visitor.
-          assert.equal(response.headers.get('x-vercel-enable-rewrite-caching'), '1');
         }
       }
     }
