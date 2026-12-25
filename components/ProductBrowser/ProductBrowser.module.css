@@ -1,5 +1,7 @@
 .browser {
   margin-top: var(--sufiyana-section-gap);
+  /* The 64px bar, then a little air above the heading a menu link lands on. */
+  scroll-margin-top: 88px;
   color: var(--sufiyana-ink);
   font-family: var(--font-poppins), sans-serif;
 }

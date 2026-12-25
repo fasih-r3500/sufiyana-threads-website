@@ -1,0 +1,116 @@
+/* Placed against the header, which is as wide as the page, so a panel spans the page under
+   the 64px bar although it sits beside its own word in the markup. */
+.panel {
+  /* Lines up with the bar's own words. A percentage here is read by the property that uses
+     it, so only the panel itself may use this, never something inside it. */
+  --edge: max(32px, calc((100% - 1440px) / 2 + 32px));
+  position: absolute;
+  top: 64px;
+  right: 0;
+  left: 0;
+  max-height: calc(100vh - 64px);
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  border: solid var(--sufiyana-line);
+  border-width: 1px 0;
+  background: var(--sufiyana-paper);
+  color: var(--sufiyana-ink);
+  font-family: var(--font-marcellus);
+}
+
+.panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panel a {
+  text-decoration: none;
+}
+
+.suits {
+  display: grid;
+  grid-template-columns: 228px 1fr 1fr;
+  height: 270px;
+  padding-left: var(--edge);
+}
+
+.panel .suitLinks {
+  padding: 26px 0;
+}
+
+.suitLinks a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+.suitLinks a:hover,
+.card:hover {
+  color: #7d6228;
+}
+
+.tile {
+  --photo-position: 50% 28%;
+  --photo-shade: linear-gradient(#15110c00 58%, #15110ccc);
+  align-items: flex-end;
+  padding: 0 20px 14px;
+  font-size: 24px;
+}
+
+.collections {
+  padding: 24px var(--edge) 18px;
+}
+
+/* One row whatever the shop adds: past six the row scrolls sideways. */
+.panel .cards {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(136px, 1fr);
+  gap: 12px;
+  overflow-x: auto;
+}
+
+.card {
+  display: block;
+  max-width: 260px;
+  margin: 0 auto;
+  font-size: 18px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.frame {
+  position: relative;
+  display: block;
+  margin-bottom: 9px;
+  overflow: hidden;
+  aspect-ratio: 1367 / 2048;
+  background: var(--sufiyana-sand);
+}
+
+.cardPhoto {
+  object-fit: cover;
+}
+
+.card:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    animation: panelIn 0.2s ease-out;
+  }
+
+  @keyframes panelIn {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}

@@ -1,175 +1,197 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import Image from 'next/image';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { NAV_LINKS } from '@/lib/site';
+import { MENU } from '@/lib/site';
 import CartDrawer from '@/components/CartDrawer/CartDrawer';
+import BarLogo from './BarLogo';
+import { CollectionsPanel, SuitsPanel } from './BarPanels';
+import PhoneMenu from './PhoneMenu';
+import { BagIcon, ChevronIcon, MenuIcon } from './icons';
+import { useSectionLinks } from './useSectionLinks';
 import styles from './Header.module.css';
 
-const CartIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="20"
-    height="20"
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-    strokeWidth={1.8}
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"
-    />
-  </svg>
+/** The same width as in Header.module.css, where the words take over from the Menu button. */
+const WORDS_FIT = '(min-width: 1024px)';
+const BAR_HEIGHT = 64;
+
+const BarLink = ({ link }) => (
+  <Link href={link.href} className={styles.word} prefetch={false}>
+    {link.label}
+  </Link>
 );
 
-const HamburgerIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="20"
-    height="20"
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-    strokeWidth={1.8}
-  >
-    <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-  </svg>
-);
+/** A bar word that opens a panel. The panel follows its button, so Tab goes straight into it. */
+function PanelWord({ label, Panel, open, onToggle, onLeave }) {
+  const panelId = `bar-${label.toLowerCase()}`;
 
-const CloseIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="20"
-    height="20"
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-    strokeWidth={1.8}
-  >
-    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-  </svg>
-);
+  const closeWhenFocusLeaves = (event) => {
+    const next = event.relatedTarget;
+    if (open && next && !event.currentTarget.contains(next)) onLeave();
+  };
+
+  return (
+    <div className={styles.panelWord} onBlur={closeWhenFocusLeaves}>
+      <button
+        type="button"
+        className={`${styles.word} ${open ? styles.wordOpen : ''}`}
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        onClick={onToggle}
+      >
+        <span>{label}</span>
+        <ChevronIcon />
+      </button>
+      {open ? <Panel id={panelId} /> : null}
+    </div>
+  );
+}
 
 export default function Header() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  // One of 'menu', 'suits', 'collections' or null, so two can never be open together.
+  const [open, setOpen] = useState(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [pastPhoto, setPastPhoto] = useState(false);
+  const headerRef = useRef(null);
+  const panelOpen = open === 'suits' || open === 'collections';
+  useSectionLinks();
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 10);
+    const handleScroll = () => {
+      const top = window.scrollY;
+      setScrolled(top > 10);
+      // Once back, the bar stays while the shopper scrolls up over the photo, and turns
+      // see-through where it can do so without moving.
+      setPastPhoto((past) => top >= window.innerHeight - BAR_HEIGHT || (past && top > 0));
+    };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : '';
+    // Nothing to do while closed: clearing the lock here would free the page behind the bag.
+    if (!open) return undefined;
+    const root = document.documentElement;
+    // Keeps the scrollbar's space, where it has any, so the page does not shift sideways.
+    if (window.innerWidth > root.clientWidth) root.style.scrollbarGutter = 'stable';
+    document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = '';
+      root.style.scrollbarGutter = '';
     };
-  }, [menuOpen]);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = () => setOpen(null);
+    const wordsFit = window.matchMedia(WORDS_FIT);
+    window.addEventListener('popstate', close);
+    wordsFit.addEventListener('change', close);
+    return () => {
+      window.removeEventListener('popstate', close);
+      wordsFit.removeEventListener('change', close);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!panelOpen) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key !== 'Escape') return;
+      headerRef.current.querySelector('[aria-expanded="true"]')?.focus();
+      setOpen(null);
+    };
+    const closeOutside = (event) => {
+      if (!headerRef.current.contains(event.target)) setOpen(null);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    document.addEventListener('pointerdown', closeOutside);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('pointerdown', closeOutside);
+    };
+  }, [panelOpen]);
+
+  const openCart = useCallback(() => {
+    setOpen(null);
+    setCartOpen(true);
+  }, []);
 
   // "Add to bag" opens the drawer on desktop and mobile alike.
   useEffect(() => {
-    const openCart = () => setCartOpen(true);
     window.addEventListener('cart:open', openCart);
     return () => window.removeEventListener('cart:open', openCart);
-  }, []);
+  }, [openCart]);
 
-  const closeMenu = () => setMenuOpen(false);
+  const closeOnLink = (event) => {
+    if (event.target.closest('a')) setOpen(null);
+  };
+
+  const panelWord = (name, Panel) => (
+    <PanelWord
+      label={MENU[name].label}
+      Panel={Panel}
+      open={open === name}
+      onToggle={() => setOpen(open === name ? null : name)}
+      onLeave={() => setOpen(null)}
+    />
+  );
+
+  const state = [
+    scrolled && styles.scrolled,
+    pastPhoto && styles.pastPhoto,
+    (pastPhoto || panelOpen) && styles.paper,
+  ];
 
   return (
     <>
       <header
-        className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}
+        ref={headerRef}
+        className={[styles.header, ...state].filter(Boolean).join(' ')}
+        onClick={closeOnLink}
       >
-        <nav className={styles.nav}>
-          <div className={styles.desktopLinks}>
-            {NAV_LINKS.map((link) => (
-              <Link key={link.href} href={link.href} className={styles.navLink} prefetch={false}>
-                {link.label}
-                <span className={styles.underline} />
-              </Link>
-            ))}
+        <nav className={styles.bar} aria-label="Main">
+          <button
+            type="button"
+            className={`${styles.menuButton} ${styles.phoneOnly}`}
+            aria-haspopup="dialog"
+            aria-expanded={open === 'menu'}
+            onClick={() => setOpen('menu')}
+          >
+            <MenuIcon />
+            Menu
+          </button>
+
+          <div className={styles.words}>
+            <BarLink link={MENU.newIn} />
+            {panelWord('suits', SuitsPanel)}
+            <BarLink link={MENU.hijabs} />
+            <BarLink link={MENU.kurtis} />
+            {panelWord('collections', CollectionsPanel)}
+            <BarLink link={MENU.sale} />
           </div>
 
-          <div className={styles.logoWrap}>
-            <Link href="/" onClick={closeMenu} className={styles.logoLink} prefetch={false}>
-              <span className={styles.logoDefault}>
-                <Image src="/logo.png" alt="Sufiyana Threads" width={180} height={50} />
-              </span>
-              <span className={styles.logoHome}>
-                <Image
-                  src="/logo-transparent.png"
-                  alt="Sufiyana Threads"
-                  width={180}
-                  height={50}
-                />
-              </span>
-            </Link>
-          </div>
+          <BarLogo />
 
-          <div className={styles.rightIcons}>
-            <button
-              type="button"
-              onClick={() => setMenuOpen((prev) => !prev)}
-              aria-label="Toggle menu"
-              aria-expanded={menuOpen}
-              className={`${styles.iconBtn} ${styles.mobileOnly}`}
-            >
-              {menuOpen ? <CloseIcon /> : <HamburgerIcon />}
-            </button>
-
+          <div className={styles.right}>
+            <div className={`${styles.words} ${styles.wordsRight}`}>
+              <BarLink link={MENU.story} />
+              <BarLink link={MENU.contact} />
+            </div>
             <button
               type="button"
               aria-label="Open bag"
-              className={styles.iconBtn}
-              onClick={() => setCartOpen(true)}
+              className={styles.bagButton}
+              onClick={openCart}
             >
-              <CartIcon />
+              <BagIcon />
             </button>
           </div>
         </nav>
       </header>
 
-      <div
-        onClick={closeMenu}
-        className={`${styles.backdrop} ${menuOpen ? styles.backdropVisible : ''}`}
-        aria-hidden="true"
-      />
-
-      <aside className={`${styles.drawer} ${menuOpen ? styles.drawerOpen : ''}`}>
-        <div className={styles.drawerHeader}>
-          <Link href="/" onClick={closeMenu} className={styles.logoLink} prefetch={false}>
-            <Image src="/logo.png" alt="Sufiyana Threads" width={100} height={34} />
-          </Link>
-          <button type="button" onClick={closeMenu} aria-label="Close menu" className={styles.iconBtn}>
-            <CloseIcon />
-          </button>
-        </div>
-
-        <nav className={styles.drawerNav}>
-          {NAV_LINKS.map((link, i) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={closeMenu}
-              className={`${styles.drawerLink} ${menuOpen ? styles.drawerLinkVisible : ''}`}
-              prefetch={false}
-              style={{ transitionDelay: menuOpen ? `${i * 50}ms` : '0ms' }}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className={styles.drawerFooter}>
-          <p>© 2026 Sufiyana Threads</p>
-        </div>
-      </aside>
+      {open === 'menu' ? <PhoneMenu onClose={() => setOpen(null)} onOpenBag={openCart} /> : null}
 
       <div className={styles.spacer} />
 

@@ -78,9 +78,12 @@ app/
   checkout/confirmation/    order reference, next steps and the WhatsApp hand-off
   [collection_id]/          collection listing (Quiet index grid, kind tabs, sort, end sections)
   [collection_id]/[id]/     product detail (Bag bar gallery, garment details, Description, Size guide, delivery and payment, product video, stock state, add to bag, reviews)
+  api/collections/          the shop's collections for the menus and the footer, kept for a minute
   api/site-images/preview/  opens and leaves a private preview of a site photo
   robots.js, sitemap.js     SEO
 components/                 one folder per UI component, with its CSS Module
+  Header/                   the bar, its Suits and Collections panels, and the full-screen phone menu
+  Footer/                   the stitched hem, four columns of links, contacts and logo
   ResponsiveImage/           picture element for AVIF/WebP derivatives with original fallback
   SitePreviewBar/           the bar staff see during a private preview, with its Leave button
   CartDrawer/               the bag drawer opened by the header and by add-to-bag and card quick-add actions
@@ -103,7 +106,8 @@ lib/
     session.js              the cart and order cookies (HttpOnly)
     cart-view.js, order-view.js  store objects -> the shapes the pages render
   money.js                  price formatters (client-safe)
-  collections.js            collection photo sources, artwork, order and sale tag
+  collections.js            collection photo sources, artwork and order
+  menu-collections.js       the shop's collections as menu links: order, card picture rule and short names
   collection-banner.js      collection banner copy: kinds, piece count and lowest prices from products
   collection-page.js        client-safe collection grid rules: kind groups, price sort, review subline
   collection-page-data.js   server data: one limit=50 review read, own-first reviews, More collections
@@ -117,7 +121,7 @@ lib/
   media.js                  rewrites stored media URLs onto the media host and maps them to pre-built derivatives
   media-paths.mjs           the media host, the derivative widths and the staff photo rewrite, shared with next.config.mjs
   meta/                     Meta Pixel and Conversions API payloads, consent, client and server senders
-  site.js, whatsapp.js      site constants, WhatsApp deep links
+  site.js, whatsapp.js      site constants and the one list of menu and footer links, WhatsApp deep links
   whatsapp-line.js          when the floating WhatsApp label may show its line by itself
 ```
 
@@ -274,10 +278,20 @@ lib/
   a line becomes the lowest current price among the products the button opens, so no price is
   ever typed. The red "Up to 50% off" tag shows on a slide that opens the sale. Each slide fills the viewport
   height on desktop and phones (`100dvh` when supported, with `100svh` and `100vh` fallbacks),
-  keeps seven-second autoplay, arrows and slide dots in a white row at the bottom. On the home page only the header sits transparent over the hero with a white
-  logo, links and icons; on phones the burger menu sits on the left, the logo is centered
-  and the cart is on the right. No film is loaded on the home hero, and the first slide
-  photo preloads with high fetch priority.
+  keeps seven-second autoplay, arrows and slide dots in a white row at the bottom. No film is
+  loaded on the home hero, and the first slide photo preloads with high fetch priority.
+- The bar, the phone menu and the footer share one list of links, `MENU` in `lib/site.js`. From
+  1024 px wide the bar shows New in, Suits, Hijabs, Kurtis, Collections and Sale, the logo, then
+  Our story, Contact and the bag; Suits and Collections open panels. Narrower screens show a
+  Menu button, the logo and the bag, and the menu fills the screen. New in opens the Shop page's
+  piece list, which is newest first, so no season is named in the menu.
+- The menus and the footer list every collection the Shop page shows, in its order, without the
+  word Collection. The names come from `/api/collections`, which the browser asks for once, when
+  a menu opens or the footer comes near. Until it answers, and when it cannot, the built-in list
+  in `lib/site.js` shows, so no page and no checkout waits on it. A new type of clothes, and a
+  sale with its own collection, still need an edit in `lib/site.js`.
+- On the home page the bar starts see-through over the hero with a white logo, words and icons,
+  leaves with the photo, and comes back on paper once the photo has passed.
 - Image `sizes` hints follow the box each image is really painted into. The full-width
   collection banner and home hero ask for the viewport width; the shop collection row or a
   home card asks for one card's width for the number of cards rendered.
@@ -393,13 +407,17 @@ What changed, and why:
 - **Photos and posters are pre-encoded to AVIF and WebP**; the first home hero slide photo is
   preloaded as its AVIF srcset with `fetchpriority="high"`, and the Header logo no longer
   inserts a preload link.
+- **Menu photos load when a menu opens.** The phone menu and the two panels are not in the page
+  before that, so their photos in `public/menu` and the collection card pictures cost nothing
+  to a visitor who never opens one.
 - **Fonts are self-hosted** as woff2 in `public/fonts`, so no request leaves the browser for
   `fonts.gstatic.com`. Manrope (400–800) and Cormorant Garamond (400/600/700) keep one
   `@font-face` per declared weight, all pointing at the same deduplicated file, so a page downloads
   it once instead of once per weight it renders. Marcellus (400, one 14 KB file) is used for
   the home hero and home section headings (Featured, Collections with the pair and More
   collections names, How each piece is made with its step titles and story lines, Customer
-  reviews with the quote, and Questions) and for the collection page banner name; Poppins
+  reviews with the quote, and Questions), for the collection page banner name and for the large
+  words of the menus and the footer headings; Poppins
   stays for the body text and controls. Noto Nastaliq Urdu (subset, 400–700, one 135 KB file)
   renders the Urdu spelling beside product names, and its SIL OFL license sits beside it in
   `public/fonts`. Metric-matched local fallback faces in `app/fonts.css` use `size-adjust`,
@@ -411,7 +429,7 @@ What changed, and why:
   WhatsApp button sit in their own fixed layers, so mounting the banner or loading fonts moves
   neither.
 - **Navigation links do not prefetch RSC payloads** where the content is already below or the
-  link is shared chrome: Header nav and logo, Footer menu, Hero carousel links, the home
+  link is shared chrome: every link of the bar, the menus and the footer, Hero carousel links, the home
   Featured, Collections, How each piece is made and Questions links, product card links, the
   collection back-link and the empty-bag shop link all set
   `prefetch={false}`. In Next 16 a single route prefetch fans out into separate segment

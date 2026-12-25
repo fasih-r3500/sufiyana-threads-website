@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { CONTACT_EMAIL, CONTACT_PHONE } from '@/lib/site';
+import { CONTACT_EMAIL, CONTACT_PHONE, QUESTIONS_ID } from '@/lib/site';
 import styles from './HomeQuestions.module.css';
 
 /**
@@ -70,7 +70,7 @@ export default function HomeQuestions({ whatsappHref = null }) {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section className={styles.band} aria-labelledby="questions-heading">
+    <section id={QUESTIONS_ID} className={styles.band} aria-labelledby="questions-heading">
       <div className={styles.inner}>
         <div className={styles.layout}>
           <div>
