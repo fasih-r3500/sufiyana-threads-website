@@ -18,7 +18,7 @@
 }
 
 /* Above the product cards and the Bag bar (20), under the phone filter bar (30),
-   header (50), bag (70) and banner, so the label can never cover Checkout. */
+   header (50), banner (1001) and bag (1004), so the label can never cover Checkout. */
 .whatsapp {
   position: fixed;
   right: 0;
