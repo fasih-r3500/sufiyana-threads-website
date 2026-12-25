@@ -45,7 +45,7 @@ Names and dummy values live in `.env.example`; never commit a real value.
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | WhatsApp Business number (digits only); unset hides every WhatsApp affordance |
 | `NEXT_PUBLIC_META_PIXEL_ID` | Meta Pixel id (defaults to the shop's pixel `1032616793093296`); the pixel only starts after marketing consent |
 | `META_CONVERSIONS_API_TOKEN` | Server-side Meta Conversions API access token; empty disables server-side `Purchase` events, and the browser pixel still tracks |
-| `NEXT_PUBLIC_MEDIA_BASE_URL` | Media host in front of the R2 bucket (default `https://media.sufiyanathreads.com`); stored `*.r2.dev` URLs are rewritten to it, and pre-built `derived/w<width>/…` image URLs are built from it |
+| `NEXT_PUBLIC_MEDIA_BASE_URL` | Media host in front of the R2 bucket (default `https://media.sufiyanathreads.com`); stored `*.r2.dev` URLs are rewritten to it, pre-built `derived/w<width>/…` image URLs are built from it, and the staff photo rewrite reads from it |
 | `MEDUSA_BACKEND_URL` | Store API base URL |
 | `MEDUSA_PUBLISHABLE_KEY` | Store publishable key (server-side only — no `NEXT_PUBLIC_` prefix) |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key for the invisible bot check at Place order; with the secret key set, the widget loads at checkout |
@@ -115,6 +115,7 @@ lib/
   photo-shapes.js           width / height of each product photo, for the product page's photo frame
   display.js                storefront display rules (see below)
   media.js                  rewrites stored media URLs onto the media host and maps them to pre-built derivatives
+  media-paths.mjs           the media host, the derivative widths and the staff photo rewrite, shared with next.config.mjs
   meta/                     Meta Pixel and Conversions API payloads, consent, client and server senders
   site.js, whatsapp.js      site constants, WhatsApp deep links
   whatsapp-line.js          when the floating WhatsApp label may show its line by itself
@@ -171,9 +172,15 @@ lib/
     metadata and shipped photos, so no page fails over it.
   - **Phone photos** show up to 640 px wide on the hero and the collection banner, 767 px on
     cards and 900 px on the About page. Without one, phones show the computer photo.
-  - **Load speed**: a site photo comes from the media host over a second connection, so on a slow
-    phone line (1.6 Mbit/s, 150 ms) it arrives up to 2 seconds later than a photo shipped here.
-    Preloading it or holding back the product photos did not change that.
+  - **Load speed**: pages ask the website's own address for the pre-built sizes of a site photo
+    (`/site-photos/w<width>/<file>.avif` or `.webp`), and a rewrite in `next.config.mjs` reads
+    them from the media host. A second connection to the media host made the first photo of a
+    page up to 2 seconds later on a slow phone line (1.6 Mbit/s, 150 ms). Vercel keeps a copy
+    after the first visitor of each deployment in each region, and these files count towards
+    its Fast Data Transfer, as the shipped photos do. The rule in `lib/media-paths.mjs` passes
+    only the pre-built sizes of files named the way the store names a site photo, so it is not
+    an open proxy. A size that fails falls back to the original on the media host, and the
+    link-sharing picture stays at its media host address.
   - **Private preview**: the admin's preview link opens `/api/site-images/preview?token=…`. The
     store checks the token, which it signed and which lasts 30 minutes, and names the page to
     open; the website then turns on Next.js Draft Mode for that browser. Previewed pages are
@@ -441,7 +448,8 @@ What changed, and why:
   bucket). The store still stores `*.r2.dev` URLs; `lib/media.js` rewrites the host on the way
   out, so the CDN is used without touching store data. Catalog images then resolve to the
   pre-built `derived/w<width>/<path>.avif` or `.webp` objects, served directly from Cloudflare
-  with a one-year immutable cache and no Vercel optimizer transform. Set
+  with a one-year immutable cache and no Vercel optimizer transform. Photos staff publish on
+  the Site images page are the exception: pages ask for them at `/site-photos/…`. Set
   `NEXT_PUBLIC_MEDIA_BASE_URL` to change the host; the rewrite is a no-op when a URL is
   already on the media host. `next/image` remains only for local site artwork (the header,
   footer and About logos and the product fallback image); sample artwork renders as a plain

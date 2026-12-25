@@ -1,17 +1,27 @@
 'use client';
 
-import { createElement as h, forwardRef, Fragment, useEffect, useState } from 'react';
+import {
+  createElement as h,
+  forwardRef,
+  Fragment,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import {
   DERIVATIVE_WIDTHS,
   derivedLocalUrl,
   derivedMediaUrl,
+  staffPhotoUrl,
 } from '../../lib/media.js';
 
 /**
  * Catalog photography served straight from the media host's pre-built derivatives.
  *
- * A remote media URL maps to `derived/w<width>/<path>.avif` and `.webp`; local
- * pre-encoded artwork maps to the same layout in `public/derived/`. The picture
+ * A remote media URL maps to `derived/w<width>/<path>.avif` and `.webp`; a photo staff
+ * publish maps to the same files at the website's own address, and local pre-encoded
+ * artwork to the same layout in `public/derived/`. The picture
  * offers AVIF first and WebP in the image srcset, while a source that cannot be
  * mapped (a local sample or logo) renders as a plain image. If a selected
  * derivative fails, the image falls back once to the original source.
@@ -32,6 +42,7 @@ function srcSetFor(src, format, localDerivatives) {
   const entries = [];
   for (const width of DERIVATIVE_WIDTHS) {
     const url =
+      staffPhotoUrl(src, width, format) ??
       derivedMediaUrl(src, width, format) ??
       (localDerivatives ? derivedLocalUrl(src, width, format) : null);
     if (url) entries.push(`${url} ${width}w`);
@@ -83,6 +94,16 @@ const ResponsiveImage = forwardRef(function ResponsiveImage(
   useEffect(() => {
     setFailedKey(null);
   }, [failureKey]);
+
+  // A first-screen photo can fail before React is listening, and React never replays that
+  // error, so it is raised again here. This must stay below the reset above, or be undone by it.
+  const imageRef = useRef(null);
+  useImperativeHandle(ref, () => imageRef.current);
+  useEffect(() => {
+    const image = imageRef.current;
+    if (image?.complete && image.naturalWidth === 0) image.dispatchEvent(new Event('error'));
+  }, []);
+
   const failed = failedKey === failureKey;
   const { avif, webp } = failed ? { avif: null, webp: null } : responsiveSources(src, localDerivatives);
   const effectiveLoading = loading ?? (preload ? 'eager' : 'lazy');
@@ -114,7 +135,7 @@ const ResponsiveImage = forwardRef(function ResponsiveImage(
   const hasStyle = Object.keys(imgStyle).length > 0;
 
   const image = h('img', {
-    ref,
+    ref: imageRef,
     src,
     alt,
     sizes: avif && webp ? sizes : undefined,
