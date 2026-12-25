@@ -90,6 +90,14 @@ const nextConfig = {
         source: '/derived/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, must-revalidate' }],
       },
+      {
+        // Vercel keeps copies of rewritten files unasked only for projects made since 6 April
+        // 2026, and a preview without this passed every request on to the media host. No
+        // Cache-Control here: the media host sends its own, a year for a photo but four hours
+        // for a missing file, and one rule for both would keep a missing file for a year.
+        source: '/site-photos/:path*',
+        headers: [{ key: 'x-vercel-enable-rewrite-caching', value: '1' }],
+      },
     ];
   },
 };
