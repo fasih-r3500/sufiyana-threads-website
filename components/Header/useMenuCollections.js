@@ -6,41 +6,40 @@ import { MENU } from '@/lib/site';
 /** After this long the built-in list stays, so its pictures can show instead of empty frames. */
 const WAIT_MS = 4000;
 
+const BUILT_IN = { collections: MENU.collections.builtIn, photos: {} };
+
 let answer = null;
 
-async function readCollections() {
+async function readMenu() {
   try {
     // Browsers too old for a timed signal wait with the built-in names on show.
     const response = await fetch('/api/collections', { signal: AbortSignal.timeout?.(WAIT_MS) });
-    const { collections } = await response.json();
-    return collections.length > 0 ? collections : MENU.collections.builtIn;
+    const { collections, photos } = await response.json();
+    return { collections: collections.length > 0 ? collections : BUILT_IN.collections, photos };
   } catch {
-    return MENU.collections.builtIn;
+    return BUILT_IN;
   }
 }
 
 /**
- * The shop's collections as links, asked for once per page load and not before `wanted`.
- * `settled` turns true when the list will not change again: photos wait for it, because the
- * built-in list and the shop can name different files for one collection.
+ * The shop's collections as links and the menu photos staff have published, asked for once per
+ * page load and not before `wanted`. `settled` turns true when neither will change again:
+ * photos wait for it, because the website's own file and the shop's can differ.
  */
 export function useMenuCollections(wanted) {
-  const [collections, setCollections] = useState(null);
+  const [menu, setMenu] = useState(null);
 
   useEffect(() => {
     if (!wanted) return undefined;
     let mounted = true;
-    answer ??= readCollections();
-    answer.then((list) => {
-      if (mounted) setCollections(list);
+    answer ??= readMenu();
+    answer.then((read) => {
+      if (mounted) setMenu(read);
     });
     return () => {
       mounted = false;
     };
   }, [wanted]);
 
-  return {
-    collections: collections ?? MENU.collections.builtIn,
-    settled: collections !== null,
-  };
+  return { ...(menu ?? BUILT_IN), settled: menu !== null };
 }

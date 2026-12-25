@@ -8,9 +8,10 @@ import { readFile } from 'node:fs/promises';
 import { describe, test } from 'node:test';
 
 import { COLLECTION_ORDER } from '../lib/collections.js';
-import { menuCollections } from '../lib/menu-collections.js';
+import { menuCollections, menuPhotos } from '../lib/menu-collections.js';
 import { buildFilterOptions, parseShopSearch } from '../lib/shop-filters.js';
-import { MENU } from '../lib/site.js';
+import { siteImagesAt } from '../lib/site-images.js';
+import { MENU, TYPE_LINKS } from '../lib/site.js';
 import { catalogFromStore } from '../lib/store.js';
 
 const fixture = JSON.parse(
@@ -99,6 +100,33 @@ describe('menu collections from the shop', () => {
     assert.deepEqual(
       MENU.collections.builtIn.map((link) => link.href),
       COLLECTION_ORDER.map((id) => `/${id}`),
+    );
+  });
+});
+
+// Intent: staff change the menu photos on the Site images page, as they change the hero photo.
+// Fixture: an answer of `GET /store/site-images` in the shape the shop
+// documents, read through the reader the pages use.
+describe('menu photos staff publish', () => {
+  const span = (wide) => ({ wide_url: wide, phone_url: null, alt_text: '', words: null });
+  const answer = {
+    places: {
+      'menu-hijabs': { live: span(`${MEDIA}/site-images/hijabs.jpg`), next: [] },
+      'menu-sale': { live: span(null), next: [] },
+      'card-MD': { live: span(`${MEDIA}/site-images/modest.jpg`), next: [] },
+    },
+  };
+
+  test('are listed by place, leaving places without a photo and other pages to their own', () => {
+    assert.deepEqual(menuPhotos(siteImagesAt(answer, Date.parse('2026-12-25T12:00:00Z'))), {
+      'menu-hijabs': `${MEDIA}/site-images/hijabs.jpg`,
+    });
+  });
+
+  test('have the six keys the shop admin publishes under', () => {
+    assert.deepEqual(
+      [MENU.newIn, ...TYPE_LINKS, MENU.sale].map((link) => link.place),
+      ['menu-new-in', 'menu-3-piece', 'menu-2-piece', 'menu-hijabs', 'menu-kurtis', 'menu-sale'],
     );
   });
 });

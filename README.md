@@ -78,7 +78,7 @@ app/
   checkout/confirmation/    order reference, next steps and the WhatsApp hand-off
   [collection_id]/          collection listing (Quiet index grid, kind tabs, sort, end sections)
   [collection_id]/[id]/     product detail (Bag bar gallery, garment details, Description, Size guide, delivery and payment, product video, stock state, add to bag, reviews)
-  api/collections/          the shop's collections for the menus and the footer, kept for a minute
+  api/collections/          the menus' collections and published photos, kept for a minute
   api/site-images/preview/  opens and leaves a private preview of a site photo
   robots.js, sitemap.js     SEO
 components/                 one folder per UI component, with its CSS Module
@@ -165,6 +165,11 @@ lib/
   website reads them from `GET /store/site-images` (`lib/site-images.js`): the three home hero
   slides, the banner and the card of each of the six collections, the About picture and the
   picture a shared link carries.
+  - **Menu photos**: the website also reads a place for each menu photo (`menu-new-in`,
+    `menu-3-piece`, `menu-2-piece`, `menu-hijabs`, `menu-kurtis`, `menu-sale`; `place` in
+    `lib/site.js`) and shows its computer photo at every width. Staff can publish there once the
+    shop admin offers these places; until then, and for a place with nothing published, the file
+    under `public/menu/` shows. The menus get them from `/api/collections`.
   - **Read order**: the site photo, then the collection metadata photo below, then the file
     shipped here. A photo saved under the bucket's `*.r2.dev` address is rewritten to the media
     host first; a photo on any other host counts as none.

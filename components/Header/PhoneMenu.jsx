@@ -19,7 +19,8 @@ const LAST_LINKS = [MENU.shopAll, MENU.story, MENU.questions, MENU.contact];
  */
 export default function PhoneMenu({ onClose, onOpenBag }) {
   const dialogRef = useRef(null);
-  const { collections } = useMenuCollections(true);
+  const { collections, photos, settled } = useMenuCollections(true);
+  const art = { photos, settled };
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -70,12 +71,12 @@ export default function PhoneMenu({ onClose, onOpenBag }) {
       </div>
 
       <nav className={styles.links} aria-label="Main">
-        <PhotoLink link={MENU.newIn} sizes="100vw" className={styles.newIn} />
+        <PhotoLink link={MENU.newIn} {...art} sizes="100vw" className={styles.newIn} />
 
         <h2 className={styles.heading}>Clothes</h2>
         <div className={styles.types}>
           {TYPE_LINKS.map((link) => (
-            <PhotoLink key={link.href} link={link} sizes="50vw" className={styles.type} />
+            <PhotoLink key={link.href} link={link} {...art} sizes="50vw" className={styles.type} />
           ))}
         </div>
 
@@ -90,7 +91,7 @@ export default function PhoneMenu({ onClose, onOpenBag }) {
           ))}
         </ul>
 
-        <PhotoLink link={MENU.sale} sizes="100vw" className={styles.sale}>
+        <PhotoLink link={MENU.sale} {...art} sizes="100vw" className={styles.sale}>
           <span className={styles.saleTag}>{SALE_TAG_TEXT}</span>
         </PhotoLink>
 

@@ -8,6 +8,7 @@ import styles from './BarPanels.module.css';
 /** Opens under the bar's Suits word: the three suit links, then a photo of each kind. */
 export function SuitsPanel({ id }) {
   const { three, two, all } = MENU.suits;
+  const { photos, settled } = useMenuCollections(true);
 
   return (
     <div id={id} className={`${styles.panel} ${styles.suits}`}>
@@ -21,7 +22,14 @@ export function SuitsPanel({ id }) {
         ))}
       </ul>
       {[three, two].map((link) => (
-        <PhotoLink key={link.href} link={link} sizes="42vw" className={styles.tile} />
+        <PhotoLink
+          key={link.href}
+          link={link}
+          photos={photos}
+          settled={settled}
+          sizes="42vw"
+          className={styles.tile}
+        />
       ))}
     </div>
   );
