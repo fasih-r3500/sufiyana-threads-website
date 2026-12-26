@@ -556,79 +556,81 @@ export default function ProductView({
               </div>
             ) : null}
 
-            <div className={`${styles.row} ${sizeGuideOpen ? styles.rowOpen : ''}`}>
-              <button
-                type="button"
-                className={styles.rowToggle}
-                aria-expanded={sizeGuideOpen}
-                aria-controls="product-size-guide-body"
-                onClick={() => setSizeGuideOpen((open) => !open)}
-              >
-                <span>Size guide</span>
-                <span className={styles.rowIcon} aria-hidden="true" />
-              </button>
-              <div id="product-size-guide-body" className={styles.rowBody}>
-                {sizeChart ? (
-                  <>
-                    <div className={styles.tableWrapper}>
-                      <table>
-                        {sizeChart.caption ? <caption>{sizeChart.caption}</caption> : null}
-                        <thead>
-                          <tr>
-                            <th scope="col">Measurement</th>
-                            {sizeChart.sizes.map((size, index) => (
-                              <th key={`${size}-${index}`} scope="col">
-                                {size}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {sizeChart.rows.map((row, rowIndex) => (
-                            <tr key={`${row.label}-${rowIndex}`}>
-                              <th scope="row">{row.label}</th>
-                              {row.values.map((value, valueIndex) => (
-                                <td key={valueIndex}>{value}</td>
+            {sizeChart?.hidden ? null : (
+              <div className={`${styles.row} ${sizeGuideOpen ? styles.rowOpen : ''}`}>
+                <button
+                  type="button"
+                  className={styles.rowToggle}
+                  aria-expanded={sizeGuideOpen}
+                  aria-controls="product-size-guide-body"
+                  onClick={() => setSizeGuideOpen((open) => !open)}
+                >
+                  <span>Size guide</span>
+                  <span className={styles.rowIcon} aria-hidden="true" />
+                </button>
+                <div id="product-size-guide-body" className={styles.rowBody}>
+                  {sizeChart ? (
+                    <>
+                      <div className={styles.tableWrapper}>
+                        <table>
+                          {sizeChart.caption ? <caption>{sizeChart.caption}</caption> : null}
+                          <thead>
+                            <tr>
+                              <th scope="col">Measurement</th>
+                              {sizeChart.sizes.map((size, index) => (
+                                <th key={`${size}-${index}`} scope="col">
+                                  {size}
+                                </th>
                               ))}
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                    {sizeChart.unit ? (
-                      <p className={styles.tableNote}>All measurements in {sizeChart.unit}.</p>
-                    ) : null}
-                  </>
-                ) : (
-                  <>
-                    <div className={styles.tableWrapper}>
-                      <table>
-                        <caption>Garment measurements in inches</caption>
-                        <thead>
-                          <tr>
-                            <th scope="col">Measurement</th>
-                            <th scope="col">Small</th>
-                            <th scope="col">Medium</th>
-                            <th scope="col">Large</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {SIZE_GUIDE_ROWS.map((row) => (
-                            <tr key={row[0]}>
-                              <th scope="row">{row[0]}</th>
-                              <td>{row[1]}</td>
-                              <td>{row[2]}</td>
-                              <td>{row[3]}</td>
+                          </thead>
+                          <tbody>
+                            {sizeChart.rows.map((row, rowIndex) => (
+                              <tr key={`${row.label}-${rowIndex}`}>
+                                <th scope="row">{row.label}</th>
+                                {row.values.map((value, valueIndex) => (
+                                  <td key={valueIndex}>{value}</td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      {sizeChart.unit ? (
+                        <p className={styles.tableNote}>All measurements in {sizeChart.unit}.</p>
+                      ) : null}
+                    </>
+                  ) : (
+                    <>
+                      <div className={styles.tableWrapper}>
+                        <table>
+                          <caption>Garment measurements in inches</caption>
+                          <thead>
+                            <tr>
+                              <th scope="col">Measurement</th>
+                              <th scope="col">Small</th>
+                              <th scope="col">Medium</th>
+                              <th scope="col">Large</th>
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                    <p className={styles.tableNote}>Shirt length varies by design.</p>
-                  </>
-                )}
+                          </thead>
+                          <tbody>
+                            {SIZE_GUIDE_ROWS.map((row) => (
+                              <tr key={row[0]}>
+                                <th scope="row">{row[0]}</th>
+                                <td>{row[1]}</td>
+                                <td>{row[2]}</td>
+                                <td>{row[3]}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      <p className={styles.tableNote}>Shirt length varies by design.</p>
+                    </>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
 
             <div className={`${styles.row} ${deliveryOpen ? styles.rowOpen : ''}`}>
               <button

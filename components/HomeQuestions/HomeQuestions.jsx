@@ -9,8 +9,8 @@ import styles from './HomeQuestions.module.css';
  * Answers come from the shop's own pages: checkout payment rules (cash on
  * delivery in Karachi only, bank transfers confirmed before charging), delivery
  * quoted on request outside Pakistan with the countries the shop ships to, the
- * size chart on every product page, the made-to-order note, the sold-out note
- * and the contact details.
+ * size guide on product pages (the shop can leave it off a piece), the
+ * made-to-order note, the sold-out note and the contact details.
  */
 const QUESTIONS = [
   {
@@ -30,7 +30,7 @@ const QUESTIONS = [
   {
     question: 'How do I find my size?',
     answer:
-      'Each product page shows the available sizes and a size chart with garment measurements in inches. If you are between sizes, message us on WhatsApp and we will help.',
+      'Each product page shows the available sizes. Where a piece has a size guide, its garment measurements are in inches. If you are between sizes, message us on WhatsApp and we will help.',
   },
   {
     question: 'Can I order a custom piece?',

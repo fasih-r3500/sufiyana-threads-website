@@ -165,6 +165,48 @@ describe('product chart wins over the collection chart', () => {
   });
 });
 
+// Intent: the shop asked for no Size guide on pieces it does not fit (hijabs), saved as
+// metadata.size_chart = { scope, hidden: true } on the collection or the piece.
+describe('a Size guide saved as hidden is left off the product page', () => {
+  const hiddenCollection = { size_chart: { scope: 'collection', hidden: true } };
+  const hiddenPiece = { size_chart: { scope: 'product', hidden: true } };
+
+  test('a piece with no chart follows its hidden collection', () => {
+    assert.equal(resolveSizeChart({}, hiddenCollection).hidden, true);
+  });
+
+  test('a piece hidden on its own stays hidden over a collection chart', () => {
+    assert.equal(resolveSizeChart(hiddenPiece, { size_chart: collectionChart() }).hidden, true);
+  });
+
+  test('a piece with its own valid chart shows it inside a hidden collection', () => {
+    const chart = resolveSizeChart({ size_chart: collectionChart() }, hiddenCollection);
+    assert.deepEqual(chart.sizes, ['Small', 'Medium', 'Large']);
+  });
+
+  test('a malformed piece chart does not override a hidden collection', () => {
+    assert.equal(resolveSizeChart({ size_chart: { sizes: [] } }, hiddenCollection).hidden, true);
+  });
+
+  test('a piece with no hidden mark anywhere keeps its Size guide', () => {
+    assert.equal(resolveSizeChart({}, {}), null);
+    assert.equal(resolveSizeChart({}, { size_chart: collectionChart() }).hidden, undefined);
+  });
+
+  test('the catalog tells each product page whether to leave the guide out', () => {
+    const payload = structuredClone(fixture);
+    for (const product of payload.products) {
+      if (product.collection?.handle !== 'md') continue;
+      product.collection.metadata = { ...product.collection.metadata, ...hiddenCollection };
+    }
+    const { products } = catalogFromStore(payload);
+    const bySku = (sku) => products.find((product) => product.sku === sku);
+
+    assert.equal(bySku('ST-MD-017').sizeChart.hidden, true);
+    assert.equal(bySku('ST-NB-001').sizeChart, null);
+  });
+});
+
 describe('the home-grid card image follows the metadata banner', () => {
   // The WC26 banner the importer publishes measures 1367 x 2048: a portrait.
   const WC26 = {
