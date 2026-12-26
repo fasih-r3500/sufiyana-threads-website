@@ -147,9 +147,9 @@ lib/
   embroidery from `metadata.product_details` (`fabric`, `embroidery`) plus Pieces from
   recognized 2- or 3-piece suit product types, a Description row remembered on the device, a
   folded Size guide row with the product or collection size chart and the default garment
-  measurements table, a folded Delivery and payment row, the WhatsApp link and the product
-  code. Disclaimer, reviews, More from the collection, HomeCraft and the footer follow. A
-  piece with `metadata.video_url` (and optional `video_poster_url`) shows its video second in
+  measurements table (left out when the chart in effect is saved as `hidden: true`), a
+  folded Delivery and payment row, the WhatsApp link and the product code. Disclaimer,
+  reviews, More from the collection, HomeCraft and the footer follow. A piece with `metadata.video_url` (and optional `video_poster_url`) shows its video second in
   the gallery behind a Video chip; nothing loads before the tap, then it plays muted with an
   unmute control.
 - The cart, delivery options and payment methods are read from the store every time. Prices,
@@ -268,8 +268,8 @@ lib/
     and rise, then returns to auto height, and reduced motion switches instantly. **Questions**: seven
     questions with answers from the shop's own pages (cash on delivery in Karachi, bank
     transfer and cash on delivery payment, delivery across Pakistan and to the UK, USA,
-    Canada, Qatar, UAE and more with delivery outside Pakistan quoted on request, the product
-    size chart, made-to-order and sold-out pieces on WhatsApp, and contact details), opening
+    Canada, Qatar, UAE and more with delivery outside Pakistan quoted on request, finding a
+    size, made-to-order and sold-out pieces on WhatsApp, and contact details), opening
     and closing through a height transition.
   - Home product cards use square corners, 3:4 photos, the square red discount tag, the type
     line, the Cormorant name with the gold Urdu spelling and the square quick add box; headings

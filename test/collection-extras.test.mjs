@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { describe, test } from 'node:test';
 
-const { parseBannerImage, parseSizeChart, resolveSizeChart } = await import(
+const { isSizeGuideHidden, parseBannerImage, parseSizeChart, resolveSizeChart } = await import(
   '../lib/collection-extras.js'
 );
 const {
@@ -162,6 +162,48 @@ describe('product chart wins over the collection chart', () => {
   test('no chart anywhere means no chart at all', () => {
     assert.equal(resolveSizeChart({}, {}), null);
     assert.equal(resolveSizeChart(undefined, undefined), null);
+  });
+});
+
+// Intent: the shop asked for no Size guide on pieces it does not fit (hijabs), saved as
+// metadata.size_chart = { scope, hidden: true } on the collection or the piece.
+describe('a Size guide saved as hidden is left off the product page', () => {
+  const hiddenCollection = { size_chart: { scope: 'collection', hidden: true } };
+  const hiddenPiece = { size_chart: { scope: 'product', hidden: true } };
+
+  test('a piece with no chart follows its hidden collection', () => {
+    assert.equal(isSizeGuideHidden({}, hiddenCollection), true);
+  });
+
+  test('a piece hidden on its own stays hidden over a collection chart', () => {
+    assert.equal(isSizeGuideHidden(hiddenPiece, { size_chart: collectionChart() }), true);
+  });
+
+  test('a piece with its own valid chart shows it inside a hidden collection', () => {
+    assert.equal(isSizeGuideHidden({ size_chart: collectionChart() }, hiddenCollection), false);
+  });
+
+  test('a malformed piece chart does not override a hidden collection', () => {
+    assert.equal(isSizeGuideHidden({ size_chart: { sizes: [] } }, hiddenCollection), true);
+  });
+
+  test('a piece with no hidden mark anywhere keeps its Size guide', () => {
+    assert.equal(isSizeGuideHidden({}, {}), false);
+    assert.equal(isSizeGuideHidden(undefined, undefined), false);
+    assert.equal(isSizeGuideHidden({}, { size_chart: collectionChart() }), false);
+  });
+
+  test('the catalog tells each product page whether to leave the guide out', () => {
+    const payload = structuredClone(fixture);
+    for (const product of payload.products) {
+      if (product.collection?.handle !== 'md') continue;
+      product.collection.metadata = { ...product.collection.metadata, ...hiddenCollection };
+    }
+    const { products } = catalogFromStore(payload);
+    const bySku = (sku) => products.find((product) => product.sku === sku);
+
+    assert.equal(bySku('ST-MD-017').sizeGuideHidden, true);
+    assert.equal(bySku('ST-NB-001').sizeGuideHidden, false);
   });
 });
 
