@@ -556,7 +556,7 @@ export default function ProductView({
               </div>
             ) : null}
 
-            {product.sizeGuideHidden ? null : (
+            {sizeChart?.hidden ? null : (
               <div className={`${styles.row} ${sizeGuideOpen ? styles.rowOpen : ''}`}>
                 <button
                   type="button"
