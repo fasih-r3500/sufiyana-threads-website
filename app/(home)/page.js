@@ -21,7 +21,7 @@ import { whatsappUrl } from '@/lib/whatsapp';
 import { SITE_NAME, SOCIAL_LINKS, SITE_URL, TWITTER_CARD } from '@/lib/site';
 import styles from './home.module.css';
 
-// Cached for a minute: HTML can sit at a CDN without showing stale stock for long.
+// A minute, though shop reads are reused longer: a page built during an outage recovers soon.
 export const revalidate = 60;
 
 export async function generateMetadata() {

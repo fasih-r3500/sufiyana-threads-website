@@ -48,6 +48,7 @@ Names and dummy values live in `.env.example`; never commit a real value.
 | `NEXT_PUBLIC_MEDIA_BASE_URL` | Media host in front of the R2 bucket (default `https://media.sufiyanathreads.com`); stored `*.r2.dev` URLs are rewritten to it, pre-built `derived/w<width>/…` image URLs are built from it, and the staff photo rewrite reads from it |
 | `MEDUSA_BACKEND_URL` | Store API base URL |
 | `MEDUSA_PUBLISHABLE_KEY` | Store publishable key (server-side only — no `NEXT_PUBLIC_` prefix) |
+| `REVALIDATE_SECRET` | Lets the shop server clear saved shop reads through `/api/revalidate`; unset refuses every call |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key for the invisible bot check at Place order; with the secret key set, the widget loads at checkout |
 | `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile secret key, server-side only (no `NEXT_PUBLIC_` prefix); verifies the token with Cloudflare Siteverify at Place order |
 
@@ -79,6 +80,7 @@ app/
   [collection_id]/          collection listing (Quiet index grid, kind tabs, sort, end sections)
   [collection_id]/[id]/     product detail (Bag bar gallery, garment details, Description, Size guide, delivery and payment, product video, stock state, add to bag, reviews)
   api/collections/          the menus' collections and published photos, kept for a minute
+  api/revalidate/           clears the saved shop reads, with a secret
   api/site-images/preview/  opens and leaves a private preview of a site photo
   robots.js, sitemap.js     SEO
 components/                 one folder per UI component, with its CSS Module
@@ -159,8 +161,20 @@ lib/
   [Cart and checkout](#cart-and-checkout)).
 - Cash on Delivery is offered only when the store's region lists it, the delivery address is in
   Karachi, and the selected delivery option is the Karachi lane. Card payment is not offered.
-- If the store stops answering after a catalog has loaded, the last good catalog keeps being
-  served while it is refreshed in the background.
+- **Shop reads are reused for an hour** (`lib/shop-cache.js`), because every read wakes the
+  shop's database and counts against its monthly transfer: the product list, regions,
+  collections, newest reviews, best sellers and site photos. One product's reviews are reused
+  for a day. So an edit in the shop can take that long to show on a page, and checkout still
+  shows the live price and stock. The pages keep `revalidate = 60`, and Next.js saves only a
+  200 answer, so a failed read is tried again at the next rebuild.
+- **Showing an edit sooner**: `POST /api/revalidate` with `Authorization: Bearer
+  <REVALIDATE_SECRET>` clears every saved shop read, and pages show the change within a minute
+  or two (a server holds the product list in memory for one minute). It refuses every call
+  while the secret is unset.
+- **The hour depends on the host's Data Cache.** While Vercel pauses it, pages read the shop
+  again at each rebuild, the product list at most once a minute on each server.
+- If the store stops answering after a catalog has loaded, a server that holds that catalog
+  keeps serving it.
 - Staff swap the website's own photos on the Site images page of the shop admin, and the
   website reads them from `GET /store/site-images` (`lib/site-images.js`): the three home hero
   slides, the banner and the card of each of the six collections, the About picture and the
@@ -173,8 +187,8 @@ lib/
   - **Read order**: the site photo, then the collection metadata photo below, then the file
     shipped here. A photo saved under the bucket's `*.r2.dev` address is rewritten to the media
     host first; a photo on any other host counts as none.
-  - **Timing**: the answer is reused for a minute, like the pages, so a published photo shows in
-    1 to 3 minutes on a page people are opening. After a quiet spell the first visitor still
+  - **Timing**: the answer is reused for an hour, so a published photo can take that long to
+    show unless the refresh route above is called. After a quiet spell the first visitor still
     gets the page as it was and the next one the new photo. The answer also carries the
     scheduled versions with their times, and the website picks by the clock as it builds a page.
   - **When the route fails** the last answer stays, and a server that never had one shows the
@@ -483,7 +497,8 @@ What changed, and why:
 ## Customer reviews
 
 Reviews and ratings are read from the store's review route at request time
-(`lib/reviews.js` → `GET /store/reviews`, publishable key, cached 60 s):
+(`lib/reviews.js` → `GET /store/reviews`, publishable key). The home and collection lists are
+reused for an hour and a product page's reviews for a day, unless the refresh route clears them:
 
 - the home Customer reviews section is one request with `limit=8`, showing one quote at a time with previous and next;
 - a collection page Customer reviews section is one request with `limit=50`, showing this collection's pieces first by SKU then the newest from across the shop, up to 8 quotes, one at a time with the reviewed piece's photo, name and Urdu spelling;
