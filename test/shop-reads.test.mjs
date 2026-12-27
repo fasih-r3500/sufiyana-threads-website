@@ -78,6 +78,7 @@ test('with nothing saved for it, the product list is still read at most once an 
   served = products.slice(1);
   t.mock.timers.tick(HOUR - 1000);
   assert.equal((await read()).products.length, products.length);
+  await settle();
   assert.equal(listReads, 1);
 
   t.mock.timers.tick(2000);
