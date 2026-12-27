@@ -9,7 +9,7 @@ import { getSharePicture } from '@/lib/site-images-request';
 import CollectionBrowser from './CollectionBrowser';
 import styles from './CollectionDetail.module.css';
 
-// Cached for a minute: HTML can sit at a CDN without showing stale stock for long.
+// A minute, though shop reads are reused longer: a page built during an outage recovers soon.
 export const revalidate = 60;
 
 /** Known collections are prerendered and revalidated; unknown ones render on demand and 404. */

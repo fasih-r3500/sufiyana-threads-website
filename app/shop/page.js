@@ -8,7 +8,7 @@ import { SITE_NAME, TWITTER_CARD } from '@/lib/site';
 import { getSharePicture, getSiteImages } from '@/lib/site-images-request';
 import styles from './Shop.module.css';
 
-// Cached for a minute: HTML can sit at a CDN without showing stale stock for long.
+// A minute, though shop reads are reused longer: a page built during an outage recovers soon.
 export const revalidate = 60;
 
 export async function generateMetadata() {
