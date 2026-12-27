@@ -188,7 +188,7 @@ describe('store cache when the backend stops answering', () => {
     assert.equal(first.products.length, fixture.products.length);
 
     backendUp = false;
-    mock.timers.tick(61 * 60 * 1000);
+    mock.timers.tick(6 * 60 * 1000);
     const callsBefore = calls;
 
     const stale = await readStoreCatalog();
@@ -211,7 +211,7 @@ describe('store cache when the backend stops answering', () => {
     assert.equal(first.collections.length, 5);
 
     collectionsUp = false;
-    mock.timers.tick(61 * 60 * 1000);
+    mock.timers.tick(6 * 60 * 1000);
     await readStoreCatalog();
     await tick();
     await tick();

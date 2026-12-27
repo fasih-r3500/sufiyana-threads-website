@@ -167,13 +167,12 @@ lib/
   for a day. So an edit in the shop can take that long to show on a page, and checkout still
   shows the live price and stock. The pages keep `revalidate = 60`, and Next.js saves only a
   200 answer, so a failed read is tried again at the next rebuild.
-- **The product list is also held in memory** for up to an hour, so the database stays quiet
-  when the host pauses its Data Cache. The refresh route cannot reach that copy: price, stock,
-  product and collection edits can take the full hour, and two servers can differ until then.
-- **Showing other edits sooner**: `POST /api/revalidate` with `Authorization: Bearer
-  <REVALIDATE_SECRET>` clears every saved shop fetch, so reviews, best sellers and site photos
-  change at the next page rebuild, within about a minute. It refuses every call while the
-  secret is unset.
+- **Showing an edit sooner**: `POST /api/revalidate` with `Authorization: Bearer
+  <REVALIDATE_SECRET>` clears every saved shop read, and pages show the change within a minute
+  or two (a server holds the product list in memory for one minute). It refuses every call
+  while the secret is unset.
+- **The hour depends on the host's Data Cache.** While Vercel pauses it, pages read the shop
+  again at each rebuild, the product list at most once a minute on each server.
 - If the store stops answering after a catalog has loaded, a server that holds that catalog
   keeps serving it.
 - Staff swap the website's own photos on the Site images page of the shop admin, and the

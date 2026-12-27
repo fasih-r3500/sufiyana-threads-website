@@ -3,9 +3,8 @@ import { refreshAllowed } from '@/lib/refresh-secret';
 import { CACHE_TAGS } from '@/lib/shop-cache';
 
 /**
- * Clears every saved shop fetch, so reviews, best sellers and site photos show an edit at the
- * next page rebuild. A server instance already holding the product list keeps it for the rest
- * of its hour (see readStoreCatalog). Called with `Authorization: Bearer <REVALIDATE_SECRET>`.
+ * Clears every saved shop read, so the next page rebuild asks the shop again. Called with
+ * `Authorization: Bearer <REVALIDATE_SECRET>`.
  */
 export async function POST(request) {
   if (!refreshAllowed(request.headers.get('authorization'), process.env.REVALIDATE_SECRET)) {

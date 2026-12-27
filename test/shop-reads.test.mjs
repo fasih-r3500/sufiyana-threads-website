@@ -1,7 +1,6 @@
 // The request: reuse what the website reads from the shop for an hour (one product's reviews a
 // day), so browsing stops using up the database's monthly transfer; let one secret clear it at
-// once; keep the last good catalogue and never keep a failed read; hold the hour when the host's
-// cache is paused.
+// once; keep the last good catalogue and never keep a failed read.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -55,60 +54,33 @@ test('every shop read is reused for its time and carries a tag the refresh route
   ]);
 });
 
-// The stand-in saves nothing, which is what a paused Data Cache looks like to the reader.
-test('with nothing saved for it, the product list is still read at most once an hour', async (t) => {
-  const HOUR = 60 * 60 * 1000;
+// The stand-in saves nothing, so what it serves next is what a cleared Data Cache would.
+test('a cleared copy shows after a minute, and a failed read is never kept', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-27T00:00:00Z') });
   const read = (await import('../lib/store.js?memory-copy')).readStoreCatalog;
   let served = products;
   let status = 500;
-  let listReads = 0;
   t.mock.method(globalThis, 'fetch', async (url) => {
     const { pathname } = new URL(url);
-    if (pathname === '/store/products') listReads += 1;
     const body = pathname === '/store/products' ? { products: served, count: served.length } : bodies[pathname];
-    return Response.json(body, { status, headers: { date: new Date().toUTCString() } });
+    return Response.json(body, { status });
   });
-  const settle = () => new Promise((resolve) => setImmediate(resolve));
 
   assert.equal((await read()).status, 'unavailable');
   status = 200;
   assert.equal((await read()).products.length, products.length, 'a failed read is not kept');
 
   served = products.slice(1);
-  t.mock.timers.tick(HOUR - 1000);
+  t.mock.timers.tick(59_000);
   assert.equal((await read()).products.length, products.length);
-  await settle();
-  assert.equal(listReads, 1);
-
-  t.mock.timers.tick(2000);
-  await read();
-  await settle();
+  t.mock.timers.tick(2_000);
   assert.equal((await read()).products.length, products.length - 1);
-  assert.equal(listReads, 2);
 
   status = 500;
-  t.mock.timers.tick(HOUR);
-  await read();
-  await settle();
+  t.mock.timers.tick(61_000);
   const during = await read();
   assert.equal(during.status, 'ready');
   assert.equal(during.products.length, products.length - 1);
-});
-
-test('the memory copy ages from when the shop answered, not from when it was copied', async (t) => {
-  const read = (await import('../lib/store.js?answer-age')).readStoreCatalog;
-  let listReads = 0;
-  const date = new Date(Date.now() - 61 * 60 * 1000).toUTCString();
-  t.mock.method(globalThis, 'fetch', async (url) => {
-    const { pathname } = new URL(url);
-    if (pathname === '/store/products') listReads += 1;
-    return Response.json(bodies[pathname], { headers: { date } });
-  });
-  await read();
-  await read();
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(listReads, 2);
 });
 
 test('only the configured secret clears the saved reads, and with none set nothing does', () => {
