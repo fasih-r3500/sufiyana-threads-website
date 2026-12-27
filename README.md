@@ -498,7 +498,8 @@ What changed, and why:
 ## Customer reviews
 
 Reviews and ratings are read from the store's review route at request time
-(`lib/reviews.js` → `GET /store/reviews`, publishable key, cached 60 s):
+(`lib/reviews.js` → `GET /store/reviews`, publishable key). The home and collection lists are
+reused for an hour and a product page's reviews for a day, unless the refresh route clears them:
 
 - the home Customer reviews section is one request with `limit=8`, showing one quote at a time with previous and next;
 - a collection page Customer reviews section is one request with `limit=50`, showing this collection's pieces first by SKU then the newest from across the shop, up to 8 quotes, one at a time with the reviewed piece's photo, name and Urdu spelling;
